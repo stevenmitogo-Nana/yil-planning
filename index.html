@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .dtwarn{background:#fff3cd;color:#664d03;padding:10px;border-radius:10px;font-size:14.5px}.dtgood{background:color-mix(in srgb,#16a34a 14%,transparent);padding:10px;border-radius:10px;font-size:15px;margin-top:8px}
 .dtrow{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:12px;margin:0 0 10px;font:inherit}
 .dttop{display:flex;align-items:center;gap:8px}.dttop b{flex:1}.dtbal{font-weight:800;font-size:17px}.dtn{width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font:800 12px system-ui;flex:none}
-.dtmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.dthero .stats span{display:block}.dthero .stats b{display:block;font-size:17px}.dtline{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.dtmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.dthero .stats span{display:block}.dthero .stats b{display:block;font-size:17px}.dtplan>li{margin:10px 0;line-height:1.45}.dtplan .steps{margin-top:6px}.dtline{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 </style>
 </head>
 <body>
@@ -585,7 +585,7 @@ function rDebts(){const m=st.money,D=DT.L();m.dext=m.dext||0;m.dmeth=m.dmeth||'a
    <div class="dtmeta"><span>${d.apr?Math.round(d.apr*1000)/10+'% APR':'0% / no interest'}</span><span>${g(d.pay||0)}/month${d.day?' · day '+d.day:''}</span><span>${mm?'Clear by '+DT.mon(DT.add(mm)):'Never at this payment'}</span></div>${d.note?`<div class="dtmeta">📝 ${esc(d.note)}</div>`:''}</button>`}).join('')}
   <button type="button" class="btn" style="width:100%" data-dt="new">+ Add a debt</button></section>
   ${D.some(d=>d.bal<=0.005)?`<section class="card"><h3>🎉 Paid off</h3>${D.filter(d=>d.bal<=0.005).map(d=>`<div class="row sp dtline"><span>✅ ${esc(d.name)}</span><b>${g(d.start||0)}</b></div>`).join('')}</section>`:''}
-  <section class="card"><h3>📊 Excel</h3><p class="sub">Update your debts and direct debits from the Excel template.</p><label class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:10px;width:100%">📊 Load Excel file<input type="file" id="mxlsx2" style="display:none"></label></section><section class="card"><p class="sub">Need help? Free and confidential: <b>StepChange</b> 0800 138 1111 · <b>National Debtline</b> 0808 808 4000 · <b>MoneyHelper</b>. This is a planner, not financial advice.</p></section>`}
+  ${debtPlanCard(true)}<section class="card"><h3>📊 Excel</h3><p class="sub">Update your debts and direct debits from the Excel template.</p><label class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:10px;width:100%">📊 Load Excel file<input type="file" id="mxlsx2" style="display:none"></label></section><section class="card"><p class="sub">Need help? Free and confidential: <b>StepChange</b> 0800 138 1111 · <b>National Debtline</b> 0808 808 4000 · <b>MoneyHelper</b>. This is a planner, not financial advice.</p></section>`}
  else if(DT.view==='pay'){const L=DT.live(),dn=new Date().getDate(),ym=today().slice(0,7);m.dpays=m.dpays||[];
   h+=`<section class="card"><h3>💷 Log a payment</h3><label class="sub">Debt<select class="in" id="dtpd">${L.map(d=>`<option value="${d.id}">${esc(d.name)} – ${g(d.bal)}</option>`).join('')}</select></label>
   <div class="dt2"><label class="sub">Amount (£)<input class="in" id="dtpa" type="number" inputmode="decimal" placeholder="${(L[0]||{}).pay||''}"></label><label class="sub">Date<input class="in" id="dtpt" type="date" value="${today()}"></label></div>
@@ -646,6 +646,37 @@ async function importXLSX(f){let X;try{X=await loadXLSX()}catch(e){toast('Could 
  if(!nd&&!ud&&!nb&&!ub){toast('No debts or bills found – keep the column headings from the template');return}
  save();render();toast(`Excel loaded: ${nd+ud} debts (${nd} new), ${nb+ub} bills (${nb} new)`)}
 document.addEventListener('change',e=>{if((e.target.id==='mxlsx'||e.target.id==='mxlsx2')&&e.target.files[0]){importXLSX(e.target.files[0]);e.target.value=''}});
+
+// ===== Debt-free plan: personalised step-by-step instructions =====
+function debtPlanCard(full){const m=st.money,D=(m.debts||[]).filter(d=>d.bal>0.005);if(!D.length)return'';
+ const g=v=>'£'+Math.round(v).toLocaleString('en-GB'),pay=+m.pay||0,bills=(m.bills||[]).reduce((a,b)=>a+(+b.amt||0),0),left=pay-bills;
+ const minPay=D.reduce((a,d)=>a+(d.pay||0),0);
+ const sugg=m.dext>0?m.dext:Math.max(0,Math.floor(left*0.5/10)*10);
+ const meth=m.dmeth||'avalanche',sim=DT.sim(meth,sugg),base=DT.sim(meth,0);
+ const ord=D.slice().sort(meth==='snowball'?(a,b)=>a.bal-b.bal:(a,b)=>(b.apr||0)-(a.apr||0)||a.bal-b.bal),first=ord[0];
+ const grow=D.filter(d=>d.apr>0&&d.pay<=d.bal*d.apr/12);
+ const hi=D.filter(d=>d.apr>=0.2).sort((a,b)=>b.apr-a.apr);
+ const fmtM=n=>DT.mon(DT.add(n));
+ if(!full)return`<section class="card"><h3>🧭 Your debt-free plan</h3><p class="sub">${sim.ok?`Follow the plan and you could be debt-free by <b>${fmtM(sim.months)}</b>${base.ok&&sugg>0?` – <b>${base.months-sim.months} months sooner</b> than paying only the minimums`:''}.`:'Your payments need to go up to clear every debt.'} Step 1: <b>${esc(first.name)}</b>.</p><button type="button" class="btn wide" data-act="mview" data-v="debts">See the step-by-step plan</button></section>`;
+ let steps=[];
+ steps.push(`<b>Stop adding to your debts.</b> Don't use the credit cards while you pay them off – take them out of your wallet and phone (Apple/Google Pay). ${D.some(d=>/stop using/i.test(d.note||''))?'Your notes say a card went up last month – that one first.':''}`);
+ steps.push(`<b>Keep a small safety pot of £500–£1,000</b> in savings, so a surprise bill (car, boiler) doesn't go back on a card.`);
+ steps.push(`<b>Pay the minimum on every debt, on time, every month</b> – ${g(minPay)} in total. Set them as direct debits a day or two after pay day so you never miss one (late fees and credit-score damage cost more than anything).`);
+ if(pay>0)steps.push(`<b>Find your extra money.</b> Pay ${g(pay)} − bills & payments ${g(bills)} = <b>${g(left)} left a month</b>${left>0?` for food, fuel and everything else. Aim to put <b>${g(sugg)}</b> of it towards debt (change this in the Debts tab → Extra per month). Check Money → Spending by category for the easiest cuts (takeaways, subscriptions, shopping).`:'. That is not enough – cut bills or increase income before adding extra.'}`);
+ else steps.push(`<b>Find your extra money.</b> Add your pay in Money → More, then see what is left after bills. Aim to put a fixed amount extra towards debt every month.`);
+ steps.push(`<b>Put ALL the extra on one debt: ${esc(first.name)}</b> (${meth==='snowball'?'the smallest balance – a quick win':'the highest interest – saves the most'}), while paying the minimum on the rest.${sim.done[first.id]?` It's cleared by <b>${fmtM(sim.done[first.id])}</b>.`:''}`);
+ if(ord.length>1)steps.push(`<b>Then roll it over:</b> when a debt is paid off, add its old payment (and the extra) to the next one on this list, so the amount you pay never drops:<ol class="steps">${ord.map((d,i)=>`<li>${esc(d.name)} – ${g(d.bal)}${d.apr?' at '+Math.round(d.apr*1000)/10+'%':''} → clear by <b>${sim.done[d.id]?fmtM(sim.done[d.id]):'–'}</b></li>`).join('')}</ol>`);
+ if(hi.length)steps.push(`<b>Cut the interest.</b> ${hi.map(d=>esc(d.name)).join(', ')} charge${hi.length===1?'s':''} 20%+ interest. Check a <b>0% balance-transfer card</b> (eligibility checkers don't hurt your credit score) and ask each lender for a lower rate or a payment plan. Note any 0% end date.`);
+ steps.push(`<b>Ask for settlement figures on loans.</b> Paying a loan off early usually gets a rebate of some interest – ring the lender and ask "what is my early settlement figure?"`);
+ if(grow.length)steps.push(`⚠️ <b>${grow.map(d=>esc(d.name)).join(', ')}</b>: the monthly payment is less than the interest, so the balance grows. Raise that payment first, or call the lender.`);
+ steps.push(`<b>Use every windfall:</b> overtime, bonus, tax refund, money people owe you${(m.owed||[]).some(w=>!w.got)?` (you're owed ${g((m.owed||[]).filter(w=>!w.got).reduce((a,w)=>a+(+w.amt||0),0))} – chase it in Lists)`:''} – put at least half straight onto the current target debt.`);
+ steps.push(`<b>Check in every pay day (5 minutes):</b> log your payments in the Debts tab → Pay, update balances from statements, and watch the Progress chart go down. Celebrate each debt you clear 🎉.`);
+ steps.push(`<b>If it gets too much, get free help early:</b> StepChange (0800 138 1111), National Debtline (0808 808 4000) or MoneyHelper – free and confidential. Avoid paid "debt management" adverts.`);
+ return`<section class="card"><h3>🧭 How to get debt-free – your plan</h3>
+ <div class="stats" style="margin:6px 0 10px"><div><b>${g(D.reduce((a,d)=>a+d.bal,0))}</b><span class="sub" style="display:block">to pay</span></div><div><b>${sim.ok?fmtM(sim.months):'–'}</b><span class="sub" style="display:block">debt-free with ${g(sugg)} extra</span></div><div><b>${base.ok&&sim.ok?g(Math.max(0,base.interest-sim.interest)):'–'}</b><span class="sub" style="display:block">interest saved</span></div></div>
+ <ol class="steps dtplan">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <p class="sub">A plan based on the numbers in this app – not financial advice. Check rates and balances on your statements.</p>
+ <button type="button" class="btn wide" data-tab="debts">Open the Debts tab</button></section>`}
 function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
@@ -854,7 +885,7 @@ function rMoney(){autoMoney();const T=txOf(mon),inc=r2(T.filter(x=>x.type==='in'
  ${st.money.pay?`<p class="sub" style="margin-top:10px">Take-home pay <b>${gbp0(st.money.pay)}</b> − bills & budgets <b>${gbp0(bTot)}</b> = <b class="${st.money.pay-bTot<0?'neg':'pos'}">${gbp0(st.money.pay-bTot)}</b> ${st.money.pay-bTot<0?'short':'spare'} a month</p>`:''}
  ${bTot?`<p class="sub" style="margin-top:10px">Planned spending (budgets + bills): <b>${gbp0(out)}</b> of <b>${gbp0(bTot)}</b>${out>bTot?' – <span class="neg">over budget</span>':` – ${gbp0(bTot-out)} left`}${isNow&&dIn<dim&&out>0&&out<bTot?` · about ${gbp0((bTot-out)/(dim-dIn+1))} a day for the rest of the month`:''}</p><div class="prog"><i style="width:${Math.min(100,out/bTot*100)}%;background:${out>bTot?'var(--gym)':out>bTot*.85?'var(--work)':'var(--health)'}"></i></div>`:''}</section>`;
  h+=`<div class="msub" role="tablist">${[['over','📊','Overview'],['bills','🧾','Bills'],['debts','💳','Debts'],['more','⚙️','More']].map(([k,e,l])=>`<button type="button" role="tab" data-act="mview" data-v="${k}" class="${mview===k?'on':''}" aria-selected="${mview===k}"><span>${e}</span>${l}</button>`).join('')}</div>`;
- if(mview==='over')h+=chartCard(T,bTot,dim,isNow);
+ if(mview==='over')h+=chartCard(T,bTot,dim,isNow);if(mview==='over')h+=debtPlanCard(false);
  const dDef=isNow?today():mon+'-01';
  if(mview==='over')h+=`<section class="card"><h3>Add money in / out</h3>
  <div class="seg" role="group" aria-label="Type"><button type="button" data-act="mtype" data-v="out" class="${mtype==='out'?'on':''}" aria-pressed="${mtype==='out'}">− Spent</button><button type="button" data-act="mtype" data-v="in" class="${mtype==='in'?'on':''}" aria-pressed="${mtype==='in'}">+ Money in</button></div>
@@ -868,7 +899,7 @@ function rMoney(){autoMoney();const T=txOf(mon),inc=r2(T.filter(x=>x.type==='in'
  const days={};T.slice().sort((a,b)=>b.date<a.date?-1:b.date>a.date?1:b.id<a.id?-1:1).forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
  if(mview==='over')h+=`<section class="card"><h3>This month (${T.length})</h3>${T.length?Object.entries(days).map(([d,L])=>`<p class="dh">${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</p>${L.map(x=>{const c=catInfo(x);return`<div class="tx"><span class="dot" style="background:${c[1]}"></span><div><b>${esc(x.note||c[0])}</b>${x.note?`<div class="sub">${esc(c[0])}</div>`:''}</div><span class="am ${x.type==='in'?'pos':''}">${x.type==='in'?'+':'−'}${gbp(x.amt)}</span><button type="button" class="del" data-act="txdel" data-id="${x.id}" aria-label="Delete">✕</button></div>`}).join('')}`).join(''):'<p class="sub">No money in or out logged for this month.</p>'}
  ${T.length?`<button type="button" class="btn wide" style="margin-top:12px" data-act="csv">Export month to spreadsheet (CSV)</button>`:''}</section>`;
- if(mview==='debts')h+=(debtCard()+owedCard())||`<section class="card"><h3>Debts & money owed to you</h3><p class="sub">Nothing here yet. Go to <b>More → Load money file</b> to add your debt plan.</p></section>`;
+ if(mview==='debts')h+=(debtPlanCard(true)+debtCard()+owedCard())||`<section class="card"><h3>Debts & money owed to you</h3><p class="sub">Nothing here yet. Go to <b>More → Load money file</b> to add your debt plan.</p></section>`;
  if(mview==='more')h+=`<section class="card"><h3>Import & settings</h3><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1.3"><label class="lab" for="mpay">Monthly take-home pay £</label><input class="in" id="mpay" inputmode="decimal" value="${st.money.pay||''}" placeholder="e.g. 2500"></div><div style="flex:1"><label class="lab" for="mpday">Pay day</label><select class="in" id="mpday"><option value="0">Not set</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${st.money.payday==i+1?'selected':''}>${ord(i+1)}</option>`).join('')}<option value="-1" ${st.money.payday==-1?'selected':''}>Last day</option></select></div></div>
  <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="mpauto" ${st.money.payAuto?'checked':''} style="width:24px;height:24px;flex:none"> Add my pay as <b>Money in</b> automatically on pay day</label>
  <button type="button" class="btn pri wide" style="margin-top:10px" data-act="mpaysave">Save pay</button>
