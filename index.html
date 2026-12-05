@@ -28,6 +28,14 @@ h1,h2,h3{font-family:"Barlow Condensed",system-ui,sans-serif;margin:0;line-heigh
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--study);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dthero{text-align:center}.dthuge{font-size:38px;font-weight:900;margin:2px 0 8px}
+.dtbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.dtbar i{display:block;height:100%;background:#16a34a;border-radius:6px}
+.dtseg{margin:0 0 14px}.dt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.dtwarn{background:#fff3cd;color:#664d03;padding:10px;border-radius:10px;font-size:14.5px}.dtgood{background:color-mix(in srgb,#16a34a 14%,transparent);padding:10px;border-radius:10px;font-size:15px;margin-top:8px}
+.dtrow{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:12px;margin:0 0 10px;font:inherit}
+.dttop{display:flex;align-items:center;gap:8px}.dttop b{flex:1}.dtbal{font-weight:800;font-size:17px}.dtn{width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font:800 12px system-ui;flex:none}
+.dtmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.dthero .stats span{display:block}.dthero .stats b{display:block;font-size:17px}.dtline{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 </style>
 </head>
 <body>
@@ -40,7 +48,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hd .d b{display:block;color:var(--ink);font:700 17px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
 main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .nav button{border:0;background:none;min-height:58px;padding:0 2px;font:600 12.5px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--mute)}
 @media(max-width:420px){.nav button{font-size:11px;letter-spacing:-.01em}}
 @media(max-width:340px){.nav button{font-size:10px}}
@@ -535,11 +543,86 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['setup','Alerts']];
+const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['setup','Alerts']];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='today';
 function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${k===tab?'on':''}" aria-current="${k===tab?'page':'false'}">${l}</button>`).join('')}
 function header(){const d=new Date();$('hd').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b>${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`}
-function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+
+// ===== Debts tab (debt tracker, uses st.money.debts) =====
+const DT={};
+DT.L=()=>{const D=st.money.debts=st.money.debts||[];D.forEach(d=>{if(!d.id)d.id=Math.random().toString(36).slice(2,9);if(d.start==null)d.start=d.bal});return D};
+DT.gbp=v=>'£'+(Math.round(v*100)/100).toLocaleString('en-GB',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+DT.num=v=>{v=parseFloat(String(v??'').replace(/[£,\s]/g,''));return isFinite(v)?v:null};
+DT.mon=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+DT.add=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'};
+DT.live=()=>DT.L().filter(d=>d.bal>0.005);
+DT.snap=()=>{const m=st.money,t=today(),v=Math.round(DT.L().reduce((a,d)=>a+Math.max(0,d.bal),0)*100)/100;m.dsnaps=m.dsnaps||[];const l=m.dsnaps[m.dsnaps.length-1];if(l&&l.d===t)l.v=v;else m.dsnaps.push({d:t,v});m.dsnaps=m.dsnaps.slice(-120)};
+DT.sim=(method,extra)=>{let D=DT.live().map(d=>({id:d.id,bal:d.bal,r:(d.apr||0)/12,pay:d.pay||0}));if(!D.length)return{months:0,interest:0,order:[],done:{},ok:true};
+ let m=0,interest=0;const done={},order=[];
+ while(D.some(d=>d.bal>0.005)&&m<600){m++;let pool=extra;
+  D.forEach(d=>{if(d.bal>0.005){const i=d.bal*d.r;interest+=i;d.bal+=i}});
+  D.forEach(d=>{if(d.bal<=0.005){pool+=d.pay;return}const p=Math.min(d.pay,d.bal);d.bal-=p;pool+=d.pay-p});
+  for(const d of D.filter(d=>d.bal>0.005).sort(method==='snowball'?(a,b)=>a.bal-b.bal:(a,b)=>b.r-a.r||a.bal-b.bal)){if(pool<=0)break;const p=Math.min(pool,d.bal);d.bal-=p;pool-=p}
+  D.forEach(d=>{if(d.bal<=0.005&&!done[d.id]){done[d.id]=m;order.push(d.id)}})}
+ return{months:m,interest,order,done,ok:m<600}};
+DT.edit=null;DT.view='list';
+function rDebts(){const m=st.money,D=DT.L();m.dext=m.dext||0;m.dmeth=m.dmeth||'avalanche';
+ const g=DT.gbp,seg=`<div class="seg3 dtseg">${[['list','🎯 Debts'],['pay','💷 Pay'],['hist','📉 Progress']].map(([k,l])=>`<button type="button" class="btn ${DT.view===k?'pri':''}" data-dt="v-${k}">${l}</button>`).join('')}</div>`;
+ if(DT.edit){$('view').innerHTML=DT.form();return}
+ if(!D.length){$('view').innerHTML=`<section class="card"><h2>Debts</h2><p class="sub">Add each debt – loans, cards, overdraft, car finance, money you owe family. You'll get a debt-free date and the fastest way to pay them off.</p><button type="button" class="btn pri" style="width:100%;margin-top:10px" data-dt="new">+ Add a debt</button><p class="sub" style="margin-top:10px">Already have them in a file? Money → More → Import.</p></section>`;return}
+ const T=DT.live().reduce((a,d)=>a+d.bal,0),S=D.reduce((a,d)=>a+(d.start||d.bal),0),paid=Math.max(0,S-T),pm=DT.live().reduce((a,d)=>a+(d.pay||0),0);
+ const sim=DT.sim(m.dmeth,m.dext),base=DT.sim(m.dmeth,0);
+ let h=`<section class="card dthero"><span class="sub">Total left to pay</span><div class="dthuge">${g(T)}</div><div class="dtbar"><i style="width:${S?paid/S*100:0}%"></i></div>
+ <p class="sub">${S?Math.round(paid/S*100):0}% paid off · ${g(paid)} cleared of ${g(S)}</p>
+ <div class="stats" style="margin-top:8px"><div><b>${g(pm)}</b><span class="sub">a month</span></div><div><b>${sim.ok?DT.mon(DT.add(sim.months)):'–'}</b><span class="sub">debt-free</span></div><div><b>${sim.ok?sim.months:'–'}</b><span class="sub">months to go</span></div></div>
+ ${!sim.ok?'<p class="dtwarn">⚠️ At these payments some debts never clear – the interest is bigger than the payment.</p>':''}</section>${seg}`;
+ if(DT.view==='list'){
+  h+=`<section class="card"><h3>🚀 Pay off faster</h3><div class="dt2"><label class="sub">Extra per month (£)<input class="in" id="dtx" type="number" inputmode="decimal" value="${m.dext||''}" placeholder="0"></label>
+  <label class="sub">Order<select class="in" id="dtm"><option value="avalanche" ${m.dmeth==='avalanche'?'selected':''}>Highest interest first (saves most)</option><option value="snowball" ${m.dmeth==='snowball'?'selected':''}>Smallest debt first (quick wins)</option></select></label></div>
+  ${m.dext>0&&base.ok&&sim.ok?`<p class="dtgood">Paying ${g(m.dext)} extra: debt-free <b>${base.months-sim.months} months sooner</b>, about <b>${g(Math.max(0,base.interest-sim.interest))}</b> less interest.</p>`:'<p class="sub">Extra money goes to the next debt in this order. When a debt is cleared, its payment rolls into the next one.</p>'}</section>
+  <section class="card"><h3>Your debts – payoff order</h3>${DT.live().slice().sort((a,b)=>(sim.order.indexOf(a.id)+999)%999-(sim.order.indexOf(b.id)+999)%999).map((d,i)=>{const s=d.start||d.bal,pc=s?Math.max(0,(s-d.bal)/s):0,mm=sim.done[d.id];
+   return`<button type="button" class="dtrow" data-dt="e-${d.id}"><div class="dttop"><span class="dtn">${i+1}</span><b>${esc(d.name)}</b><span class="dtbal">${g(d.bal)}</span></div><div class="dtbar"><i style="width:${pc*100}%"></i></div>
+   <div class="dtmeta"><span>${d.apr?Math.round(d.apr*1000)/10+'% APR':'0% / no interest'}</span><span>${g(d.pay||0)}/month${d.day?' · day '+d.day:''}</span><span>${mm?'Clear by '+DT.mon(DT.add(mm)):'Never at this payment'}</span></div>${d.note?`<div class="dtmeta">📝 ${esc(d.note)}</div>`:''}</button>`}).join('')}
+  <button type="button" class="btn" style="width:100%" data-dt="new">+ Add a debt</button></section>
+  ${D.some(d=>d.bal<=0.005)?`<section class="card"><h3>🎉 Paid off</h3>${D.filter(d=>d.bal<=0.005).map(d=>`<div class="row sp dtline"><span>✅ ${esc(d.name)}</span><b>${g(d.start||0)}</b></div>`).join('')}</section>`:''}
+  <section class="card"><p class="sub">Need help? Free and confidential: <b>StepChange</b> 0800 138 1111 · <b>National Debtline</b> 0808 808 4000 · <b>MoneyHelper</b>. This is a planner, not financial advice.</p></section>`}
+ else if(DT.view==='pay'){const L=DT.live(),dn=new Date().getDate(),ym=today().slice(0,7);m.dpays=m.dpays||[];
+  h+=`<section class="card"><h3>💷 Log a payment</h3><label class="sub">Debt<select class="in" id="dtpd">${L.map(d=>`<option value="${d.id}">${esc(d.name)} – ${g(d.bal)}</option>`).join('')}</select></label>
+  <div class="dt2"><label class="sub">Amount (£)<input class="in" id="dtpa" type="number" inputmode="decimal" placeholder="${(L[0]||{}).pay||''}"></label><label class="sub">Date<input class="in" id="dtpt" type="date" value="${today()}"></label></div>
+  <button type="button" class="btn pri" style="width:100%;margin-top:8px" data-dt="pay">Save payment</button><p class="sub" style="margin-top:8px">Lowers the balance. Also add it in Money if you want it in your spending.</p></section>
+  <section class="card"><h3>📅 This month</h3>${L.slice().sort((a,b)=>(a.day||40)-(b.day||40)).map(d=>{const ok=m.dpays.some(p=>p.id===d.id&&p.d.slice(0,7)===ym);return`<div class="row sp dtline"><span>${ok?'✅':d.day&&d.day<dn?'⚠️':'⏳'} ${d.day?'Day '+d.day+' – ':''}${esc(d.name)}</span><b>${g(d.pay||0)}</b></div>`}).join('')}</section>
+  <section class="card"><h3>History</h3>${m.dpays.slice().reverse().slice(0,40).map(p=>{const d=D.find(x=>x.id===p.id);return`<div class="row sp dtline"><span>${new Date(p.d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${esc(d?d.name:'(deleted)')}</span><b>${g(p.a)}</b></div>`}).join('')||'<p class="sub">No payments logged yet.</p>'}</section>`}
+ else{const P=(m.dsnaps||[]).slice(-36);
+  if(P.length<2)h+=`<section class="card"><h3>📉 Progress</h3><p class="sub">Your total is drawn here as you log payments over the weeks.</p></section>`;
+  else{const W=340,H=160,L=48,mx=Math.max(...P.map(p=>p.v))||1,X=i=>L+i*(W-L-8)/(P.length-1),Y=v=>10+(mx-v)/mx*(H-34);
+   h+=`<section class="card"><h3>📉 Total debt</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="${L}" x2="${W}" y1="${H-24}" y2="${H-24}" stroke="var(--line)"/><text x="${L-4}" y="${Y(mx)+4}" font-size="10" fill="var(--mute)" text-anchor="end">${g(Math.round(mx))}</text><text x="${L-4}" y="${Y(0)+4}" font-size="10" fill="var(--mute)" text-anchor="end">£0</text>
+   <polyline fill="none" stroke="#16a34a" stroke-width="2" points="${P.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>${P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#16a34a" stroke="var(--card)" stroke-width="2"><title>${p.d}: ${g(p.v)}</title></circle>`).join('')}</svg>
+   <p class="sub">${g(P[0].v-P[P.length-1].v)} paid down since ${new Date(P[0].d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p></section>`}}
+ $('view').innerHTML=h}
+DT.form=()=>{const n=DT.edit==='new',d=n?{name:'',bal:'',apr:0,pay:'',day:'',note:''}:DT.L().find(x=>x.id===DT.edit);if(!d){DT.edit=null;return''}
+ return`<section class="card"><h2>${n?'Add a debt':'Edit debt'}</h2>
+ <label class="sub">Name<input class="in" id="dte-n" value="${esc(d.name)}" placeholder="e.g. Barclaycard, car loan"></label>
+ <div class="dt2"><label class="sub">Balance now (£)<input class="in" id="dte-b" type="number" inputmode="decimal" value="${d.bal??''}"></label><label class="sub">Interest APR %<input class="in" id="dte-a" type="number" inputmode="decimal" step="0.1" value="${d.apr?Math.round(d.apr*1000)/10:''}" placeholder="0 if none"></label>
+ <label class="sub">Monthly payment (£)<input class="in" id="dte-p" type="number" inputmode="decimal" value="${d.pay??''}"></label><label class="sub">Payment day (1–31)<input class="in" id="dte-d" type="number" inputmode="numeric" value="${d.day??''}"></label></div>
+ <label class="sub">Notes<textarea class="in" id="dte-o" rows="2">${esc(d.note||'')}</textarea></label>
+ <button type="button" class="btn pri" style="width:100%;margin-top:10px" data-dt="save">Save</button>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn" style="flex:1" data-dt="cancel">Cancel</button>${n?'':'<button type="button" class="btn" style="flex:1;color:#c0392b" data-dt="del">Delete</button>'}</div></section>`};
+document.addEventListener('change',e=>{if(tab!=='debts')return;const el=e.target;
+ if(el.id==='dtx'){st.money.dext=Math.max(0,DT.num(el.value)||0);save();rDebts()}else if(el.id==='dtm'){st.money.dmeth=el.value;save();rDebts()}});
+document.addEventListener('click',e=>{if(tab!=='debts')return;const b=e.target.closest('[data-dt]');if(!b)return;const a=b.dataset.dt,m=st.money;
+ if(a.startsWith('v-')){DT.view=a.slice(2);rDebts();return}
+ if(a==='new'){DT.edit='new';rDebts();scrollTo(0,0);return}
+ if(a.startsWith('e-')){DT.edit=a.slice(2);rDebts();scrollTo(0,0);return}
+ if(a==='cancel'){DT.edit=null;rDebts();return}
+ if(a==='save'){const name=$('dte-n').value.trim(),bal=DT.num($('dte-b').value);if(!name||bal==null){toast('Add a name and a balance');return}
+  const v={name,bal,apr:(DT.num($('dte-a').value)||0)/100,pay:DT.num($('dte-p').value)||0,day:(n=>n>=1&&n<=31?n:null)(parseInt($('dte-d').value)),note:$('dte-o').value.trim()};
+  if(DT.edit==='new')DT.L().push(Object.assign({id:Math.random().toString(36).slice(2,9),start:bal},v));else{const d=DT.L().find(x=>x.id===DT.edit);if(bal>(d.start||0))d.start=bal;Object.assign(d,v)}
+  toast(v.apr>0&&v.pay>0&&v.pay<=bal*v.apr/12?'⚠️ Payment is less than the monthly interest – it will grow':'Saved');DT.edit=null;DT.snap();save();rDebts();return}
+ if(a==='del'){if(b.dataset.sure){st.money.debts=DT.L().filter(x=>x.id!==DT.edit);DT.edit=null;DT.snap();save();rDebts()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}return}
+ if(a==='pay'){const id=$('dtpd').value,amt=DT.num($('dtpa').value),d=DT.L().find(x=>x.id===id);if(!amt||amt<=0){toast('Enter the amount');return}
+  d.bal=Math.max(0,Math.round((d.bal-amt)*100)/100);(m.dpays=m.dpays||[]).push({id,a:amt,d:$('dtpt').value||today()});DT.snap();save();rDebts();toast(d.bal<=0?'🎉 '+d.name+' is PAID OFF!':'Saved – '+DT.gbp(d.bal)+' left');return}});
+
+function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
