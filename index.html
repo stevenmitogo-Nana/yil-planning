@@ -128,7 +128,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:4px 0}
 .fdtot .row{flex-wrap:nowrap;gap:6px;font-size:14px}.fdtot .row span{font-variant-numeric:tabular-nums;white-space:nowrap}
 .fdbar{height:9px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:4px}.fdbar i{display:block;height:100%;border-radius:5px}
 .fdneg{color:var(--fd-over)}
-.fdrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.fdrow{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
 .fdrow:last-child{border-bottom:0}
 .fdrow b{display:block;font-weight:600;line-height:1.25}.fdrow .sub{font-size:13px;display:block}
 .fdem{font-size:34px;line-height:1;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -150,7 +150,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:4px 0}
 .fdtile b{font-size:13.5px;line-height:1.2;font-weight:700}.fdtile small{font-size:11.5px;color:var(--mute)}
 .fdquick{display:flex;flex-wrap:wrap;gap:6px}
 .fdhead{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:10px 0 2px}.fdhead h3{margin:0;font-size:20px}.fdhead small{color:var(--mute);font-weight:600}
-.fdimg{width:48px;height:48px;object-fit:cover;border-radius:10px;display:block}
+.fdimg{width:60px;height:60px;object-fit:cover;border-radius:10px;display:block}
 
 .shcard .shq{width:200px;max-width:70%;margin:10px auto;background:#fff;padding:8px;border-radius:14px}.shcard .qrsvg{display:block;width:100%;height:auto}.shbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.shbtns .btn{min-width:120px}
 details.g{border-top:1px solid var(--line);padding:4px 0}details.g summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
@@ -691,7 +691,7 @@ const FOOD=(cfg)=>{
  function goToday(){day=null}
  return{render,click,input,goToday,count:DB.length}};
 
-const FOODPH=[];
+const FOODPH=["back-bacon", "beef-jerky", "beef-mince-20", "cat-fish", "cat-meat", "chicken-breast-grilled", "chicken-drumsticks", "chicken-sausages", "chicken-slices-deli", "chicken-thigh-skinless", "chorizo", "cod-fillet", "corned-beef", "crab-sticks", "fish-cakes", "fish-fingers", "haddock-fillet", "ham-slices", "lamb-chops", "lamb-mince", "lean-beef-mince-5", "liver-fried", "pork-chop", "pork-loin", "pork-sausages", "prawns", "roast-beef", "roast-chicken-with-skin", "salami", "salmon-fillet", "sardines-in-tomato-tin", "sea-bass-fillet", "sirloin-steak", "smoked-mackerel", "smoked-salmon", "squid-not-fried", "streaky-bacon", "tilapia-fillet", "tinned-salmon", "tuna-in-water-tin", "tuna-steak", "turkey-breast", "turkey-mince-2-fat"];
 const FD=FOOD({photos:typeof FOODPH!=='undefined'?FOODPH:[],view:()=>$('view'),day:d=>st.food.log[d]=st.food.log[d]||{kcal:0,prot:0,carb:0,fat:0,items:[]},allDays:()=>Object.keys(st.food.log),mine:()=>st.food.mine,targets:()=>st.food.tgt.kcal?st.food.tgt:null,tEdit:()=>` · <button type="button" class="btn sm" style="min-height:30px;padding:0 8px" data-act="fdtgtedit">Change targets</button>`,save:()=>save(),toast:m=>toast(m),
  noTargets:()=>`<p class="sub" style="margin-top:8px">Set your daily targets to see what's left. (Nana Gym works these out for you under Goals → Food targets.)</p><div class="row" style="flex-wrap:nowrap;margin-top:6px"><div style="flex:1"><label class="lab" for="fdtk">Calories a day</label><input class="in" id="fdtk" inputmode="numeric" placeholder="e.g. 2200"></div><div style="flex:1"><label class="lab" for="fdtp">Protein g a day</label><input class="in" id="fdtp" inputmode="numeric" placeholder="e.g. 160"></div></div><button type="button" class="btn sm" style="margin-top:8px" data-act="fdtgt">Save targets</button>`});
 
