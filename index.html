@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e9e4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YIL Planning">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>YIL Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm daily coach – short, clear, no clutter
+   IDEA: a day-planner strip: the day as a timeline from wake-up to bedtime, each item a coloured tab
+   PICTURE: today's timeline itself with a "now" line and ticks
+   COLOUR and TYPE: paper white / ink, category tabs (gym red, health green, study blue, work amber); Barlow Condensed + Barlow
+   LAYOUT: one column, sticky header with date + progress, bottom tabs */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0f1112);--card:light-dark(#fff,#191c1e);--card2:light-dark(#f6f5f1,#22262a);--ink:light-dark(#141515,#eef0ee);--mute:light-dark(#5f6468,#9ba1a6);--line:light-dark(#dedcd5,#2c3135);
+--cin:light-dark(#2e9e4a,#3fb35c);--cout:light-dark(#2563c9,#5b8ff0);--grid:light-dark(#e7e5df,#2a2f33);--gym:#d8343a;--health:#2e9e4a;--study:#2563c9;--work:#d98a06;--other:#7a6fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",system-ui,sans-serif;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--study);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.cats{display:flex;height:6px}.cats i{flex:1}
+.hd{max-width:760px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+.hd h1{font-size:26px;text-transform:uppercase}
+.hd .d{margin-left:auto;text-align:right;font-size:13px;color:var(--mute);line-height:1.25}
+.hd .d b{display:block;color:var(--ink);font:700 17px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav button{border:0;background:none;min-height:58px;padding:0 2px;font:600 12.5px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--mute)}
+@media(max-width:420px){.nav button{font-size:11px;letter-spacing:-.01em}}
+@media(max-width:340px){.nav button{font-size:10px}}
+.nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gym)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:26px;text-transform:uppercase}.card h3{font-size:19px;text-transform:uppercase;margin-bottom:6px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}.btn.wide{width:100%}
+.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card2);font-size:16px}
+.lab{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.prog{height:10px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--health);transition:width .3s}
+.tl{position:relative;list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:58px 6px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border:0}
+.it .t{font:700 18px "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.it .c{align-self:stretch;border-radius:3px}
+.it .x b{display:block;font-weight:600}.it .x span{font-size:13.5px;color:var(--mute)}
+.it .x span.tag{color:#fff;font-size:11.5px}
+.it.done .x b{text-decoration:line-through;color:var(--mute)}
+.it.past:not(.done) .t{color:var(--gym)}
+.tk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card2);font-size:20px;font-weight:700}
+.it.done .tk{background:var(--health);border-color:var(--health);color:#fff}
+.now{display:flex;align-items:center;gap:8px;color:var(--gym);font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;margin:2px 0}
+.now:after{content:"";flex:1;height:2px;background:var(--gym)}
+.tag{display:inline-block;font:700 11.5px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:3px 6px;border-radius:5px;color:#fff;margin-right:6px;vertical-align:1px}
+.dsel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dsel button{min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card2);font-weight:600;font-size:13px;padding:0}
+.dsel button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.edit{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.edit .t{font:700 17px "Barlow Condensed",sans-serif}
+.todo{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg3 button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);font-weight:600;font-size:14px}.seg3 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea.in{min-height:96px;resize:vertical}
+.todo.done b{text-decoration:line-through;color:var(--mute)}
+.del{border:0;background:none;color:var(--gym);font-weight:700;min-height:40px;min-width:40px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal.on{display:flex}
+.modal>div{background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:90vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.modal>div{border-radius:18px}}
+ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:4px 0}
+/* money */
+.mnav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px}
+.mnav button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px;font-weight:700}
+.mnav h2{text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat{background:var(--card2);border-radius:12px;padding:10px 8px;text-align:center}
+.stat span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.stat b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pos{color:var(--health)}.neg{color:var(--gym)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.seg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bud{padding:8px 0;border-bottom:1px dashed var(--line)}.bud:last-child{border:0}
+.bud .row{gap:8px;flex-wrap:nowrap}.bud .row b{flex:1;font-weight:600;overflow-wrap:anywhere}.bud .row span{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.bar{height:8px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%}
+.msub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}.msub button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.msub button span{font-size:18px}.msub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.obill{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}.obill:last-child{border:0}
+.obill .od{text-align:center;background:var(--card2);border-radius:10px;padding:4px 0}.obill .od b{display:block;font:700 20px/1 "Barlow Condensed",sans-serif}.obill .od span{font-size:11px;color:var(--mute);text-transform:uppercase}
+.obill.late .od{background:color-mix(in srgb,var(--gym) 18%,transparent)}.obill.paid{opacity:.6}.obill.paid .od{background:color-mix(in srgb,var(--health) 18%,transparent)}
+.obill b{font-weight:600}.ost{font-size:12.5px;font-weight:700}.oam{text-align:right}.oam>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx{display:grid;grid-template-columns:10px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tx .dot{width:10px;height:10px;border-radius:50%}
+.tx .am{font:700 18px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh{font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--mute);margin:12px 0 0;letter-spacing:.04em}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}.bill:last-child{border:0}
+.paid{font-weight:700;color:var(--health);font-size:14px;white-space:nowrap}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:6px 0}
+.bgrid .in{min-height:40px}
+.chart{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{font:500 11px Barlow,sans-serif;fill:var(--mute)}
+.chart .lb{font:700 12px Barlow,sans-serif;fill:var(--ink)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 2px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.leg i.dash{height:0;border-top:2px dashed var(--mute);border-radius:0;vertical-align:3px}
+.tip{position:fixed;z-index:45;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;max-width:220px}.tip.on{opacity:1}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 6px}.ctabs button{min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:var(--card2);font-weight:600;font-size:13.5px}.ctabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root{--fd-k:light-dark(#c27803,#e0a90a);--fd-p:light-dark(#2e9e4a,#3fb35c);--fd-c:light-dark(#2563c9,#5b8ff0);--fd-f:light-dark(#7a5fd0,#9d8af0);--fd-over:#d8343a}
+.fdnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}
+.fdnav h2{text-align:center;font-size:24px}
+.fdnav button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px;font-weight:700}
+.fdnav button:disabled{opacity:.35}
+.fdtot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px}
+.fdtot .row{flex-wrap:nowrap;gap:6px;font-size:14px}.fdtot .row span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fdbar{height:9px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:4px}.fdbar i{display:block;height:100%;border-radius:5px}
+.fdneg{color:var(--fd-over)}
+.fdrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.fdrow:last-child{border-bottom:0}
+.fdrow b{display:block;font-weight:600;line-height:1.25}.fdrow .sub{font-size:13px;display:block}
+.fdem{font-size:34px;line-height:1;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.fdmac{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap}.fdmac span{font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 5px;background:var(--card2)}
+.fdq{display:flex;gap:4px}.fdq button{min-width:38px;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:18px;font-weight:700}
+.fdq .fdx{color:var(--fd-over);border-color:transparent;background:none}
+.fdchips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;margin:0 -2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.fdchip{flex:none;display:flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card2);font-weight:600;font-size:14px;white-space:nowrap}
+.fdchip span{font-size:18px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.fdchip.on{border-color:var(--fd-p);background:color-mix(in srgb,var(--fd-p) 16%,transparent)}
+.fdform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(min-width:600px){.fdform{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fdk{color:#fff!important}
+.fdexp summary{font-size:15px}.fdx1{border-left:5px solid;padding:6px 0 8px 12px;margin:8px 0}.fdx1 p{margin:3px 0}
+
+details.g{border-top:1px solid var(--line);padding:4px 0}details.g summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+</style>
+<header class="top"><div class="cats" aria-hidden="true"><i style="background:var(--gym)"></i><i style="background:var(--health)"></i><i style="background:var(--study)"></i><i style="background:var(--work)"></i></div>
+<div class="hd"><h1>YIL Planning</h1><div class="d" id="hd"></div></div></header>
+<main id="view"></main>
+<nav class="nav" aria-label="Main"><div id="nav"></div></nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mb"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script type="text/plain" id="fooddb">meat|🍗|Chicken breast, grilled|150 g|248|46|0|5
+meat|🍗|Chicken thigh, skinless|150 g|270|38|0|13
+meat|🍗|Chicken drumsticks|2 pieces|300|30|0|20
+meat|🍗|Roast chicken with skin|150 g|330|38|0|20
+meat|🦃|Turkey breast|150 g|165|35|0|2
+meat|🦃|Turkey mince 2% fat|125 g|150|30|0|3
+meat|🥩|Sirloin steak|200 g cooked|400|56|0|19
+meat|🥩|Lean beef mince 5%|125 g|170|26|0|7
+meat|🥩|Beef mince 20%|125 g|310|22|0|25
+meat|🥩|Roast beef|100 g|175|30|0|6
+meat|🥩|Lamb chops|2 chops|380|34|0|27
+meat|🥩|Lamb mince|125 g|350|24|0|28
+meat|🥩|Liver, fried|100 g|235|30|4|11
+meat|🥓|Pork chop|1 chop · 150 g|300|40|0|15
+meat|🥓|Pork loin|150 g|240|39|0|9
+meat|🥓|Back bacon|2 rashers|130|12|0|9
+meat|🥓|Streaky bacon|2 rashers|180|8|0|16
+meat|🌭|Pork sausages|2 sausages|280|14|6|22
+meat|🌭|Chicken sausages|2 sausages|180|16|4|11
+meat|🍖|Ham slices|4 slices · 60 g|65|11|1|2
+meat|🍖|Chorizo|30 g|135|7|1|11
+meat|🍖|Salami|30 g|125|7|0|10
+meat|🍖|Corned beef|50 g|105|13|0|6
+meat|🍖|Chicken slices (deli)|80 g|85|18|1|1
+meat|🍖|Beef jerky|30 g|90|15|5|1
+fish|🐟|Salmon fillet|120 g|250|25|0|16
+fish|🐟|Cod fillet|150 g|125|28|0|1
+fish|🐟|Haddock fillet|150 g|135|30|0|1
+fish|🐟|Tuna in water (tin)|1 tin · 110 g|120|27|0|1
+fish|🐟|Tuna steak|150 g|200|42|0|2
+fish|🐟|Smoked mackerel|100 g|300|19|0|25
+fish|🐟|Sardines in tomato (tin)|1 tin · 120 g|200|20|2|12
+fish|🐟|Tilapia fillet|150 g|160|33|0|3
+fish|🐟|Sea bass fillet|150 g|190|35|0|5
+fish|🐟|Tinned salmon|100 g|150|21|0|7
+fish|🐟|Smoked salmon|60 g|110|14|0|6
+fish|🦐|Prawns|100 g|70|16|0|1
+fish|🦑|Squid (not fried)|100 g|90|16|3|1
+fish|🐟|Fish fingers|4 fingers|210|12|20|9
+fish|🦀|Crab sticks|5 sticks|80|7|11|1
+fish|🐟|Fish cakes|2 cakes|300|12|28|15
+egg|🥚|Egg, boiled or poached|1 large|78|7|1|5
+egg|🍳|Fried egg|1 egg|110|7|0|9
+egg|🥚|Scrambled eggs|2 eggs|200|14|2|15
+egg|🍳|Cheese omelette|2 eggs|320|21|1|26
+egg|🥚|Egg whites|100 ml|50|11|1|0
+egg|🥛|Greek yoghurt 0% fat|200 g pot|114|20|8|0
+egg|🥛|Greek-style yoghurt full fat|150 g|200|9|8|15
+egg|🥛|Skyr / Icelandic yoghurt|150 g|95|16|6|0
+egg|🥛|Fruit yoghurt|1 pot · 125 g|125|5|18|3
+egg|🥛|High-protein yoghurt / pudding|200 g|160|20|14|2
+egg|🥛|Quark|150 g|100|18|6|0
+egg|🧀|Cottage cheese|150 g|150|17|5|6
+egg|🧀|Cheddar cheese|30 g|125|7|0|10
+egg|🧀|Mozzarella|60 g|150|11|1|12
+egg|🧀|Feta|30 g|80|5|0|6
+egg|🧀|Halloumi|50 g|160|11|1|13
+egg|🧀|Parmesan|10 g|40|4|0|3
+egg|🧀|Light cream cheese|30 g|50|2|2|4
+egg|🥛|Semi-skimmed milk|300 ml glass|150|10|14|5
+egg|🥛|Skimmed milk|300 ml glass|105|10|15|0
+egg|🥛|Whole milk|300 ml glass|195|10|14|11
+egg|🥛|Oat milk|300 ml glass|135|3|20|5
+egg|🥛|Soya milk, unsweetened|300 ml glass|100|9|1|5
+egg|🥤|Protein shake with water|1 scoop · 30 g|120|24|3|2
+egg|🥤|Protein shake with milk|1 scoop + 300 ml semi|270|34|17|7
+egg|🥤|Ready-to-drink protein shake|330 ml|180|25|12|3
+egg|🧈|Butter|10 g|74|0|0|8
+plant|⬜|Tofu, firm|150 g|180|18|3|11
+plant|🫛|Edamame beans|100 g|120|11|9|5
+plant|🫘|Chickpeas|½ tin · 120 g|140|8|20|3
+plant|🫘|Kidney beans|½ tin · 120 g|120|8|19|1
+plant|🫘|Black beans|½ tin · 120 g|125|8|20|1
+plant|🫘|Baked beans|½ tin · 200 g|160|10|26|1
+plant|🍲|Lentils, cooked|150 g|175|13|30|1
+plant|🍲|Dahl|1 bowl · 250 g|280|14|38|7
+plant|🧆|Falafel|4 pieces|230|7|24|12
+plant|🫘|Hummus|2 tbsp · 50 g|150|4|6|12
+plant|🌱|Quorn mince|100 g|105|15|5|2
+plant|🌱|Quorn pieces|100 g|100|14|5|3
+plant|🌱|Tempeh|100 g|190|19|9|11
+plant|🍔|Veggie burger|1 burger|200|15|12|10
+plant|🌭|Veggie sausages|2 sausages|180|14|10|9
+grain|🍚|White rice, cooked|150 g|195|4|43|0
+grain|🍚|Brown rice, cooked|150 g|190|4|40|2
+grain|🍚|Basmati rice, cooked|150 g|190|4|42|0
+grain|🍚|Microwave rice pouch|½ pouch · 125 g|200|4|40|3
+grain|🍝|Pasta, cooked|180 g|285|10|56|2
+grain|🍝|Wholewheat pasta, cooked|180 g|265|11|50|2
+grain|🍜|Egg noodles, cooked|180 g|250|8|50|2
+grain|🍜|Rice noodles, cooked|180 g|200|3|45|0
+grain|🍜|Instant noodles|1 pack|380|8|52|15
+grain|🌾|Couscous, cooked|150 g|170|6|35|1
+grain|🌾|Quinoa, cooked|150 g|180|7|32|3
+grain|🌾|Bulgur wheat, cooked|150 g|125|5|28|0
+grain|🌽|Polenta, cooked|150 g|110|3|23|1
+grain|🌾|Porridge oats, dry|50 g|190|6|30|4
+grain|🥣|Porridge with semi-skimmed milk|40 g oats + 250 ml|290|15|39|8
+grain|🥣|Granola|50 g|230|5|32|9
+grain|🥣|Cornflakes with milk|30 g + 125 ml|175|6|28|3
+grain|🥣|Weetabix with milk|2 biscuits + 150 ml|200|10|30|4
+grain|🥣|Bran flakes with milk|30 g + 125 ml|160|7|25|3
+grain|🥣|Muesli|50 g|180|5|32|3
+bread|🍞|White bread|2 slices|190|7|36|2
+bread|🍞|Wholemeal bread|2 slices|190|9|32|2
+bread|🍞|Seeded / granary bread|2 slices|220|9|34|5
+bread|🍞|Toast with butter|2 slices|260|7|36|10
+bread|🥖|Baguette|½ baguette · 100 g|260|9|52|2
+bread|🥯|Bagel|1 bagel|250|10|48|2
+bread|🥐|Croissant|1 croissant|230|5|26|12
+bread|🫓|Pitta bread|1 pitta|160|6|32|1
+bread|🌯|Tortilla wrap|1 large|180|5|30|4
+bread|🫓|Naan bread|1 large|400|11|62|12
+bread|🫓|Chapati / roti|1|120|3|20|3
+bread|🍞|Crumpet|1 crumpet|95|3|19|0
+bread|🧇|English muffin|1 muffin|140|6|26|1
+bread|🍞|Bread roll|1 roll|140|5|26|2
+bread|🥞|Pancakes|2 small|200|6|28|7
+bread|🥔|Boiled potatoes|200 g|160|4|36|0
+bread|🥔|Jacket potato|1 medium · 250 g|240|6|52|0
+bread|🥔|Mashed potato|200 g|210|4|30|8
+bread|🍟|Oven chips|150 g|245|4|38|8
+bread|🥔|Roast potatoes|200 g|300|5|46|10
+bread|🍠|Sweet potato|200 g|172|3|40|0
+bread|🍠|Sweet potato fries|150 g|250|3|35|11
+bread|🥔|Hash browns|2|200|2|22|11
+bread|🥔|Potato wedges|150 g|230|4|32|9
+fruit|🍌|Banana|1 medium|105|1|27|0
+fruit|🍎|Apple|1 medium|80|0|21|0
+fruit|🍊|Orange|1 medium|62|1|15|0
+fruit|🍊|Satsuma / clementine|1|35|1|9|0
+fruit|🍐|Pear|1 medium|100|1|27|0
+fruit|🍇|Grapes|100 g|69|1|18|0
+fruit|🍓|Strawberries|100 g|32|1|8|0
+fruit|🫐|Blueberries|80 g|46|1|11|0
+fruit|🍓|Raspberries|100 g|50|1|12|1
+fruit|🫐|Blackberries|100 g|43|1|10|0
+fruit|🍍|Pineapple|100 g|50|1|13|0
+fruit|🥭|Mango|100 g|60|1|15|0
+fruit|🥝|Kiwi|1 kiwi|42|1|10|0
+fruit|🍉|Watermelon|200 g|60|1|15|0
+fruit|🍈|Melon|150 g|50|1|12|0
+fruit|🍑|Peach / nectarine|1 medium|50|1|12|0
+fruit|🍑|Plums|2 plums|60|1|15|0
+fruit|🍒|Cherries|100 g|63|1|16|0
+fruit|🍊|Grapefruit|½ fruit|40|1|10|0
+fruit|🥭|Papaya|100 g|43|0|11|0
+fruit|🍎|Pomegranate|½ fruit|105|2|24|1
+fruit|🍇|Raisins|30 g|90|1|22|0
+fruit|🌴|Dates|3 dates · 60 g|170|1|42|0
+fruit|🍑|Dried apricots|30 g|75|1|18|0
+fruit|🥥|Coconut, fresh|30 g|105|1|5|10
+fruit|🍒|Lychees|100 g|66|1|17|0
+fruit|🍋|Passion fruit|2 fruits|35|1|8|0
+fruit|🍑|Tinned fruit in juice|150 g|75|1|18|0
+fruit|🍓|Fruit salad|150 g|75|1|18|0
+veg|🥦|Broccoli|100 g|34|3|7|0
+veg|🥬|Spinach|2 handfuls · 60 g|14|2|2|0
+veg|🥕|Carrots|100 g|41|1|10|0
+veg|🫑|Peppers|1 pepper|31|1|6|0
+veg|🍅|Tomatoes|2 medium|36|2|8|0
+veg|🥒|Cucumber|½ cucumber|15|1|3|0
+veg|🌽|Sweetcorn|80 g|86|3|19|1
+veg|🍄|Mushrooms|100 g|22|3|3|0
+veg|🧅|Onion|1 medium|44|1|10|0
+veg|🫛|Peas|80 g|65|4|11|0
+veg|🫛|Green beans|100 g|30|2|5|0
+veg|🥦|Cauliflower|100 g|30|2|5|0
+veg|🥒|Courgette|1 medium|35|3|6|1
+veg|🍆|Aubergine|1 medium|75|3|18|0
+veg|🥬|Cabbage|100 g|25|1|6|0
+veg|🥬|Kale|60 g|30|2|5|1
+veg|🥬|Brussels sprouts|100 g|43|3|9|0
+veg|🥗|Lettuce / salad leaves|1 bowl|20|1|3|0
+veg|🥗|Mixed salad|1 bowl|40|2|7|0
+veg|🌿|Asparagus|6 spears|20|2|4|0
+veg|🥬|Celery|2 sticks|10|0|2|0
+veg|🫚|Beetroot|100 g|40|2|9|0
+veg|🎃|Butternut squash|150 g|60|1|15|0
+veg|🥬|Leeks|100 g|30|1|7|0
+veg|🌶️|Okra|100 g|33|2|7|0
+veg|🥬|Pak choi|100 g|13|2|2|0
+veg|🥕|Mixed frozen veg|100 g|60|3|10|1
+veg|🥢|Stir-fry vegetables|150 g|50|3|9|0
+veg|🥗|Coleslaw|50 g|90|1|3|8
+fat|🥑|Avocado|½ avocado|160|2|2|15
+fat|🥜|Peanut butter|1 tbsp · 15 g|94|4|2|8
+fat|🥜|Almond butter|1 tbsp · 15 g|95|3|1|9
+fat|🌰|Almonds|small handful · 30 g|174|6|3|15
+fat|🌰|Walnuts|30 g|200|5|2|20
+fat|🌰|Cashews|30 g|170|5|8|14
+fat|🥜|Peanuts|30 g|175|8|4|15
+fat|🌰|Mixed nuts|30 g|180|6|4|16
+fat|🌰|Pistachios|30 g|170|6|5|14
+fat|🌰|Brazil nuts|3 nuts · 10 g|66|1|0|7
+fat|🌱|Chia seeds|1 tbsp · 15 g|75|3|6|5
+fat|🎃|Pumpkin seeds|1 tbsp · 15 g|85|4|2|7
+fat|🌻|Sunflower seeds|1 tbsp · 15 g|90|3|3|8
+fat|🌾|Flaxseed (linseed)|1 tbsp · 15 g|80|3|4|6
+fat|🫒|Olive oil|1 tbsp|120|0|0|14
+fat|🫙|Vegetable / sunflower oil|1 tbsp|120|0|0|14
+fat|🥥|Coconut oil|1 tbsp|120|0|0|14
+fat|🫙|Mayonnaise|1 tbsp|100|0|0|11
+fat|🫙|Light mayonnaise|1 tbsp|40|0|1|4
+fat|🫒|Olives|10 olives|50|0|1|5
+fat|🫙|Tahini|1 tbsp · 15 g|90|3|1|8
+fat|🍫|Dark chocolate 70%|2 squares · 20 g|120|2|9|8
+snack|🍟|Crisps|1 bag · 25 g|130|2|13|8
+snack|🍿|Popcorn, salted|25 g|125|2|14|7
+snack|🍫|Protein bar|1 bar|210|20|20|7
+snack|🍫|Cereal bar|1 bar|120|2|20|4
+snack|⚪|Rice cakes|2 cakes|70|2|15|0
+snack|🍘|Oatcakes|2 oatcakes|90|2|12|4
+snack|🍘|Crispbread (Ryvita type)|2 slices|70|2|13|0
+snack|🍫|Chocolate bar|1 standard bar|230|2|35|9
+snack|🍫|Milk chocolate|4 squares · 25 g|135|2|14|8
+snack|🍪|Digestive biscuits|2 biscuits|140|2|19|6
+snack|🍪|Chocolate digestives|2 biscuits|170|2|22|8
+snack|🍪|Jaffa cakes|3 cakes|140|2|26|3
+snack|🍪|Cookie|1 large|200|2|28|9
+snack|🍰|Cake|1 slice|350|4|45|17
+snack|🧁|Muffin|1 large|400|6|52|19
+snack|🍩|Doughnut|1 doughnut|250|4|30|13
+snack|🍫|Flapjack|1 bar|300|4|36|15
+snack|🍨|Ice cream|2 scoops|140|2|16|7
+snack|🍬|Sweets / gummies|50 g bag|170|3|38|0
+snack|🌰|Trail mix|30 g|140|4|13|9
+snack|🥧|Mini pork pie|1 pie · 50 g|190|5|13|13
+snack|🥚|Scotch egg|1 egg|280|12|16|19
+snack|🥐|Sausage roll|1 roll|330|9|24|22
+snack|🥐|Steak bake|1 bake|410|15|35|23
+snack|🍞|Scone with jam & cream|1 scone|400|6|50|19
+snack|🍮|Custard|150 g|150|4|24|4
+snack|🍮|Sugar-free jelly|1 pot|10|1|1|0
+snack|🍫|Chocolate peanuts / M&M type|45 g bag|230|4|27|11
+drink|💧|Water|1 glass|0|0|0|0
+drink|☕|Black coffee|1 mug|2|0|0|0
+drink|🍵|Tea with milk|1 mug|20|1|2|1
+drink|🍵|Tea with milk & sugar|1 mug|40|1|7|1
+drink|☕|Latte|medium|130|8|12|5
+drink|☕|Cappuccino|medium|100|6|9|4
+drink|☕|Flat white|1|110|6|9|6
+drink|☕|Hot chocolate|medium|220|8|30|7
+drink|🧃|Orange juice|250 ml glass|110|2|26|0
+drink|🥤|Smoothie|250 ml|140|2|30|0
+drink|🥤|Cola, full sugar|1 can · 330 ml|140|0|35|0
+drink|🥤|Diet / zero cola|1 can|1|0|0|0
+drink|⚡|Energy drink|1 can · 250 ml|115|0|27|0
+drink|⚡|Sugar-free energy drink|1 can|10|0|1|0
+drink|🥤|Sports drink|500 ml|140|0|33|0
+drink|🥤|Squash, diluted|250 ml|10|0|2|0
+drink|🥛|Milkshake|400 ml|400|12|60|12
+drink|🍵|Kombucha|330 ml|30|0|7|0
+drink|🍺|Beer / lager|1 pint|215|2|18|0
+drink|🍺|Strong lager|1 can · 440 ml|220|2|15|0
+drink|🍺|Cider|1 pint|230|0|25|0
+drink|🍷|Wine|175 ml glass|160|0|4|0
+drink|🥂|Prosecco|125 ml glass|90|0|2|0
+drink|🥃|Spirit + diet mixer|single|60|0|0|0
+drink|🍹|Spirit + full-sugar mixer|single|130|0|18|0
+meal|🍛|Chicken curry with rice|1 plate|750|40|80|28
+meal|🍛|Chicken tikka masala with rice|1 plate|900|45|85|40
+meal|🍛|Chicken korma|1 portion, no rice|600|35|15|45
+meal|🍛|Lamb curry with rice|1 plate|850|35|80|42
+meal|🐟|Fish and chips|1 portion|1000|40|100|50
+meal|🍟|Chip shop chips|large portion|600|8|80|28
+meal|🥙|Doner kebab in pitta|1 large|1000|45|70|60
+meal|🥙|Chicken shish kebab in pitta|1|550|45|50|15
+meal|🍕|Pizza|1 slice|285|12|36|10
+meal|🍕|Takeaway pizza|1 medium, whole|1600|70|190|60
+meal|🍔|Fast-food burger|1 burger|500|26|42|25
+meal|🍔|Burger and fries meal|1 meal|900|30|100|42
+meal|🍗|Chicken nuggets|6 nuggets|260|15|16|15
+meal|🍗|Fried chicken|2 pieces|500|35|15|32
+meal|🌯|Chicken burrito|1|750|40|85|25
+meal|🥗|Burrito bowl|1 bowl|650|40|70|20
+meal|🍣|Sushi|8 pieces|350|14|60|5
+meal|🍝|Spaghetti bolognese|1 plate|550|30|65|17
+meal|🍝|Lasagne|1 portion|600|30|45|30
+meal|🌶️|Chilli con carne with rice|1 plate|650|35|75|20
+meal|🥧|Shepherd's / cottage pie|1 portion|450|25|40|20
+meal|🍗|Sunday roast (chicken)|1 plate|700|45|60|28
+meal|🍳|Full English breakfast|1 plate|800|40|40|50
+meal|🍞|Beans on toast|2 slices|350|15|55|7
+meal|🥪|Cheese sandwich|1 sandwich|450|18|38|24
+meal|🥪|Chicken salad sandwich|1 sandwich|380|25|40|12
+meal|🥪|Tuna mayo sandwich|1 sandwich|450|22|40|20
+meal|🥪|Meal deal (sandwich, crisps, drink)|1 deal|700|25|85|30
+meal|🥔|Jacket potato, beans & cheese|1|500|22|70|14
+meal|🥗|Chicken Caesar salad|1 bowl|450|35|15|28
+meal|🍜|Chicken stir-fry with noodles|1 plate|550|35|60|15
+meal|🍛|Sweet and sour chicken with rice|1 plate|900|35|130|25
+meal|🍚|Egg fried rice|1 portion · 300 g|500|12|80|15
+meal|🍜|Pad thai|1 plate|650|30|80|22
+meal|🍲|Soup (tin)|½ tin · 200 g|90|3|14|2
+meal|🍝|Pasta salad|1 pot|400|12|50|16
+meal|🌯|Chicken wrap|1 wrap|450|30|40|15
+meal|🍜|Ramen|1 bowl|550|30|65|18
+meal|🍝|Macaroni cheese|1 portion|550|22|55|26
+meal|🥘|Chicken casserole / stew|1 bowl|400|35|25|15
+world|🍚|Jollof rice|300 g|450|8|70|15
+world|🍌|Fried plantain (dodo)|150 g|330|1|55|12
+world|🍌|Boiled plantain|150 g|180|2|47|0
+world|⚪|Fufu / pounded yam|250 g|400|3|95|1
+world|🥔|Cassava, boiled|150 g|240|2|57|0
+world|🍲|Egusi soup|1 bowl|450|25|12|35
+world|🥜|Groundnut (peanut) stew|1 bowl|500|25|20|35
+world|🍲|Pepper soup with fish|1 bowl|250|30|8|10
+world|🍢|Suya (spicy beef skewers)|150 g|350|40|5|18
+world|🫘|Moin moin|1 portion|200|10|15|10
+world|🫘|Akara (bean fritters)|4 balls|250|10|15|17
+world|🍩|Puff-puff|3 pieces|300|4|40|14
+world|🍪|Chin chin|30 g|150|2|18|8
+world|⚪|Ugali|200 g|250|5|55|1
+world|🍚|Rice and peas|250 g|400|10|70|8
+world|🍗|Jerk chicken|200 g|380|45|5|20
+world|🍛|Curry goat|300 g|500|40|10|33
+world|🥘|Paella|1 plate · 350 g|550|30|65|17
+world|🥚|Spanish tortilla (potato omelette)|1 slice · 150 g|300|10|20|20
+world|🥔|Patatas bravas|200 g|330|4|40|17
+world|🍖|Serrano ham|30 g|75|10|0|4
+world|🍅|Gazpacho|250 ml|100|2|10|6
+world|🧆|Croquetas|4 pieces|280|8|24|17
+world|🥟|Empanada|1|300|10|30|16
+world|🫓|Arepa|1|220|5|35|6
+world|🥙|Chicken shawarma wrap|1|600|35|55|25
+world|🍛|Biryani|400 g|650|30|80|22
+world|🥟|Samosas|2 samosas|260|5|30|14
+world|🧅|Onion bhajis|2 bhajis|250|5|20|17
+world|🍜|Pho|1 bowl|450|30|60|8
+world|🥬|Kimchi|50 g|10|1|2|0
+world|🫘|Black beans and rice|300 g|400|14|75|4
+</script>
+<script>
+{
+const CATS={gym:['Gym','var(--gym)'],health:['Health & food','var(--health)'],study:['Study','var(--study)'],work:['Work','var(--work)'],money:['Money','#0e9aa7'],other:['Other','var(--other)']};
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],ICS_D=['MO','TU','WE','TH','FR','SA','SU'];
+const ALL=[0,1,2,3,4,5,6],WD=[0,1,2,3,4],GYM=[1,3,5],NOGYM=[0,2,4,6];
+let uid=1;const T=(time,title,cat,days,alarm=0,note='')=>({id:'t'+(uid++),time,title,cat,days,alarm,note,on:true});
+const DEF=()=>[
+T('06:00','Wake up – big glass of water','health',ALL,0,'Start the day hydrated.'),
+T('06:10','Weigh in & measure waist','health',[0],0,'Before breakfast. Log it in Nana Gym → Goals.'),
+T('06:30','Breakfast with protein','health',ALL,0,'e.g. eggs, Greek yoghurt or a shake. Log it in Nana Gym → Food today.'),
+T('08:30','Work: check today\'s jobs & calls','work',WD,0,'SATA – quotes, subcontractors, client calls. See your Work list.'),
+T('12:30','Lunch – protein + log food','health',ALL,0,'Palm-sized protein, veg, log calories.'),
+T('15:00','Water check – half way to 2 L','health',ALL,0,''),
+T('17:30','Pack gym bag & have a snack','gym',GYM,0,'Water bottle, towel, headphones.'),
+T('18:00','Nana Gym session (45–50 min)','gym',GYM,15,'Open Nana Gym → Today. Warm-up, workout, finisher, stretch.'),
+T('18:00','Walk 30 min / 8,000 steps','health',NOGYM,10,'Rest day: walk, easy run or bike.'),
+T('19:30','Dinner – protein, log food','health',ALL,0,''),
+T('20:30','Study: Electrical course – 30 min','study',[0,2,4],5,'BS 7671, inspection & testing. Use the Inspection & Test app.'),
+T('20:30','Study: Ethical hacking – 30 min','study',[1,3],5,''),
+T('10:00','Study: weekly review – 45 min','study',[5],10,'Go over the week\'s notes and practice questions.'),
+T('09:00','Admin: invoices & chase payments','work',[4],10,'Send invoices, chase any unpaid ones.'),
+T('18:30','Plan next week + Nana Gym backup','other',[6],10,'Check calendar, set gym days, Diary → Save backup file.'),
+T('21:30','Money: log today\'s spending','money',ALL,0,'YIL Planning → Money. Takes 1 minute.'),
+T('22:00','Screens off – bed by 22:30 (7 h+ sleep)','health',ALL,0,'')];
+const KEY='dailyplan-v1';
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const today=()=>iso(new Date());
+const dow=(d=new Date())=>(d.getDay()+6)%7;
+const DEFBUD={rent:0,bills:0,food:300,eat:80,travel:150,phone:40,subs:30,gym:40,study:30,family:0,shop:80,business:0,save:0,insurance:0,debt:0,other:50};
+const blank=()=>({tasks:DEF(),done:{},todos:[],notes:[],gymv:2,uid:100,money:{tx:[],bills:[],budgets:Object.assign({},DEFBUD),pay:0,debts:[],owed:[]},food:{log:{},mine:[],tgt:{kcal:0,prot:0}}});
+let st;try{st=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){st=blank()}
+const _mig=st.gymv!==2;st=Object.assign(blank(),st);if(!st.notes)st.notes=[];if(_mig){st.tasks.forEach(t=>{const d=JSON.stringify(t.days);if(t.cat==='gym'&&d==='[0,2,4]')t.days=[1,3,5];if(/walk/i.test(t.title)&&d==='[1,3,5,6]')t.days=[0,2,4,6]});st.gymv=2;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}st.money=Object.assign(blank().money,st.money||{});st.food=Object.assign(blank().food,st.food||{});uid=Math.max(st.uid||100,uid);
+function save(){st.uid=uid;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
+const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
+
+const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['setup','Alerts']];
+let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='today';
+function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${k===tab?'on':''}" aria-current="${k===tab?'page':'false'}">${l}</button>`).join('')}
+function header(){const d=new Date();$('hd').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b>${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`}
+function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
+
+function streak(){let n=0;for(let i=1;i<400;i++){const d=new Date(Date.now()-i*864e5),k=iso(d),L=todays(d);if(!L.length)continue;const dn=st.done[k]||{};if(L.filter(t=>dn[t.id]).length/L.length>=.8)n++;else break}return n}
+function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ const n=L.filter(t=>dn[t.id]).length,pct=L.length?Math.round(n/L.length*100):0;const next=L.find(t=>!dn[t.id]&&mins(t.time)>=nm);
+ const todos=st.todos.filter(x=>!x.done&&(!x.due||x.due<=k));
+ let h=`<section class="card"><div class="row sp"><h2>Today</h2><span class="sub">${streak()} day streak</span></div><p class="sub">${n} of ${L.length} done${next?` · next: <b>${esc(next.time)} ${esc(next.title)}</b>`:''}</p><div class="prog"><i style="width:${pct}%"></i></div></section>`;
+ h+=`<section class="card"><ul class="tl">`;let nowShown=false;
+ L.forEach(t=>{if(!nowShown&&mins(t.time)>nm){h+=`<li class="now">Now ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</li>`;nowShown=true}
+  const d=!!dn[t.id],past=mins(t.time)<nm;h+=`<li class="it ${d?'done':''} ${past?'past':''}"><span class="t">${esc(t.time)}</span><span class="c" style="background:${CATS[t.cat][1]}"></span><div class="x"><b>${esc(t.title)}</b><span>${tagH(t.cat)}${esc(t.note)}</span></div><button type="button" class="tk" data-act="tick" data-id="${t.id}" aria-pressed="${d}" aria-label="Done: ${esc(t.title)}">✓</button></li>`});
+ if(!nowShown)h+=`<li class="now">Now – day done</li>`;h+=`</ul></section>`;
+ const soon=st.todos.filter(x=>!x.done&&x.due&&x.due>k&&x.due<=iso(Date.now()+7*864e5)).sort((a,b)=>(a.due+(a.time||''))<(b.due+(b.time||''))?-1:1);
+ h+=`<section class="card"><div class="row sp"><h3 style="margin:0">To do today</h3><button type="button" class="btn sm" data-tab="work">All lists</button></div>${todos.length?todos.map(x=>todoRow(x)).join(''):'<p class="sub">Nothing due today. Add work, personal or family tasks in Lists.</p>'}${soon.length?`<h3 style="margin:14px 0 0">Coming up – next 7 days</h3>${soon.map(todoRow).join('')}`:''}</section>`;
+ const due=billsDue();if(due.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Bills due</h3><button type="button" class="btn sm" data-tab="money">Money</button></div>${due.map(billRow).join('')}</section>`;
+ h+=`<section class="card"><h3>Pop-up reminders</h3><p class="sub">Reminders pop up from your phone's calendar. Set it up once in <b>Alerts → Add to my phone calendar</b>. Change a time? Update the calendar again.</p></section>`;
+ $('view').innerHTML=h}
+function rWeek(){let h=`<section class="card"><h2>This week</h2><p class="sub">Your plan for every day. Gym = ${(()=>{const g=st.tasks.find(t=>t.cat==='gym'&&/session/i.test(t.title));return g?daysTxt(g.days)+' at '+g.time:'not set'})()}.</p></section>`;
+ const start=new Date();start.setDate(start.getDate()-dow());
+ for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const L=todays(d),k=iso(d),dn=st.done[k]||{},isT=k===today();
+  h+=`<details class="card" ${isT?'open':''} style="padding:8px 16px"><summary style="min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer"><b style="font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;flex:1">${DN[i]} ${d.getDate()}${isT?' · today':''}</b><span class="sub">${L.filter(t=>dn[t.id]).length}/${L.length}</span></summary><ul class="tl">${L.map(t=>`<li class="it ${dn[t.id]?'done':''}" style="grid-template-columns:58px 6px minmax(0,1fr)"><span class="t">${esc(t.time)}</span><span class="c" style="background:${CATS[t.cat][1]}"></span><div class="x"><b>${esc(t.title)}</b></div></li>`).join('')}</ul></details>`}
+ $('view').innerHTML=h}
+const LISTS={work:['💼','Work','var(--work)'],personal:['🏠','Personal','var(--study)'],family:['👨‍👩‍👧','Family','#db2777']};
+const ALERTS=[[-1,'No alarm'],[0,'At the time'],[15,'15 min before'],[60,'1 hour before'],[1440,'1 day before']];
+let listF='all',noteEdit=null;
+const lst=x=>LISTS[x.list]||LISTS.work;
+const dueTxt=x=>x.due?new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(x.time?' · '+x.time:''):'No date';
+function todoRow(x){const L=lst(x),late=!x.done&&x.due&&(x.due<today()||(x.due===today()&&x.time&&mins(x.time)<new Date().getHours()*60+new Date().getMinutes()));
+ return`<div class="todo ${x.done?'done':''}"><button type="button" class="tk" data-act="todo" data-id="${x.id}" aria-pressed="${!!x.done}" aria-label="Done: ${esc(x.t)}">✓</button><div><b>${esc(x.t)}</b><div class="sub"><span class="tag" style="background:${L[2]}">${L[0]} ${L[1]}</span>${late?'<span style="color:var(--gym);font-weight:600">Overdue · </span>':''}${esc(dueTxt(x))}${x.due&&x.alert>=0&&!x.done?' · 🔔 '+esc(ALERTS.find(a=>a[0]===x.alert)[1].toLowerCase()):''}</div>${x.note?`<div class="sub" style="margin-top:2px">${esc(x.note)}</div>`:''}</div>
+ <div class="row" style="flex-wrap:nowrap;gap:2px">${x.due&&!x.done&&x.alert>=0?`<button type="button" class="del" style="color:var(--ink)" data-act="todoalarm" data-id="${x.id}" aria-label="Put alarm on my phone" title="Put alarm on my phone">🔔</button>`:''}<button type="button" class="del" data-act="tododel" data-id="${x.id}" aria-label="Delete task">✕</button></div></div>`}
+function rWork(){const F=x=>listF==='all'||(x.list||'work')===listF;
+ const srt=(a,b)=>((a.due||'9999')+(a.time||'99'))<((b.due||'9999')+(b.time||'99'))?-1:1;
+ const open=st.todos.filter(x=>!x.done&&F(x)).sort(srt),done=st.todos.filter(x=>x.done&&F(x)).slice(-10).reverse();
+ const chips=[['all','📋','All'],...Object.entries(LISTS).map(([k,v])=>[k,v[0],v[1]]),['notes','📝','Notes']];
+ let h=`<section class="card"><h2>Lists</h2><p class="sub">Work jobs, personal things and family stuff – plus quick notes. Give a task a date and time and tap 🔔 to put the alarm on your phone.</p>
+ <div class="fdchips">${chips.map(([k,e,l])=>`<button type="button" class="fdchip ${listF===k?'on':''}" data-act="listf" data-v="${k}"><span>${e}</span>${l}${k==='notes'?` (${st.notes.length})`:k==='all'?` (${st.todos.filter(x=>!x.done).length})`:` (${st.todos.filter(x=>!x.done&&(x.list||'work')===k).length})`}</button>`).join('')}</div></section>`;
+ if(listF==='notes'){
+  h+=`<section class="card"><h3>New note</h3><label class="lab" for="nt">Title</label><input class="in" id="nt" placeholder="e.g. Birthday present ideas"><label class="lab" for="nb">Note</label><textarea class="in" id="nb" rows="4" placeholder="Anything – shopping list, ideas, phone numbers, measurements…"></textarea><button type="button" class="btn pri wide" style="margin-top:10px" data-act="noteadd">Save note</button></section>`;
+  h+=st.notes.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at).map(n=>`<section class="card"><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0;text-transform:none;font-size:20px">${n.pin?'📌 ':''}${esc(n.t||'Note')}</h3><div class="row" style="flex-wrap:nowrap;gap:2px"><button type="button" class="del" style="color:var(--ink)" data-act="notepin" data-id="${n.id}" aria-label="${n.pin?'Unpin':'Pin'}">${n.pin?'📍':'📌'}</button><button type="button" class="del" style="color:var(--ink)" data-act="noteedit" data-id="${n.id}" aria-label="Edit">✏️</button><button type="button" class="del" data-act="notedel" data-id="${n.id}" aria-label="Delete note">✕</button></div></div><p style="white-space:pre-wrap;margin:6px 0 0">${esc(n.b)}</p><p class="sub" style="margin-top:6px">${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</p></section>`).join('')||'<section class="card"><p class="sub">No notes yet.</p></section>';
+  $('view').innerHTML=h;return}
+ const defL=listF==='all'?'work':listF;
+ h+=`<section class="card"><h3>Add a task</h3><span class="lab">List</span><div class="seg3" role="group" aria-label="List">${Object.entries(LISTS).map(([k,v])=>`<button type="button" data-act="tlist" data-v="${k}" class="${k===defL?'on':''}" aria-pressed="${k===defL}">${v[0]} ${v[1]}</button>`).join('')}</div>
+ <label class="lab" for="tt">Task</label><input class="in" id="tt" placeholder="${defL==='work'?'e.g. Call Magnet about unpaid invoice':defL==='family'?'e.g. School pick-up at 3:15':'e.g. Book dentist, pay council tax'}">
+ <div class="row" style="margin-top:4px;flex-wrap:nowrap"><div style="flex:1"><label class="lab" for="td">Date</label><input class="in" type="date" id="td" value="${today()}"></div><div style="flex:1"><label class="lab" for="ttm">Time (optional)</label><input class="in" type="time" id="ttm"></div></div>
+ <label class="lab" for="tal">Alarm</label><select class="in" id="tal">${ALERTS.map(([m,l])=>`<option value="${m}" ${m===15?'selected':''}>${l}</option>`).join('')}</select>
+ <label class="lab" for="tn">Note (optional)</label><input class="in" id="tn" placeholder="Address, phone number, what to bring…">
+ <button type="button" class="btn pri wide" style="margin-top:12px" data-act="todoadd">Add task</button></section>
+ <section class="card"><h3>To do (${open.length})</h3>${open.length?open.map(todoRow).join(''):'<p class="sub">All clear. 👍</p>'}</section>
+ ${done.length?`<section class="card"><h3>Done recently</h3>${done.map(todoRow).join('')}</section>`:''}`;
+ $('view').innerHTML=h;rWork.list=defL}
+function taskICS(list){const now=new Date(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YIL Planning//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ list.forEach(x=>{const al=x.alert>=0?['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(x.t),'TRIGGER:'+(x.time?(x.alert?'-PT'+x.alert+'M':'PT0S'):(x.alert>=1440?'-PT15H':'PT9H')),'END:VALARM']:[];
+  L.push('BEGIN:VEVENT','UID:'+x.id+'-todo@steven','DTSTAMP:'+stamp(now),...(x.time?['DTSTART:'+localT(x.due,x.time),'DURATION:PT30M']:['DTSTART;VALUE=DATE:'+x.due.replace(/-/g,'')]),'SUMMARY:'+icsEsc(lst(x)[0]+' '+x.t),...(x.note?['DESCRIPTION:'+icsEsc(x.note)]:[]),...al,'END:VEVENT')});
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+const localT=(d,t)=>d.replace(/-/g,'')+'T'+t.replace(':','')+'00';
+function rSetup(){let h=`<section class="card"><h2>Reminders</h2><p class="sub">Your daily routine. Tap one to change the time, days or alarm. Then add it all to your phone calendar so it pops up.</p>
+ <button type="button" class="btn pri wide" style="margin-top:12px;min-height:56px;font-size:17px" data-act="ics">Add to my phone calendar</button>
+ <details class="g"><summary>How the pop-ups work</summary><ol class="steps"><li>Tap <b>Add to my phone calendar</b> – a calendar file is made.</li><li><b>iPhone:</b> tap <b>Add All</b> (or open the file → Add to Calendar). <b>Android:</b> open the file with your Calendar app; or on a laptop go to calendar.google.com → Settings → Import and pick the file.</li><li>Your phone now pops up each reminder at its time (and 5–15 min early where set) – every day, even offline or locked.</li><li>Changed something here? Delete the old "YIL Planning" events in your calendar and add the new file.</li></ol></details>
+ <button type="button" class="btn wide" style="margin-top:8px" data-act="new">+ Add a reminder</button></section>`;
+ Object.keys(CATS).forEach(c=>{const L=st.tasks.filter(t=>t.cat===c).sort((a,b)=>mins(a.time)-mins(b.time));if(!L.length)return;
+  h+=`<section class="card"><h3>${tagH(c)}</h3>${L.map(t=>`<div class="edit" style="${t.on?'':'opacity:.5'}"><span class="t">${esc(t.time)}</span><div><b>${esc(t.title)}</b><div class="sub">${daysTxt(t.days)}${t.alarm?' · alert '+t.alarm+' min early':''}${t.on?'':' · off'}</div></div><button type="button" class="btn sm" data-act="edit" data-id="${t.id}">Edit</button></div>`).join('')}</section>`});
+ h+=`<section class="card"><h3>Backup &amp; reset</h3><p class="sub">Your plan, work list and money are saved on this phone only. Save a backup file now and then (e.g. Sundays) – you can load it on a new phone.</p><div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="backup">Save backup file</button><label class="btn" style="display:inline-flex;align-items:center">Load backup<input type="file" accept=".json,application/json" id="restore" style="display:none"></label><button type="button" class="btn" data-act="reset">Reset to the default plan</button></div></section>`;
+ $('view').innerHTML=h}
+function editor(t){const isNew=!t;t=t||{id:'',time:'07:00',title:'',cat:'other',days:ALL.slice(),alarm:0,note:'',on:true};editor.days=t.days.slice();
+ modal(`<h2 style="text-transform:uppercase;font-size:24px">${isNew?'New reminder':'Edit reminder'}</h2>
+ <label class="lab" for="et">What</label><input class="in" id="et" value="${esc(t.title)}" placeholder="e.g. Take vitamins">
+ <div class="row"><div style="flex:1"><label class="lab" for="eh">Time</label><input class="in" type="time" id="eh" value="${esc(t.time)}"></div><div style="flex:1"><label class="lab" for="ec">Type</label><select class="in" id="ec">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${t.cat===k?'selected':''}>${v[0]}</option>`).join('')}</select></div></div>
+ <span class="lab">Days</span><div class="dsel" id="eds">${DN.map((d,i)=>`<button type="button" data-act="eday" data-i="${i}" class="${t.days.includes(i)?'on':''}" aria-pressed="${t.days.includes(i)}">${d}</button>`).join('')}</div>
+ <div class="row" style="margin-top:6px"><button type="button" class="btn sm" data-act="edall">Every day</button><button type="button" class="btn sm" data-act="edwd">Mon–Fri</button><button type="button" class="btn sm" data-act="edgym">Tue/Thu/Sat</button></div>
+ <label class="lab" for="ea">Extra early alert</label><select class="in" id="ea">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${t.alarm==m?'selected':''}>${m?m+' min before':'Only at the time'}</option>`).join('')}</select>
+ <label class="lab" for="en">Note (optional)</label><input class="in" id="en" value="${esc(t.note)}">
+ <label class="row" style="margin-top:10px"><input type="checkbox" id="eon" ${t.on?'checked':''} style="width:24px;height:24px"> Reminder on</label>
+ <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-act="esave" data-id="${esc(t.id)}">Save</button><button type="button" class="btn" data-act="close">Cancel</button>${isNew?'':`<button type="button" class="del" style="margin-left:auto" data-act="edel" data-id="${esc(t.id)}">Delete</button>`}</div>`)}
+function modal(html){$('mb').innerHTML=html;$('modal').classList.add('on');const f=$('mb').querySelector('input,button');if(f)f.focus()}
+function close(){$('modal').classList.remove('on')}
+
+
+/* ================= FOOD TAB (shared module) ================= */
+const FOOD=(cfg)=>{
+ const G={meat:['🍗','Meat'],fish:['🐟','Fish'],egg:['🥚','Eggs & dairy'],plant:['🫘','Beans & plant protein'],grain:['🍚','Rice, pasta & cereal'],bread:['🍞','Bread & potatoes'],fruit:['🍎','Fruit'],veg:['🥦','Vegetables'],fat:['🥑','Nuts, seeds & oils'],snack:['🍫','Snacks & sweets'],drink:['🥤','Drinks'],meal:['🍛','Meals & takeaways'],world:['🌍','World foods']};
+ const TIP={meat:'High protein. Choose grilled, roast or lean cuts most days.',fish:'Great protein. Oily fish (salmon, mackerel, sardines) 2× a week is good for your heart.',egg:'Protein and calcium. Greek yoghurt, skyr and cottage cheese are top for protein.',plant:'Protein plus fibre – beans and lentils also count as carbs.',grain:'Main energy for training. Bigger portions on gym days.',bread:'Energy foods. Wholemeal and potatoes with skin keep you full longer.',fruit:'Vitamins and fibre. 2–3 a day; a banana before the gym is perfect.',veg:'Very low in calories. Fill half your plate.',fat:'Healthy fats but high in calories – measure them.',snack:'Fine sometimes, but they add up fast.',drink:'Drinks have calories too – water, black coffee and tea are almost zero.',meal:'Typical takeaway and ready-meal portions – often 2–3 meals worth of calories.',world:'African, Caribbean, Spanish, Middle Eastern and Asian dishes.'};
+ const DB=document.getElementById('fooddb').textContent.trim().split('\n').map((l,i)=>{const[g,e,n,po,k,p,c,f]=l.split('|');return{id:'d'+i,g,e,n,po,k:+k,p:+p,c:+c,f:+f,s:(n+' '+G[g][1]).toLowerCase()}});
+ let grp='meat',q='',day=null,more=40;
+ const MAC={p:['💪','Protein','var(--fd-p)'],c:['⚡','Carbs','var(--fd-c)'],f:['🫒','Fat','var(--fd-f)'],m:['🔀','Mixed','var(--mute)'],z:['💧','No calories','var(--mute)']};
+ function kind(x){const pk=x.p*4,ck=x.c*4,fk=x.f*9,t=pk+ck+fk;if(t<8)return'z';const sh={p:pk/t,c:ck/t,f:fk/t};const top=Object.keys(sh).sort((a,b)=>sh[b]-sh[a])[0];return sh[top]>=.5?top:'m'}
+ const hiP=x=>x.p>=15&&x.p*4>=(x.k||1)*.3;
+ const KINDG={hp:['💪','High protein'],kc:['⚡','Carb foods'],kf:['🫒','Fat foods']};
+ const EXPL=[
+  ['💪','Protein','var(--fd-p)','Builds and repairs muscle, keeps you full longest, helps you keep muscle while losing fat.','4 kcal per gram. Aim for about 2 g per kg of body weight a day – a palm-sized portion at every meal.','Chicken, turkey, lean beef, fish, eggs, Greek yoghurt, skyr, cottage cheese, protein shakes, tofu, lentils, beans.','hp'],
+  ['⚡','Carbohydrates (carbs)','var(--fd-c)','Your body\'s main fuel – energy for training, work and your brain. Stored in muscles as glycogen.','4 kcal per gram. Most of your carbs from “slow” sources; bigger portions on gym days, smaller on rest days. Sugar is a fast carb.','Rice, pasta, oats, bread, potatoes, sweet potato, cereal, fruit, beans, plantain, cassava, couscous.','kc'],
+  ['🫒','Fat','var(--fd-f)','Needed for hormones, joints and absorbing vitamins A, D, E and K. Healthy fats are good – but very calorie-dense.','9 kcal per gram – more than double protein or carbs. About a thumb-sized portion per meal; measure oils and nut butters.','Avocado, nuts, seeds, olive oil, oily fish, eggs, cheese, peanut butter. Limit fried food, pastry and processed meat.','kf'],
+  ['🌾','Fibre','#8d6e63','A type of carb you don\'t digest. Keeps you full, keeps your gut healthy, steadies blood sugar.','Aim for 30 g a day. Most people get about half that.','Vegetables, fruit with skin, beans, lentils, oats, wholemeal bread, brown rice, nuts, seeds.',''],
+  ['🔥','Calories (kcal)','var(--fd-k)','The energy in food. Eat fewer than you burn = lose fat; more = gain weight.','Calories = protein × 4 + carbs × 4 + fat × 9. A small daily deficit (about 300–500 kcal) loses fat steadily.','Every food has calories – drinks, sauces and oils count too.',''],
+  ['🍬','Sugar','#db2777','A fast carb – quick energy, but it doesn\'t fill you up and is easy to over-eat.','Keep added sugar under about 30 g a day (around 7 teaspoons). Sugar in whole fruit is fine.','Fizzy drinks, sweets, cakes, biscuits, juice, sauces like ketchup and BBQ.','']];
+ function explainHTML(){return`<details class="g fdexp"><summary>❓ What is protein, carbs, fat, fibre…?</summary>${EXPL.map(([e,t,col,what,how,ex,g])=>`<div class="fdx1" style="border-left-color:${col}"><b>${e} ${t}</b><p>${what}</p><p class="sub">${how}</p><p class="sub"><b>Found in:</b> ${ex}</p>${g?`<button type="button" class="btn sm" data-act="fdgrp" data-v="${g}">See all ${KINDG[g][1].toLowerCase()}</button>`:''}</div>`).join('')}
+ <p class="sub">Each food below has a tag showing what it is <b>mostly</b>: 💪 Protein, ⚡ Carbs, 🫒 Fat, or 🔀 Mixed (no single one is more than half its calories).</p></details>`}
+ const e_=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const r1=n=>Math.round(n*10)/10;
+ const isoD=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ const tdy=()=>isoD(new Date());
+ function D(){const d=cfg.day(day||tdy());d.kcal=d.kcal||0;d.prot=d.prot||0;d.carb=d.carb||0;d.fat=d.fat||0;d.items=d.items||[];return d}
+ function find(id){return DB.find(x=>x.id===id)||cfg.mine().find(x=>x.id===id)}
+ function recent(){const seen=new Set(),out=[];const L=cfg.allDays().sort().reverse();for(const k of L){for(const it of (cfg.day(k).items||[]).slice().reverse()){if(!seen.has(it.n)){seen.add(it.n);out.push({id:it.id,g:'',e:it.e,n:it.n,po:it.po,k:it.k,p:it.p,c:it.c,f:it.f})}if(out.length>=15)return out}}return out}
+ function tg(){const t=cfg.targets();if(!t||!t.kcal)return null;const fat=t.fat||Math.round(t.kcal*.27/9),carb=t.carb||Math.max(0,Math.round((t.kcal-t.prot*4-fat*9)/4));return{kcal:t.kcal,prot:t.prot,carb,fat}}
+ const barH=(v,t,col)=>`<div class="fdbar"><i style="width:${t?Math.min(100,v/t*100):0}%;background:${v>t&&t?'var(--fd-over)':col}"></i></div>`;
+ function row(x){const K=MAC[kind(x)];return`<div class="fdrow"><span class="fdem" role="img" aria-label="${e_(x.n)}">${x.e||'🍽️'}</span><div><b>${e_(x.n)}</b><span class="sub">${e_(x.po)} · ${x.k} kcal</span><div class="fdmac"><span class="fdk" style="background:${K[2]}">${K[0]} ${K[1]}</span>${hiP(x)&&kind(x)!=='p'?'<span class="fdk" style="background:var(--fd-p)">💪 Good protein</span>':''}<span>P ${x.p}g</span><span>C ${x.c}g</span><span>F ${x.f}g</span></div></div><button type="button" class="btn sm" data-act="fdadd" data-id="${x.id}" data-n="${e_(x.n)}" aria-label="Add ${e_(x.n)}">+ Add</button></div>`}
+ function list(){let L;const words=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(words.length)L=DB.concat(cfg.mine()).filter(x=>words.every(w=>(x.s||(x.n+' my food').toLowerCase()).includes(w)));
+  else if(grp==='hp')L=DB.filter(hiP).sort((a,b)=>b.p-a.p);else if(grp==='kc')L=DB.filter(x=>kind(x)==='c');else if(grp==='kf')L=DB.filter(x=>kind(x)==='f');else if(grp==='recent')L=recent();else if(grp==='mine')L=cfg.mine();else L=DB.filter(x=>x.g===grp);
+  const head=words.length?`<p class="sub"><b>${L.length}</b> food${L.length===1?'':'s'} found</p>`:grp==='recent'?'<p class="sub">Foods you added lately – one tap to add again.</p>':grp==='mine'?'<p class="sub">Foods you saved yourself (see “Add your own food” below).</p>':grp==='hp'?'<p class="sub"><b>High-protein foods</b> – 15 g+ protein per portion, most protein first. Have one at every meal.</p>':grp==='kc'?'<p class="sub"><b>Carb foods</b> – more than half their calories come from carbs. Your energy foods.</p>':grp==='kf'?'<p class="sub"><b>Fat foods</b> – more than half their calories come from fat. Small portions.</p>':`<p class="sub">${TIP[grp]}</p>`;
+  return head+(L.slice(0,more).map(row).join('')||'<p class="sub" style="padding:8px 0">Nothing here yet. Try another word, or add it yourself below.</p>')+(L.length>more?`<button type="button" class="btn wide" style="margin-top:8px" data-act="fdmore">Show more (${L.length-more})</button>`:'')}
+ function render(){const d=D(),t=tg(),isT=(day||tdy())===tdy(),dt=new Date((day||tdy())+'T00:00');
+  const lbl=isT?'Today':dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  let h=`<section class="card"><div class="fdnav"><button type="button" data-act="fdday" data-v="-1" aria-label="Previous day">‹</button><h2>Food · ${lbl}</h2><button type="button" data-act="fdday" data-v="1" aria-label="Next day" ${isT?'disabled':''}>›</button></div>
+  <div class="fdtot">${[['Calories','kcal','',d.kcal,t&&t.kcal,'var(--fd-k)'],['Protein','prot','g',d.prot,t&&t.prot,'var(--fd-p)'],['Carbs','carb','g',d.carb,t&&t.carb,'var(--fd-c)'],['Fat','fat','g',d.fat,t&&t.fat,'var(--fd-f)']].map(([l,k,u,v,tt,col])=>`<div><div class="row sp"><b>${l}</b><span>${Math.round(v)}${tt?' / '+tt:''}${u}</span></div>${barH(v,tt,col)}</div>`).join('')}</div>
+  ${t?`<p class="sub" style="margin-top:8px">${t.kcal-d.kcal>=0?`<b>${Math.round(t.kcal-d.kcal)} kcal</b> left`:`<b class="fdneg">${Math.round(d.kcal-t.kcal)} kcal over</b>`} · protein ${d.prot>=t.prot?'<b>done ✓</b>':`<b>${Math.round(t.prot-d.prot)} g</b> to go`}${cfg.tEdit?cfg.tEdit():''}</p>`:cfg.noTargets()}</section>`;
+  h+=`<section class="card"><h3>Eaten ${isT?'today':'this day'} (${d.items.length})</h3>${d.items.length?d.items.map((it,i)=>`<div class="fdrow fdlog"><span class="fdem">${it.e||'🍽️'}</span><div><b>${e_(it.n)}</b><span class="sub">${it.q!==1?it.q+' × ':''}${e_(it.po)} · ${Math.round(it.k*it.q)} kcal · P ${r1(it.p*it.q)}g</span></div><div class="fdq"><button type="button" data-act="fdq" data-i="${i}" data-v="-0.5" aria-label="Less">−</button><button type="button" data-act="fdq" data-i="${i}" data-v="0.5" aria-label="More">+</button><button type="button" class="fdx" data-act="fdrm" data-i="${i}" aria-label="Remove">✕</button></div></div>`).join(''):'<p class="sub">Nothing yet. Search or pick a group below and tap <b>+ Add</b>.</p>'}
+  ${d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0)>1?`<p class="sub" style="margin-top:6px">Plus ${Math.round(d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0))} kcal added with the quick buttons.</p>`:''}</section>`;
+  h+=`<section class="card"><h3>Add food</h3><input class="in" id="fdq" type="search" placeholder="Search ${DB.length}+ foods, e.g. chicken, rice, banana" value="${e_(q)}" aria-label="Search foods">
+  <div class="fdchips">${[['recent','🕘','Recent'],['mine','⭐','My foods'],...Object.entries(KINDG).map(([k,v])=>[k,v[0],v[1]]),...Object.entries(G).map(([k,v])=>[k,v[0],v[1]])].map(([k,em,l])=>`<button type="button" class="fdchip ${!q&&grp===k?'on':''}" data-act="fdgrp" data-v="${k}"><span>${em}</span>${l}</button>`).join('')}</div>
+  <div id="fdlist">${list()}</div></section>`;
+  h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card"><h3>Add food</h3>'+explainHTML());
+  h+=`<section class="card"><h3>Add your own food</h3><p class="sub">Not in the list? Copy the numbers from the packet. It's saved to ⭐ My foods.</p>
+  <div class="fdform"><div style="grid-column:1/-1"><label class="lab" for="fdn">Food</label><input class="in" id="fdn" placeholder="e.g. Mum's chicken stew"></div><div><label class="lab" for="fdpo">Portion</label><input class="in" id="fdpo" placeholder="1 bowl"></div><div><label class="lab" for="fdk">Calories</label><input class="in" id="fdk" inputmode="decimal"></div><div><label class="lab" for="fdp">Protein g</label><input class="in" id="fdp" inputmode="decimal"></div><div><label class="lab" for="fdc">Carbs g</label><input class="in" id="fdc" inputmode="decimal"></div><div><label class="lab" for="fdf">Fat g</label><input class="in" id="fdf" inputmode="decimal"></div></div>
+  <button type="button" class="btn pri wide" style="margin-top:10px" data-act="fdown">Add & save to My foods</button></section>
+  <section class="card"><h3>Easy plate guide</h3><p class="sub">🍗 Palm of protein · 🍚 fist of carbs · 🥦 two fists of veg · 🥑 thumb of fat – at every meal. Values are typical UK amounts; check the label for exact numbers.</p></section>`;
+  cfg.view().innerHTML=h}
+ function addItem(x,qty=1){const d=D();d.items.push({id:x.id,e:x.e,n:x.n,po:x.po,k:x.k,p:x.p,c:x.c,f:x.f,q:qty});d.kcal+=x.k*qty;d.prot+=x.p*qty;d.carb+=x.c*qty;d.fat+=x.f*qty;tidy(d);cfg.save()}
+ function tidy(d){['kcal','prot','carb','fat'].forEach(k=>d[k]=Math.max(0,Math.round(d[k]*10)/10))}
+ function click(a,b){
+  if(a==='fdgrp'){grp=b.dataset.v;q='';more=40;render();return true}
+  if(a==='fdmore'){more+=40;document.getElementById('fdlist').innerHTML=list();return true}
+  if(a==='fdadd'){const x=find(b.dataset.id)||recent().find(r=>r.n===b.dataset.n);if(!x)return true;addItem(x);const y=scrollY;render();scrollTo(0,y);cfg.toast(`${x.e||'🍽️'} ${x.n} added · +${x.k} kcal, +${x.p} g protein`);return true}
+  if(a==='fdq'||a==='fdrm'){const d=D(),it=d.items[+b.dataset.i];if(!it)return true;const dq=a==='fdrm'?-it.q:Math.max(-it.q+0.5,+b.dataset.v);
+   d.kcal+=it.k*dq;d.prot+=it.p*dq;d.carb+=it.c*dq;d.fat+=it.f*dq;it.q=r1(it.q+dq);if(a==='fdrm'||it.q<=0)d.items.splice(+b.dataset.i,1);tidy(d);cfg.save();const y=scrollY;render();scrollTo(0,y);return true}
+  if(a==='fdday'){const dt=new Date((day||tdy())+'T00:00');dt.setDate(dt.getDate()+(+b.dataset.v));const k=isoD(dt);day=k>=tdy()?null:k;render();return true}
+  if(a==='fdown'){const v=id=>{const n=parseFloat(String(document.getElementById(id).value).replace(',','.'));return isFinite(n)&&n>=0?Math.round(n*10)/10:0};const n=document.getElementById('fdn').value.trim();
+   if(!n){cfg.toast('Type the food name');return true}const k=v('fdk');if(!k){cfg.toast('Type the calories');return true}
+   const x={id:'m'+Date.now().toString(36),g:'mine',e:'⭐',n,po:document.getElementById('fdpo').value.trim()||'1 portion',k,p:v('fdp'),c:v('fdc'),f:v('fdf')};x.s=(n+' my food').toLowerCase();cfg.mine().push(x);addItem(x);grp='mine';q='';render();cfg.toast(n+' saved and added');return true}
+  return false}
+ function input(el){if(el.id!=='fdq')return false;q=el.value;more=40;document.getElementById('fdlist').innerHTML=list();document.querySelectorAll('.fdchip').forEach(c=>c.classList.toggle('on',!q&&c.dataset.v===grp));return true}
+ function goToday(){day=null}
+ return{render,click,input,goToday,count:DB.length}};
+
+const FD=FOOD({view:()=>$('view'),day:d=>st.food.log[d]=st.food.log[d]||{kcal:0,prot:0,carb:0,fat:0,items:[]},allDays:()=>Object.keys(st.food.log),mine:()=>st.food.mine,targets:()=>st.food.tgt.kcal?st.food.tgt:null,tEdit:()=>` · <button type="button" class="btn sm" style="min-height:30px;padding:0 8px" data-act="fdtgtedit">Change targets</button>`,save:()=>save(),toast:m=>toast(m),
+ noTargets:()=>`<p class="sub" style="margin-top:8px">Set your daily targets to see what's left. (Nana Gym works these out for you under Goals → Food targets.)</p><div class="row" style="flex-wrap:nowrap;margin-top:6px"><div style="flex:1"><label class="lab" for="fdtk">Calories a day</label><input class="in" id="fdtk" inputmode="numeric" placeholder="e.g. 2200"></div><div style="flex:1"><label class="lab" for="fdtp">Protein g a day</label><input class="in" id="fdtp" inputmode="numeric" placeholder="e.g. 160"></div></div><button type="button" class="btn sm" style="margin-top:8px" data-act="fdtgt">Save targets</button>`});
+/* ---------- money ---------- */
+const MC={rent:['Rent / mortgage','#7a6fd0'],bills:['Energy, water & council tax','#2563c9'],food:['Food shopping','#2e9e4a'],eat:['Eating out & takeaways','#e0742a'],travel:['Fuel & transport','#d98a06'],phone:['Phone & internet','#0e9aa7'],subs:['Subscriptions','#9b59b6'],gym:['Gym & health','#d8343a'],study:['Study & courses','#3b82f6'],family:['Family & kids','#db2777'],shop:['Clothes & shopping','#8d6e63'],business:['Business (SATA)','#64748b'],save:['Savings','#16a34a'],insurance:['Insurance','#0f766e'],debt:['Debt repayments','#b91c1c'],other:['Other','#6b7280']};
+const IC={salary:['Salary / wages','#16a34a'],sata:['SATA Construction','#0e9aa7'],oinc:['Other income','#65a30d']};
+const r2=n=>Math.round(n*100)/100;
+const gbp=n=>(n<0?'-':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const gbp0=n=>(n<0?'-':'')+'£'+Math.abs(Math.round(n)).toLocaleString('en-GB');
+let mon=today().slice(0,7),mtype='out';
+const monName=m=>new Date(m+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const shiftMon=(m,k)=>{const d=new Date(m+'-01T00:00');d.setMonth(d.getMonth()+k);return iso(d).slice(0,7)};
+const txOf=m=>st.money.tx.filter(x=>x.date.slice(0,7)===m);
+const catInfo=x=>(x.type==='in'?IC:MC)[x.cat]||['Other','#6b7280'];
+const billPaid=(b,m)=>st.money.tx.some(x=>x.bill===b.id&&x.date.slice(0,7)===m);
+function billsDue(){const t=new Date(),m=today().slice(0,7),d=t.getDate();return st.money.bills.filter(b=>!billPaid(b,m)&&b.day<=d+3).sort((a,b)=>a.day-b.day)}
+const ord=n=>n+(n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th');
+function billRow(b){const m=tab==='money'?mon:today().slice(0,7),p=billPaid(b,m),late=!p&&m===today().slice(0,7)&&b.day<new Date().getDate();
+ return`<div class="bill"><div><b>${esc(b.name)}</b> <span class="sub" style="display:inline">${gbp(b.amt)}</span><div class="sub">${ord(b.day)} of each month · ${esc(MC[b.cat][0])}${late?' · <span class="neg">overdue</span>':''}</div></div>
+ <div class="row" style="flex-wrap:nowrap;gap:6px">${p?'<span class="paid">✓ Paid</span>':`<button type="button" class="btn sm pri" data-act="billpay" data-id="${b.id}">Paid</button>`}<button type="button" class="btn sm" data-act="billedit" data-id="${b.id}" aria-label="Edit ${esc(b.name)}">Edit</button></div></div>`}
+function catOpts(sel){const C=mtype==='in'?IC:MC;return Object.entries(C).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v[0]}</option>`).join('')}
+let mview='over';
+function billsView(){const m=mon,isNow=m===today().slice(0,7),td=new Date().getDate(),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),B=st.money.bills.slice().sort((a,b)=>a.day-b.day||a.name.localeCompare(b.name));
+ if(!B.length)return`<section class="card"><div class="row sp"><h3 style="margin:0">Outgoing bills</h3><button type="button" class="btn sm" data-act="billnew">+ Add bill</button></div><p class="sub" style="margin-top:8px">No bills yet. Add rent, phone, insurance, loans… or load your money file (More → Load money file).</p></section>`;
+ const st_=b=>{if(billPaid(b,m))return['paid','✓ Paid','var(--health)'];const past=m<today().slice(0,7)||(isNow&&Math.min(b.day,dim)<td);if(past)return['late','Overdue','var(--gym)'];if(isNow){const n=Math.min(b.day,dim)-td;if(n===0)return['soon','Due today','var(--work)'];if(n<=7)return['soon','In '+n+' day'+(n>1?'s':''),'var(--work)']}return['up','Upcoming','var(--mute)']};
+ const tot=r2(B.reduce((a,b)=>a+b.amt,0)),paid=r2(B.filter(b=>billPaid(b,m)).reduce((a,b)=>a+b.amt,0)),late=B.filter(b=>st_(b)[0]==='late'),soon=B.filter(b=>st_(b)[0]==='soon');
+ const dLbl=b=>new Date(+m.slice(0,4),+m.slice(5)-1,Math.min(b.day,dim)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+ let h=`<section class="card"><div class="row sp"><h3 style="margin:0">Outgoing bills · ${monName(m).split(' ')[0]}</h3><button type="button" class="btn sm" data-act="billnew">+ Add bill</button></div>
+ <div class="stats"><div class="stat"><span>Total out</span><b>${gbp0(tot)}</b></div><div class="stat"><span>Paid</span><b class="pos">${gbp0(paid)}</b></div><div class="stat"><span>Still to go</span><b class="${tot-paid>0?'neg':'pos'}">${gbp0(tot-paid)}</b></div></div>
+ <div class="prog"><i style="width:${tot?paid/tot*100:0}%"></i></div>
+ ${late.length?`<p class="sub" style="margin-top:8px"><b class="neg">${late.length} overdue</b> – ${gbp(r2(late.reduce((a,b)=>a+b.amt,0)))}</p>${late.length>1?`<button type="button" class="btn sm" style="margin-top:6px" data-act="billallpaid">✓ Mark all ${late.length} overdue as paid (direct debits)</button>`:''}`:''}${soon.length?`<p class="sub" style="margin-top:4px"><b>${soon.length} due in the next 7 days</b> – ${gbp(r2(soon.reduce((a,b)=>a+b.amt,0)))}</p>`:''}
+ ${B.every(b=>b.day===1)&&B.length>3?'<p class="sub" style="margin-top:6px">💡 All bills are on the 1st – tap <b>Edit</b> to set each one\'s real payment day.</p>':''}</section>`;
+ h+=`<section class="card"><h3>By date</h3>${B.map(b=>{const[k,t,c]=st_(b);return`<div class="obill ${k}"><div class="od"><b>${Math.min(b.day,dim)}</b><span>${dLbl(b).split(' ')[0]}</span></div><div><b>${esc(b.name)}</b><div class="sub">${esc(MC[b.cat]?MC[b.cat][0]:'Other')}${b.dd?' · 🏦 DD':''}${b.on!==false?' · 🔔':''}</div><span class="ost" style="color:${c}">${t}</span></div><div class="oam"><b>${gbp(b.amt)}</b><div class="row" style="flex-wrap:nowrap;gap:4px;justify-content:flex-end;margin-top:4px">${k==='paid'?'':`<button type="button" class="btn sm pri" data-act="billpay" data-id="${b.id}">Paid</button>`}<button type="button" class="btn sm" data-act="billedit" data-id="${b.id}">Edit</button></div></div></div>`}).join('')}</section>`;
+ const byC={};B.forEach(b=>byC[b.cat]=(byC[b.cat]||0)+b.amt);const L=Object.entries(byC).sort((a,b)=>b[1]-a[1]),mx=L[0][1];
+ h+=`<section class="card"><h3>Where the bills go</h3>${L.map(([k,v])=>`<div class="bud" data-tip="<b>${esc(MC[k]?MC[k][0]:k)}</b><br>${gbp(r2(v))} a month · ${Math.round(v/tot*100)}% of bills"><div class="row"><b>${esc(MC[k]?MC[k][0]:k)}</b><span>${gbp0(v)} · ${Math.round(v/tot*100)}%</span></div><div class="bar" style="height:12px"><i style="width:${v/mx*100}%;background:var(--cout)"></i></div></div>`).join('')}
+ ${st.money.pay?`<p class="sub" style="margin-top:8px">Bills take <b>${Math.round(tot/st.money.pay*100)}%</b> of your ${gbp0(st.money.pay)} pay.</p>`:''}
+ <button type="button" class="btn wide" style="margin-top:10px" data-act="billcsv">Export bills to spreadsheet (CSV)</button></section>`;
+ return h}
+function rMoney(){autoMoney();const T=txOf(mon),inc=r2(T.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0)),out=r2(T.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0)),left=r2(inc-out);
+ const B=st.money.budgets,billTot=st.money.bills.reduce((a,b)=>a+b.amt,0),billCat={};st.money.bills.forEach(b=>billCat[b.cat]=(billCat[b.cat]||0)+b.amt);const bTot=r2(Object.keys(MC).reduce((a,k)=>a+Math.max(+B[k]||0,billCat[k]||0),0));
+ const isNow=mon===today().slice(0,7),dIn=isNow?new Date().getDate():1,dim=new Date(+mon.slice(0,4),+mon.slice(5),0).getDate();
+ const byCat={};T.filter(x=>x.type==='out').forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amt);
+ let h=`<section class="card"><div class="mnav"><button type="button" data-act="mprev" aria-label="Previous month">‹</button><h2>${monName(mon)}</h2><button type="button" data-act="mnext" aria-label="Next month">›</button></div>
+ <div class="stats"><div class="stat"><span>Money in</span><b class="pos">${gbp0(inc)}</b></div><div class="stat"><span>Spent</span><b>${gbp0(out)}</b></div><div class="stat"><span>Left</span><b class="${left<0?'neg':'pos'}">${gbp0(left)}</b></div></div>
+ ${st.money.pay?`<p class="sub" style="margin-top:10px">Take-home pay <b>${gbp0(st.money.pay)}</b> − bills & budgets <b>${gbp0(bTot)}</b> = <b class="${st.money.pay-bTot<0?'neg':'pos'}">${gbp0(st.money.pay-bTot)}</b> ${st.money.pay-bTot<0?'short':'spare'} a month</p>`:''}
+ ${bTot?`<p class="sub" style="margin-top:10px">Planned spending (budgets + bills): <b>${gbp0(out)}</b> of <b>${gbp0(bTot)}</b>${out>bTot?' – <span class="neg">over budget</span>':` – ${gbp0(bTot-out)} left`}${isNow&&dIn<dim&&out>0&&out<bTot?` · about ${gbp0((bTot-out)/(dim-dIn+1))} a day for the rest of the month`:''}</p><div class="prog"><i style="width:${Math.min(100,out/bTot*100)}%;background:${out>bTot?'var(--gym)':out>bTot*.85?'var(--work)':'var(--health)'}"></i></div>`:''}</section>`;
+ h+=`<div class="msub" role="tablist">${[['over','📊','Overview'],['bills','🧾','Bills'],['debts','💳','Debts'],['more','⚙️','More']].map(([k,e,l])=>`<button type="button" role="tab" data-act="mview" data-v="${k}" class="${mview===k?'on':''}" aria-selected="${mview===k}"><span>${e}</span>${l}</button>`).join('')}</div>`;
+ if(mview==='over')h+=chartCard(T,bTot,dim,isNow);
+ const dDef=isNow?today():mon+'-01';
+ if(mview==='over')h+=`<section class="card"><h3>Add money in / out</h3>
+ <div class="seg" role="group" aria-label="Type"><button type="button" data-act="mtype" data-v="out" class="${mtype==='out'?'on':''}" aria-pressed="${mtype==='out'}">− Spent</button><button type="button" data-act="mtype" data-v="in" class="${mtype==='in'?'on':''}" aria-pressed="${mtype==='in'}">+ Money in</button></div>
+ <div class="row" style="margin-top:4px;flex-wrap:nowrap"><div style="flex:1"><label class="lab" for="ma">Amount £</label><input class="in" id="ma" inputmode="decimal" placeholder="0.00" autocomplete="off"></div><div style="flex:1.4"><label class="lab" for="mc">Category</label><select class="in" id="mc">${catOpts(mtype==='in'?'salary':'food')}</select></div></div>
+ <div class="row" style="flex-wrap:nowrap"><div style="flex:1.4"><label class="lab" for="mn">What for (optional)</label><input class="in" id="mn" placeholder="${mtype==='in'?'e.g. Monthly pay':'e.g. Tesco, fuel, Netflix'}"></div><div style="flex:1"><label class="lab" for="md">Date</label><input class="in" type="date" id="md" value="${dDef}"></div></div>
+ <button type="button" class="btn pri wide" style="margin-top:12px" data-act="madd">${mtype==='in'?'Add money in':'Add expense'}</button></section>`;
+ if(mview==='bills')h+=billsView();
+ const cats=Object.keys(MC).filter(k=>(+B[k]||0)>0||byCat[k]||billCat[k]);
+ if(mview==='over')h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Spending by category</h3><button type="button" class="btn sm" data-act="budgets">Set budgets</button></div>
+ ${cats.length?cats.sort((a,b)=>(byCat[b]||0)-(byCat[a]||0)).map(k=>{const s=r2(byCat[k]||0),b=Math.max(+B[k]||0,billCat[k]||0),over=b&&s>b;return`<div class="bud"><div class="row"><b>${esc(MC[k][0])}</b><span class="${over?'neg':''}">${gbp0(s)}${b?' / '+gbp0(b):''}</span></div><div class="bar"><i style="width:${b?Math.min(100,s/b*100):100}%;background:${over?'var(--gym)':MC[k][1]}"></i></div></div>`}).join(''):'<p class="sub">Nothing spent yet this month.</p>'}</section>`;
+ const days={};T.slice().sort((a,b)=>b.date<a.date?-1:b.date>a.date?1:b.id<a.id?-1:1).forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
+ if(mview==='over')h+=`<section class="card"><h3>This month (${T.length})</h3>${T.length?Object.entries(days).map(([d,L])=>`<p class="dh">${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</p>${L.map(x=>{const c=catInfo(x);return`<div class="tx"><span class="dot" style="background:${c[1]}"></span><div><b>${esc(x.note||c[0])}</b>${x.note?`<div class="sub">${esc(c[0])}</div>`:''}</div><span class="am ${x.type==='in'?'pos':''}">${x.type==='in'?'+':'−'}${gbp(x.amt)}</span><button type="button" class="del" data-act="txdel" data-id="${x.id}" aria-label="Delete">✕</button></div>`}).join('')}`).join(''):'<p class="sub">No money in or out logged for this month.</p>'}
+ ${T.length?`<button type="button" class="btn wide" style="margin-top:12px" data-act="csv">Export month to spreadsheet (CSV)</button>`:''}</section>`;
+ if(mview==='debts')h+=(debtCard()+owedCard())||`<section class="card"><h3>Debts & money owed to you</h3><p class="sub">Nothing here yet. Go to <b>More → Load money file</b> to add your debt plan.</p></section>`;
+ if(mview==='more')h+=`<section class="card"><h3>Import & settings</h3><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1.3"><label class="lab" for="mpay">Monthly take-home pay £</label><input class="in" id="mpay" inputmode="decimal" value="${st.money.pay||''}" placeholder="e.g. 2500"></div><div style="flex:1"><label class="lab" for="mpday">Pay day</label><select class="in" id="mpday"><option value="0">Not set</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${st.money.payday==i+1?'selected':''}>${ord(i+1)}</option>`).join('')}<option value="-1" ${st.money.payday==-1?'selected':''}>Last day</option></select></div></div>
+ <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="mpauto" ${st.money.payAuto?'checked':''} style="width:24px;height:24px;flex:none"> Add my pay as <b>Money in</b> automatically on pay day</label>
+ <button type="button" class="btn pri wide" style="margin-top:10px" data-act="mpaysave">Save pay</button>
+ ${st.money.payAuto&&st.money.payday?`<p class="sub" style="margin-top:6px">✓ ${gbp0(st.money.pay)} goes in automatically on the ${st.money.payday===-1?'last day':ord(st.money.payday)} of each month. If it changes (overtime, bonus), edit or delete it in Overview → This month.</p>`:''}
+ <p class="sub" style="margin-top:10px">Have a money file from Claude (made from your spreadsheet)? Load it here – it adds your bills, budgets, debts, money owed to you and follow-up tasks. Nothing else is changed.</p><label class="btn wide" style="display:flex;align-items:center;justify-content:center;margin-top:8px">📥 Load money file<input type="file" id="mimport" accept=".json,application/json" style="display:none"></label></section>`;
+ if(mview==='more')h+=`<section class="card"><h3>Money tips</h3><ol class="steps"><li>Log every spend the same day – it takes 5 seconds.</li><li>Add your pay as <b>Money in</b> when it lands, then set budgets so they add up to less than your pay.</li><li>Add savings as an expense in <b>Savings</b> – pay yourself first.</li><li>Keep SATA spending under <b>Business (SATA)</b> so it doesn't mix with home money.</li></ol></section>`;
+ $('view').innerHTML=h}
+function debtCard(){const D=st.money.debts||[];if(!D.length)return'';const tot=D.reduce((a,d)=>a+d.bal,0),start=D.reduce((a,d)=>a+(d.start||d.bal),0),pm=D.reduce((a,d)=>a+(d.bal>0?d.pay:0),0),paid=start-tot,last=D.filter(d=>d.by).map(d=>d.by).sort().pop();
+ return`<section class="card"><h3>Debts – payoff plan</h3><div class="stats"><div class="stat"><span>Still owed</span><b>${gbp0(tot)}</b></div><div class="stat"><span>Paid off</span><b class="pos">${gbp0(paid)}</b></div><div class="stat"><span>Debt-free</span><b>${last?new Date(last+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'–'}</b></div></div>
+ <div class="prog"><i style="width:${start?Math.min(100,paid/start*100):0}%"></i></div><p class="sub" style="margin-top:6px">Minimum payments ${gbp0(pm)} a month. Pay every minimum, put any extra on the <b>top</b> debt; when it's cleared, roll its payment onto the next one.</p>
+ ${D.map((d,i)=>{const pc=d.start?Math.min(100,(d.start-d.bal)/d.start*100):0;return`<div class="bud" style="padding:10px 0"><div class="row"><b>${i+1}. ${esc(d.name)}</b><span>${d.bal<=0?'<span class="pos">✓ Cleared</span>':gbp0(d.bal)}</span></div>
+  <div class="sub">${gbp0(d.pay)}/month${d.apr?' · '+(Math.round(d.apr*1000)/10)+'% APR':''}${d.by?' · cleared by '+new Date(d.by+'T00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):''}</div>
+  <div class="bar"><i style="width:${pc}%;background:var(--health)"></i></div>${d.note?`<div class="sub" style="margin-top:3px">💡 ${esc(d.note)}</div>`:''}
+  <button type="button" class="btn sm" style="margin-top:6px" data-act="debtbal" data-i="${i}">Update balance</button></div>`}).join('')}</section>`}
+function owedCard(){const O=st.money.owed||[];if(!O.length)return'';const tot=O.reduce((a,o)=>a+o.amt,0),got=O.filter(o=>o.got).reduce((a,o)=>a+o.amt,0);
+ return`<section class="card"><h3>Money owed to me</h3><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><span>Still owed</span><b class="neg">${gbp(tot-got)}</b></div><div class="stat"><span>Received</span><b class="pos">${gbp(got)}</b></div></div>
+ ${O.map((o,i)=>`<div class="todo ${o.got?'done':''}"><button type="button" class="tk" data-act="owedgot" data-i="${i}" aria-pressed="${!!o.got}" aria-label="Received ${esc(o.who)}">✓</button><div><b>${esc(o.who)}</b><div class="sub">${gbp(o.amt)}${o.note?' · '+esc(o.note):''}</div></div><span></span></div>`).join('')}
+ <p class="sub" style="margin-top:6px">Tick when you get paid – tap ✓ again to undo.</p></section>`}
+function importMoney(o){const m=st.money;let n=0;
+ if(o.pay)m.pay=o.pay;
+ if(o.budgets)Object.assign(m.budgets,o.budgets);
+ (o.bills||[]).forEach(b=>{const ex=m.bills.find(x=>x.name.toLowerCase()===b.name.toLowerCase());if(ex)Object.assign(ex,b,{id:ex.id});else{m.bills.push(Object.assign({id:'b'+(uid++)},b));n++}});
+ if(o.debts)m.debts=o.debts.map(d=>{const ex=(m.debts||[]).find(x=>x.name===d.name);return ex?Object.assign({},d,{bal:ex.bal,pay:ex.pay,start:ex.start||d.bal}):Object.assign({start:d.bal},d)});
+ if(o.owed)m.owed=o.owed.map(w=>{const ex=(m.owed||[]).find(x=>x.who===w.who&&x.amt===w.amt&&x.got);return ex?Object.assign({},w,{got:true}):w});
+ (o.todos||[]).forEach(t=>{if(!st.todos.some(x=>x.t===t.t))st.todos.push(Object.assign({id:'w'+(uid++),done:false,alert:-1,time:null,note:''},t))});
+ save();render();toast(`Loaded: ${(o.bills||[]).length} bills, ${(o.debts||[]).length} debts, ${(o.owed||[]).length} owed, ${(o.todos||[]).length} tasks`)}
+function autoMoney(){const m=st.money,now=new Date(),cur=today().slice(0,7),skip=new Set(m.autoSkip||[]);let n=0;
+ const months=from=>{const out=[];let k=from;while(k&&k<=cur){out.push(k);k=shiftMon(k,1)}return out};
+ const dayOf=(k,d)=>{const dim=new Date(+k.slice(0,4),+k.slice(5),0).getDate();return d===-1?dim:Math.min(d,dim)};
+ const due=(k,d)=>k<cur||dayOf(k,d)<=now.getDate();
+ if(m.payAuto&&m.payday&&m.pay>0)months(m.payFrom||cur).forEach(k=>{if(due(k,m.payday)&&!skip.has('pay-'+k)&&!m.tx.some(x=>x.auto==='pay-'+k)){m.tx.push({id:'m'+(uid++),type:'in',amt:m.pay,cat:'salary',note:'Pay (automatic)',date:k+'-'+String(dayOf(k,m.payday)).padStart(2,'0'),auto:'pay-'+k});n++}});
+ m.bills.filter(b=>b.dd).forEach(b=>months(b.ddFrom||cur).forEach(k=>{if(due(k,b.day)&&!skip.has('dd-'+b.id+'-'+k)&&!billPaid(b,k)){m.tx.push({id:'m'+(uid++),type:'out',amt:b.amt,cat:b.cat,note:b.name+' (direct debit)',date:k+'-'+String(dayOf(k,b.day)).padStart(2,'0'),bill:b.id,auto:'dd-'+b.id+'-'+k});n++}}));
+ if(n)save();return n}
+function billEditor(b){const isNew=!b;b=b||{id:'',name:'',amt:'',day:1,cat:'bills',on:true};
+ modal(`<h2 style="text-transform:uppercase;font-size:24px">${isNew?'New bill':'Edit bill'}</h2>
+ <label class="lab" for="bn">Bill</label><input class="in" id="bn" value="${esc(b.name)}" placeholder="e.g. Rent, EE broadband, car insurance">
+ <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="lab" for="ba">Amount £</label><input class="in" id="ba" inputmode="decimal" value="${esc(b.amt)}"></div><div style="flex:1"><label class="lab" for="bd">Day of month</label><select class="in" id="bd">${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${b.day==i+1?'selected':''}>${ord(i+1)}</option>`).join('')}</select></div></div>
+ <label class="lab" for="bc">Category</label><select class="in" id="bc">${Object.entries(MC).map(([k,v])=>`<option value="${k}" ${b.cat===k?'selected':''}>${v[0]}</option>`).join('')}</select>
+ <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="bdd" ${b.dd?'checked':''} style="width:24px;height:24px;flex:none"> Direct debit / standing order – mark as paid automatically on its day</label>
+ <label class="row" style="margin-top:10px"><input type="checkbox" id="bon" ${b.on!==false?'checked':''} style="width:24px;height:24px"> Remind me on my phone (09:00 that day)</label>
+ <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-act="billsave" data-id="${esc(b.id)}">Save</button><button type="button" class="btn" data-act="close">Cancel</button>${isNew?'':`<button type="button" class="del" style="margin-left:auto" data-act="billdel" data-id="${esc(b.id)}">Delete</button>`}</div>`)}
+function budgetEditor(){const B=st.money.budgets;
+ modal(`<h2 style="text-transform:uppercase;font-size:24px">Monthly budgets</h2><p class="sub">How much you want to spend a month in each category. Leave 0 for no limit.</p>
+ ${Object.entries(MC).map(([k,v])=>`<div class="bgrid"><label for="bg-${k}">${v[0]}</label><input class="in" id="bg-${k}" inputmode="decimal" value="${+B[k]||0}"></div>`).join('')}
+ <div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-act="budsave">Save budgets</button><button type="button" class="btn" data-act="close">Cancel</button></div>`)}
+const num=v=>{const n=parseFloat(String(v).replace(/[£,\s]/g,''));return isFinite(n)?r2(n):NaN};
+function makeCSV(m){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ return ['Date,Type,Category,What for,Amount (£)'].concat(txOf(m).sort((a,b)=>a.date<b.date?-1:1).map(x=>[x.date,x.type==='in'?'Money in':'Spent',catInfo(x)[0],x.note,(x.type==='in'?'':'-')+x.amt.toFixed(2)].map(q).join(','))).join('\r\n')+'\r\n'}
+
+
+/* ---------- money charts ---------- */
+let chartView='month';
+function chartCard(T,bTot,dim,isNow){
+ const views=[['month','This month'],['cats','Categories'],['six','6 months']];
+ let h=`<section class="card"><h3 style="margin-bottom:0">Charts</h3><div class="ctabs" role="group" aria-label="Chart">${views.map(([k,l])=>`<button type="button" data-act="chv" data-v="${k}" class="${chartView===k?'on':''}" aria-pressed="${chartView===k}">${l}</button>`).join('')}</div>`;
+ if(chartView==='month')h+=chartMonth(T,bTot,dim,isNow);else if(chartView==='cats')h+=chartCats(T);else h+=chartSix();
+ return h+`<p class="sub" style="margin-top:6px">Tap the chart to see the numbers.</p></section>`}
+const niceMax=v=>{if(v<=0)return 100;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p};
+function chartMonth(T,bTot,dim,isNow){
+ const W=340,H=180,L=44,R=12,Tp=12,B=24,pw=W-L-R,ph=H-Tp-B;
+ const daily=Array(dim+1).fill(0);T.filter(x=>x.type==='out').forEach(x=>daily[+x.date.slice(8)]+=x.amt);
+ const upto=isNow?new Date().getDate():(mon<today().slice(0,7)?dim:0);const cum=[0];for(let d=1;d<=dim;d++)cum[d]=r2(cum[d-1]+daily[d]);
+ const billSum=st.money.bills.reduce((a,b)=>a+b.amt,0),flex=Math.max(0,bTot-billSum),plan=d=>!bTot?0:Math.min(bTot,st.money.bills.filter(b=>b.day<=d).reduce((a,b)=>a+b.amt,0)+flex*d/dim);
+ const top=niceMax(Math.max(bTot,cum[Math.max(upto,0)]||0)*1.05),X=d=>L+(d/dim)*pw,Y=v=>Tp+ph-(v/top)*ph;
+ let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${gbp0(v)}</text>`}
+ [1,8,15,22,dim].forEach(d=>g+=`<text x="${X(d)}" y="${H-6}" text-anchor="middle">${d}</text>`);
+ if(bTot){const pp=[`${X(0)},${Y(0)}`];for(let d=1;d<=dim;d++)pp.push(`${X(d-1)},${Y(plan(d))}`,`${X(d)},${Y(plan(d))}`);g+=`<polyline points="${pp.join(' ')}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`}
+ if(upto>0){let pts=[`${X(0)},${Y(0)}`];for(let d=1;d<=upto;d++)pts.push(`${X(d)},${Y(cum[d])}`);
+    g+=`<polygon points="${pts.join(' ')} ${X(upto)},${Y(0)}" fill="var(--cout)" opacity=".12"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--cout)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(upto)}" cy="${Y(cum[upto])}" r="5" fill="var(--cout)" stroke="var(--card)" stroke-width="2"/>
+  <text class="lb" x="${Math.min(X(upto),W-R-4)}" y="${Math.max(Y(cum[upto])-10,Tp+10)}" text-anchor="${X(upto)>W-90?'end':'middle'}">${gbp0(cum[upto])}</text>`;
+  g+=`<line id="chx" x1="0" x2="0" y1="${Tp}" y2="${Tp+ph}" stroke="var(--ink)" stroke-width="1" opacity="0"/>`}
+ const tips=[];for(let d=1;d<=dim;d++)tips.push(d<=upto?`<b>${d} ${monName(mon).split(' ')[0]}</b><br>Spent that day: ${gbp(r2(daily[d]))}<br>Total so far: ${gbp(cum[d])}${bTot?`<br>Plan by then: ${gbp0(plan(d))}`:''}`:`<b>${d} ${monName(mon).split(' ')[0]}</b><br>${bTot?`Plan by then: ${gbp0(plan(d))}`:'Not yet'}`);
+ chartMonth.tips=tips;chartMonth.geo={L,pw,dim,W};
+ return`<div class="leg"><span><i style="background:var(--cout)"></i>Spent so far</span>${bTot?'<span><i class="dash"></i>Your plan (bills + budgets)</span>':''}</div>
+ <svg class="chart" id="chm" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spending through ${monName(mon)}: ${gbp0(cum[Math.max(upto,0)]||0)} spent${bTot?' of '+gbp0(bTot)+' planned':''}">${g}<rect x="${L}" y="${Tp}" width="${pw}" height="${ph}" fill="transparent" data-chart="month"/></svg>
+ ${upto>0&&bTot?`<p class="sub">${cum[upto]>plan(upto)+0.5?'<span class="neg">Above the line = spending faster than your plan.</span>':'Below the dashed line = you\'re on track. 👍'}</p>`:''}`}
+function chartCats(T){const byCat={};T.filter(x=>x.type==='out').forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amt);
+ const L=Object.entries(byCat).sort((a,b)=>b[1]-a[1]),tot=L.reduce((a,x)=>a+x[1],0);if(!L.length)return'<p class="sub">Nothing spent yet this month.</p>';
+ const max=L[0][1];return`<div role="list" aria-label="Spending by category">${L.map(([k,v])=>`<div class="bud" role="listitem" data-tip="<b>${esc(MC[k][0])}</b><br>${gbp(r2(v))} · ${Math.round(v/tot*100)}% of spending"><div class="row"><b>${esc(MC[k][0])}</b><span>${gbp0(v)} · ${Math.round(v/tot*100)}%</span></div><div class="bar" style="height:14px;border-radius:0 7px 7px 0;background:none"><i style="width:${Math.max(2,v/max*100)}%;background:var(--cout);border-radius:0 7px 7px 0"></i></div></div>`).join('')}</div>`}
+function chartSix(){const M=[];for(let i=5;i>=0;i--)M.push(shiftMon(mon,-i));
+ const D=M.map(m=>{const T=txOf(m);return{m,inc:r2(T.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0)),out:r2(T.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0))}});
+ const W=340,H=190,L=44,R=8,Tp=14,B=24,pw=W-L-R,ph=H-Tp-B,top=niceMax(Math.max(...D.map(d=>Math.max(d.inc,d.out)))*1.05),Y=v=>Tp+ph-(v/top)*ph,gw=pw/6,bw=Math.min(18,(gw-10)/2);
+ let g='';for(let i=0;i<=4;i++){const v=top*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${gbp0(v)}</text>`}
+ const bar=(x,v,c)=>{if(v<=0)return'';const y=Y(v),h=Tp+ph-y,r=Math.min(4,h);return`<path d="M${x},${Tp+ph}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${Tp+ph}Z" fill="${c}"/>`};
+ D.forEach((d,i)=>{const cx=L+gw*i+gw/2,lbl=new Date(d.m+'-01T00:00').toLocaleDateString('en-GB',{month:'short'}),left=r2(d.inc-d.out);
+  g+=bar(cx-bw-1,d.inc,'var(--cin)')+bar(cx+1,d.out,'var(--cout)')+`<text x="${cx}" y="${H-6}" text-anchor="middle" ${d.m===mon?'class="lb"':''}>${lbl}</text>
+  <rect x="${L+gw*i}" y="${Tp}" width="${gw}" height="${ph}" fill="transparent" data-tip="<b>${monName(d.m)}</b><br>Money in: ${gbp(d.inc)}<br>Spent: ${gbp(d.out)}<br>${left>=0?'Saved':'Over by'}: ${gbp(Math.abs(left))}"/>`});
+ const tin=D.reduce((a,d)=>a+d.inc,0),tout=D.reduce((a,d)=>a+d.out,0);
+ return`<div class="leg"><span><i style="background:var(--cin)"></i>Money in</span><span><i style="background:var(--cout)"></i>Spent</span></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Money in and spent for the last 6 months">${g}</svg>
+ <p class="sub">6 months: in ${gbp0(tin)}, spent ${gbp0(tout)} – ${tin-tout>=0?'you kept <b class="pos">'+gbp0(tin-tout)+'</b>':'<b class="neg">'+gbp0(tout-tin)+' more out than in</b>'}.</p>`}
+function showTip(html,x,y){const t=$('tip');t.innerHTML=html;t.classList.add('on');const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';t.style.top=Math.max(8,y-h-14)+'px'}
+function hideTip(){$('tip').classList.remove('on');const c=document.getElementById('chx');if(c)c.setAttribute('opacity',0)}
+function chartPoint(e){const el=e.target.closest('[data-chart],[data-tip]');if(!el){hideTip();return}
+ if(el.dataset.tip){showTip(el.dataset.tip,e.clientX,e.clientY);return}
+ const svg=el.ownerSVGElement,r=svg.getBoundingClientRect(),G=chartMonth.geo,sx=(e.clientX-r.left)/r.width*G.W,d=Math.max(1,Math.min(G.dim,Math.round((sx-G.L)/G.pw*G.dim)));
+ const c=document.getElementById('chx');if(c){const x=G.L+d/G.dim*G.pw;c.setAttribute('x1',x);c.setAttribute('x2',x);c.setAttribute('opacity',.5)}
+ showTip(chartMonth.tips[d-1],e.clientX,e.clientY)}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')chartPoint(e)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-chart],[data-tip]'))chartPoint(e);else hideTip()});
+addEventListener('scroll',hideTip,{passive:true});
+
+/* ---------- calendar (.ics) ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{const out=[];while(l.length>74){out.push(l.slice(0,74));l=' '+l.slice(74)}out.push(l);return out.join('\r\n')};
+const stamp=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z';
+const local=(d,t)=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+t.replace(':','')+'00';
+function makeICS(){const now=new Date(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YIL Planning//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:YIL Planning','X-WR-TIMEZONE:Europe/London',
+ 'BEGIN:VTIMEZONE','TZID:Europe/London','BEGIN:DAYLIGHT','TZOFFSETFROM:+0000','TZOFFSETTO:+0100','TZNAME:BST','DTSTART:19700329T010000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0100','TZOFFSETTO:+0000','TZNAME:GMT','DTSTART:19701025T020000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+ const alarm=(min,txt)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(txt),'TRIGGER:'+(min?'-PT'+min+'M':'PT0S'),'END:VALARM'];
+ st.tasks.filter(t=>t.on&&t.days.length).forEach(t=>{const d=new Date();d.setHours(0,0,0,0);while(!t.days.includes(dow(d)))d.setDate(d.getDate()+1);
+  L.push('BEGIN:VEVENT','UID:'+t.id+'-dailyplan@steven','DTSTAMP:'+stamp(now),'DTSTART;TZID=Europe/London:'+local(d,t.time),'DURATION:PT'+(t.cat==='gym'&&/session/i.test(t.title)?50:15)+'M',
+   'RRULE:FREQ=WEEKLY;BYDAY='+t.days.map(i=>ICS_D[i]).join(','),'SUMMARY:'+icsEsc(t.title),'DESCRIPTION:'+icsEsc(t.note||CATS[t.cat][0]),'CATEGORIES:'+icsEsc(CATS[t.cat][0]),...alarm(0,t.title),...(t.alarm?alarm(t.alarm,t.title+' in '+t.alarm+' min'):[]),'END:VEVENT')});
+ {const T=st.todos.filter(x=>!x.done&&x.due&&x.due>=today());if(T.length){const tx=taskICS(T).split('\r\n');L.push(...tx.slice(tx.indexOf('BEGIN:VEVENT'),tx.lastIndexOf('END:VCALENDAR')))}}
+ st.money.bills.filter(b=>b.on!==false).forEach(b=>{const d=new Date();d.setHours(0,0,0,0);if(d.getDate()>b.day)d.setMonth(d.getMonth()+1);d.setDate(b.day);
+  L.push('BEGIN:VEVENT','UID:'+b.id+'-bill@steven','DTSTAMP:'+stamp(now),'DTSTART;TZID=Europe/London:'+local(d,'09:00'),'DURATION:PT15M','RRULE:FREQ=MONTHLY;BYMONTHDAY='+b.day,'SUMMARY:'+icsEsc('Pay: '+b.name+' '+gbp(b.amt)),'DESCRIPTION:'+icsEsc('Bill due today. Mark it Paid in YIL Planning → Money.'),'CATEGORIES:Money',...alarm(0,'Pay '+b.name+' '+gbp(b.amt)),'END:VEVENT')});
+ L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+let DL=null;
+async function saveFile(name,txt,type,msg,share){
+ if(DL){try{await DL.save({filename:name,data:txt});toast(msg);}catch(e){toast('Not saved')}return}
+ if(share){try{const file=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android/i.test(navigator.userAgent)){await navigator.share({files:[file],title:'YIL Planning'});return}}catch(e){}}
+ try{const u=URL.createObjectURL(new Blob([txt],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(msg)}catch(e){toast('Could not make the file here')}}
+const exportICS=()=>saveFile('daily-plan.ics',makeICS(),'text/calendar','Calendar file made – open it to add the reminders',true);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+ if(b.dataset.tab){go(b.dataset.tab);return}
+ const a=b.dataset.act,id=b.dataset.id;
+ if(a&&a.startsWith('fd')&&FD.click(a,b))return;
+ if(a==='fdtgt'){const k=parseInt($('fdtk').value),p=parseInt($('fdtp').value);if(!(k>800)){toast('Type your daily calories');return}st.food.tgt={kcal:k,prot:p>0?p:Math.round(k*.3/4)};save();FD.render();toast('Targets saved');return}
+ if(a==='fdtgtedit'){st.food.tgt={kcal:0,prot:0};save();FD.render();return}
+ if(a==='tick'){const k=today();st.done[k]=st.done[k]||{};st.done[k][id]=!st.done[k][id];save();rToday();return}
+ if(a==='todo'){const x=st.todos.find(x=>x.id===id);x.done=!x.done;save();render();return}
+ if(a==='tododel'){st.todos=st.todos.filter(x=>x.id!==id);save();render();return}
+ if(a==='listf'){listF=b.dataset.v;rWork();return}
+ if(a==='tlist'){rWork.list=b.dataset.v;document.querySelectorAll('[data-act=tlist]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
+ if(a==='todoalarm'){const x=st.todos.find(x=>x.id===id);if(x)saveFile('alarm-'+x.t.replace(/[^\w]+/g,'-').slice(0,30)+'.ics',taskICS([x]),'text/calendar','Open the file to put the alarm in your phone calendar',true);return}
+ if(a==='noteadd'){const t=$('nt').value.trim(),bd=$('nb').value.trim();if(!t&&!bd){toast('Write something first');return}if(noteEdit){const n=st.notes.find(n=>n.id===noteEdit);if(n){n.t=t;n.b=bd}noteEdit=null}else st.notes.push({id:'n'+(uid++),t,b:bd,at:Date.now(),pin:false});save();rWork();toast('Note saved');return}
+ if(a==='notedel'){modal(`<h2 style="text-transform:uppercase">Delete note?</h2><p>${esc((st.notes.find(n=>n.id===id)||{}).t||'This note')}</p><div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn pri" data-act="notedelok" data-id="${id}">Delete</button></div>`);return}
+ if(a==='notedelok'){st.notes=st.notes.filter(n=>n.id!==id);save();close();rWork();return}
+ if(a==='notepin'){const n=st.notes.find(n=>n.id===id);n.pin=!n.pin;save();rWork();return}
+ if(a==='noteedit'){const n=st.notes.find(n=>n.id===id);if(!n)return;noteEdit=id;rWork();$('nt').value=n.t;$('nb').value=n.b;$('nt').focus();scrollTo(0,0);return}
+ if(a==='todoadd'){const t=$('tt').value.trim();if(!t){toast('Type the task first');return}const x={id:'w'+(uid++),t,list:rWork.list||'work',due:$('td').value||null,time:$('ttm').value||null,alert:+$('tal').value,note:$('tn').value.trim(),done:false};st.todos.push(x);save();rWork();toast(x.due&&x.alert>=0?'Task added – tap 🔔 to put the alarm on your phone':'Task added');return}
+ if(a==='edit'){editor(st.tasks.find(t=>t.id===id));return}
+ if(a==='new'){editor(null);return}
+ if(a==='eday'){const i=+b.dataset.i,s=editor.days;const k=s.indexOf(i);k<0?s.push(i):s.splice(k,1);b.classList.toggle('on');b.setAttribute('aria-pressed',k<0);return}
+ if(a==='edall'||a==='edwd'||a==='edgym'){editor.days=(a==='edall'?ALL:a==='edwd'?WD:GYM).slice();document.querySelectorAll('#eds button').forEach((x,i)=>{const on=editor.days.includes(i);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
+ if(a==='esave'){const title=$('et').value.trim();if(!title){toast('Type what the reminder is');return}if(!editor.days.length){toast('Pick at least one day');return}
+  const o={time:$('eh').value||'07:00',title,cat:$('ec').value,days:editor.days.slice().sort(),alarm:+$('ea').value,note:$('en').value.trim(),on:$('eon').checked};
+  if(id){Object.assign(st.tasks.find(t=>t.id===id),o)}else st.tasks.push(Object.assign({id:'t'+(uid++)},o));save();close();render();toast('Saved – update your phone calendar to apply');return}
+ if(a==='edel'){st.tasks=st.tasks.filter(t=>t.id!==id);save();close();render();return}
+ if(a==='close'){close();return}
+ if(a==='chv'){chartView=b.dataset.v;hideTip();rMoney();return}
+ if(a==='mprev'||a==='mnext'){mon=shiftMon(mon,a==='mprev'?-1:1);rMoney();return}
+ if(a==='mtype'){mtype=b.dataset.v;const amt=$('ma').value,note=$('mn').value,dt=$('md').value;rMoney();$('ma').value=amt;$('mn').value=note;$('md').value=dt;return}
+ if(a==='madd'){const amt=num($('ma').value);if(!(amt>0)){toast('Type the amount first');$('ma').focus();return}const date=$('md').value||today();
+  st.money.tx.push({id:'m'+(uid++),type:mtype,amt,cat:$('mc').value,note:$('mn').value.trim(),date});save();mon=date.slice(0,7);rMoney();toast((mtype==='in'?'Added ':'Logged ')+gbp(amt));return}
+ if(a==='txdel'){const x=st.money.tx.find(x=>x.id===id);if(!x)return;modal(`<h2 style="text-transform:uppercase">Delete this?</h2><p>${x.type==='in'?'+':'−'}${gbp(x.amt)} · ${esc(x.note||catInfo(x)[0])} · ${esc(x.date)}</p><div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn pri" data-act="txdelok" data-id="${x.id}">Delete</button></div>`);return}
+ if(a==='txdelok'){const dx=st.money.tx.find(x=>x.id===id);if(dx&&dx.auto){st.money.autoSkip=(st.money.autoSkip||[]).concat(dx.auto)}st.money.tx=st.money.tx.filter(x=>x.id!==id);save();close();render();return}
+ if(a==='billnew'){billEditor(null);return}
+ if(a==='billedit'){billEditor(st.money.bills.find(x=>x.id===id));return}
+ if(a==='billsave'){const name=$('bn').value.trim(),amt=num($('ba').value);if(!name){toast('Type the bill name');return}if(!(amt>0)){toast('Type the amount');return}
+  const o={name,amt,day:+$('bd').value,cat:$('bc').value,on:$('bon').checked,dd:$('bdd').checked};{const ex=id&&st.money.bills.find(x=>x.id===id);if(o.dd&&!(ex&&ex.dd))o.ddFrom=today().slice(0,7);if(ex)Object.assign(ex,o);else st.money.bills.push(Object.assign({id:'b'+(uid++)},o))}autoMoney();save();close();render();toast('Bill saved – update your phone calendar to get the reminder');return}
+ if(a==='billdel'){st.money.bills=st.money.bills.filter(x=>x.id!==id);save();close();render();return}
+ if(a==='billpay'){const bl=st.money.bills.find(x=>x.id===id);const m=tab==='money'?mon:today().slice(0,7);const date=m===today().slice(0,7)?today():m+'-'+String(bl.day).padStart(2,'0');
+  st.money.tx.push({id:'m'+(uid++),type:'out',amt:bl.amt,cat:bl.cat,note:bl.name,date,bill:bl.id});save();render();toast(bl.name+' paid – '+gbp(bl.amt));return}
+ if(a==='budgets'){budgetEditor();return}
+ if(a==='billallpaid'){const m=mon,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),td=today(),L=st.money.bills.filter(b=>!billPaid(b,m)&&(m<td.slice(0,7)||(m===td.slice(0,7)&&Math.min(b.day,dim)<new Date().getDate())));
+  modal(`<h2 style="text-transform:uppercase">Mark ${L.length} bills paid?</h2><p>Logs ${gbp(r2(L.reduce((a,b)=>a+b.amt,0)))} as spent for ${monName(m)} – use this when they went out by direct debit.</p><div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn pri" data-act="billallok">Mark paid</button></div>`);return}
+ if(a==='billallok'){const m=mon,dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),td=today();st.money.bills.filter(b=>!billPaid(b,m)&&(m<td.slice(0,7)||(m===td.slice(0,7)&&Math.min(b.day,dim)<new Date().getDate()))).forEach(b=>st.money.tx.push({id:'m'+(uid++),type:'out',amt:b.amt,cat:b.cat,note:b.name,date:m+'-'+String(Math.min(b.day,dim)).padStart(2,'0'),bill:b.id}));save();close();rMoney();toast('Bills marked paid');return}
+ if(a==='mview'){mview=b.dataset.v;hideTip();rMoney();return}
+ if(a==='billcsv'){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const txt=['Day,Bill,Category,Amount (£),Paid this month'].concat(st.money.bills.slice().sort((a,b)=>a.day-b.day).map(b=>[b.day,b.name,MC[b.cat]?MC[b.cat][0]:'',b.amt.toFixed(2),billPaid(b,mon)?'Yes':'No'].map(q).join(','))).join('\r\n')+'\r\n';saveFile('bills-'+mon+'.csv',txt,'text/csv','Bills spreadsheet saved');return}
+ if(a==='mpaysave'){const v=num($('mpay').value),d=+$('mpday').value,au=$('mpauto').checked;st.money.pay=v>0?v:0;st.money.payday=d;if(au&&!st.money.payAuto)st.money.payFrom=today().slice(0,7);st.money.payAuto=au&&d!==0&&v>0;save();const n=autoMoney();rMoney();toast(au&&d===0?'Pick your pay day first':(n?'Pay saved – '+n+' added':'Pay saved'));return}
+ if(a==='owedgot'){const o=st.money.owed[+b.dataset.i];o.got=!o.got;save();rMoney();return}
+ if(a==='debtbal'){const d=st.money.debts[+b.dataset.i];modal(`<h2 style="text-transform:uppercase;font-size:24px">${esc(d.name)}</h2><label class="lab" for="dbn">Balance now £</label><input class="in" id="dbn" inputmode="decimal" value="${d.bal}"><label class="lab" for="dbp">Monthly payment £</label><input class="in" id="dbp" inputmode="decimal" value="${d.pay}"><div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-act="debtsave" data-i="${b.dataset.i}">Save</button><button type="button" class="btn" data-act="close">Cancel</button></div>`);return}
+ if(a==='debtsave'){const d=st.money.debts[+b.dataset.i],v=num($('dbn').value),p=num($('dbp').value);if(v>=0)d.bal=v;if(p>=0)d.pay=p;save();close();rMoney();toast(d.bal<=0?'🎉 '+d.name+' cleared!':'Balance updated');return}
+ if(a==='budsave'){const B={};for(const k of Object.keys(MC)){const v=num($('bg-'+k).value);B[k]=v>0?v:0}st.money.budgets=B;save();close();render();toast('Budgets saved');return}
+ if(a==='csv'){saveFile('money-'+mon+'.csv',makeCSV(mon),'text/csv','Spreadsheet file saved');return}
+ if(a==='backup'){saveFile('daily-plan-backup-'+today()+'.json',JSON.stringify(st,null,1),'application/json','Backup file saved');return}
+ if(a==='ics'){exportICS();return}
+ if(a==='reset'){modal(`<h2 style="text-transform:uppercase">Reset the plan?</h2><p>Your reminders go back to the default routine. Your work list is kept.</p><div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn pri" data-act="resetok">Reset</button></div>`);return}
+ if(a==='resetok'){uid=1;st.tasks=DEF();uid=Math.max(uid,st.uid||100);save();close();render();return}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('input',e=>{if(tab==='food')FD.input(e.target)});
+document.addEventListener('change',e=>{if(e.target.id==='mimport'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||o.kind!=='dailyplan-money')throw 0;importMoney(o)}catch(err){toast('That is not a YIL Planning money file')}};r.readAsText(f);return}
+ if(e.target.id!=='restore')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.tasks))throw 0;st=Object.assign(blank(),o);st.money=Object.assign(blank().money,o.money||{});st.food=Object.assign(blank().food,o.food||{});uid=Math.max(uid,st.uid||100);save();render();toast('Backup loaded')}catch(err){toast('That is not a YIL Planning backup file')}};r.readAsText(f)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
+setInterval(()=>{if(tab==='today'&&!$('modal').classList.contains('on')&&!document.activeElement.matches('input'))rToday()},60000);
+render();
+try{const cl=window.claude;if(cl&&typeof cl.use==='function')cl.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
