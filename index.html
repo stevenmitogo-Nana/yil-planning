@@ -41,6 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hsd{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.hsd summary{cursor:pointer}.hsd ul{padding-left:18px;margin:8px 0 2px;line-height:1.45}.hsd li{margin:5px 0}
 #nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .stats>div>span.sub{display:block}
+.hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
 </style>
 </head>
 <body>
@@ -698,6 +699,7 @@ function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm
  const soon=st.todos.filter(x=>!x.done&&x.due&&x.due>k&&x.due<=iso(Date.now()+7*864e5)).sort((a,b)=>(a.due+(a.time||''))<(b.due+(b.time||''))?-1:1);
  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">To do today</h3><button type="button" class="btn sm" data-tab="work">All lists</button></div>${todos.length?todos.map(x=>todoRow(x)).join(''):'<p class="sub">Nothing due today. Add work, personal or family tasks in Lists.</p>'}${soon.length?`<h3 style="margin:14px 0 0">Coming up – next 7 days</h3>${soon.map(todoRow).join('')}`:''}</section>`;
  const due=billsDue();if(due.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Bills due</h3><button type="button" class="btn sm" data-tab="money">Money</button></div>${due.map(billRow).join('')}</section>`;
+ h+=goalsCard();
  h+=`<section class="card"><h3>Pop-up reminders</h3><p class="sub">Reminders pop up from your phone's calendar. Set it up once in <b>Alerts → Add to my phone calendar</b>. Change a time? Update the calendar again.</p></section>`;
  $('view').innerHTML=h}
 function rWeek(){let h=`<section class="card"><h2>This week</h2><p class="sub">Your plan for every day. Gym = ${(()=>{const g=st.tasks.find(t=>t.cat==='gym'&&/session/i.test(t.title));return g?daysTxt(g.days)+' at '+g.time:'not set'})()}.</p></section>`;
@@ -1124,6 +1126,32 @@ HS.calc=()=>{const h=HS.st(),m=st.money||{},pay=HS.n(m.pay),bills=(m.bills||[]).
  return{h,pay,bills,bud,free,saveM,debts,debtPay,debtBal,high,car,uns,owed,first,price,depA,sd,costs,target,mth,ok:mth<240,freedAt,gross,loan,mp,lisaBonusTot,dti:pay?debtPay/pay:0,by}};
 HS.addM=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 HS.tick=(k,label,auto)=>{const h=HS.st(),on=auto!==undefined?auto:!!h.ticks[k];return`<label class="hsck ${on?'on':''}"><input type="checkbox" data-hs="t-${k}" ${on?'checked':''} ${auto!==undefined?'disabled':''}><span>${label}${auto!==undefined?' <small>(auto from your Money/Debts tabs)</small>':''}</span></label>`};
+HS.month=()=>today().slice(0,7);
+HS.actions=c=>{const h=c.h,a=[],m=st.money||{},ym=HS.month(),sc=h.scores||[];const age=c.by?new Date().getFullYear()-c.by:null;
+ if(c.first&&age!==null&&age<40&&!h.ticks.lisa12&&!h.lisa)a.push(['🏦','Open a Lifetime ISA (even £1) – the 12-month clock only starts when it is open.']);
+ if(!h.ticks.rep)a.push(['🔎','Get your free Experian, Equifax and TransUnion reports and check for mistakes.']);
+ if(!sc.some(x=>x.d.slice(0,7)===ym))a.push(['📈','Log this month’s credit score below.']);
+ const owed=(m.owed||[]).filter(o=>!o.got);if(owed.length)a.push(['📩',`Chase money owed to you: ${owed.length} item${owed.length>1?'s':''} (${DT.gbp(owed.reduce((t,o)=>t+HS.n(o.amt),0))}).`]);
+ if(c.high.length){const t=c.high.slice().sort((x,y)=>(HS.n(y.apr)||.5)-(HS.n(x.apr)||.5))[0];a.push(['🎯',`Put any spare money onto ${esc(t.name)} (${DT.gbp(HS.n(t.bal))}) – ask them for a settlement figure.`])}
+ if(!h.ticks.dd)a.push(['🗓️','Check every bill and debt is on direct debit – no late payments.']);
+ if(!(h.log||[]).some(x=>x.d.slice(0,7)===ym))a.push(['💷',`Move this month’s saving (${DT.gbp(c.saveM)}) into your deposit pot and log it below.`]);
+ return a.slice(0,5)};
+HS.chase=o=>`Hi ${o.who}, hope you’re well. Just a friendly reminder about the ${DT.gbp(HS.n(o.amt))}${o.note?' for '+o.note:''} from before. Could you let me know when you can pay it back? Bank transfer is easiest. Thanks!`;
+function hsExtra(c){const h=c.h,g=DT.gbp,m=st.money||{},sc=(h.scores||[]).slice(-12),lg=(h.log||[]).slice().reverse(),owed=(m.owed||[]).map((o,i)=>({...o,i})).filter(o=>!o.got);
+ const mx=Math.max(1,...sc.map(x=>HS.n(x.v)));
+ return`<section class="card"><h3>⭐ This month’s actions</h3>${HS.actions(c).map(([i,t])=>`<p class="hsact">${i} ${t}</p>`).join('')||'<p class="dtgood">All done for this month – great work!</p>'}</section>
+ <section class="card"><h3>💷 Deposit pot</h3><p class="sub">Saved so far: <b>${g(HS.n(h.saved))}</b> of ${g(Math.round(c.target))} (${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%)</p><div class="dtbar"><i style="width:${Math.min(100,HS.n(h.saved)/c.target*100)}%"></i></div>
+ <div class="hs2"><input class="in" id="hsadd" type="number" inputmode="decimal" placeholder="Amount £"><button type="button" class="btn pri" data-hsb="add">+ Add to pot</button></div>
+ ${lg.slice(0,6).map(x=>`<div class="row sp dtline"><span>${esc(x.d)}</span><b>${x.a<0?'−':'+'}${g(Math.abs(x.a))}</b></div>`).join('')}</section>
+ <section class="card"><h3>📈 Credit score tracker</h3><p class="sub">Check once a month (free) and log it. Lenders don’t see this number, but it shows if your file is improving.</p>
+ <div class="hs2"><select class="in" id="hsag"><option>Experian</option><option>Equifax (ClearScore)</option><option>TransUnion (Credit Karma)</option></select><input class="in" id="hssc" type="number" inputmode="numeric" placeholder="Score"></div><button type="button" class="btn wide" data-hsb="score">Save score</button>
+ ${sc.length?`<div class="hsbars">${sc.map(x=>`<div title="${esc(x.a)} ${x.v}"><i style="height:${Math.round(HS.n(x.v)/mx*100)}%"></i><span>${x.d.slice(5,7)}/${x.d.slice(2,4)}</span></div>`).join('')}</div>${sc.slice().reverse().slice(0,4).map(x=>`<div class="row sp dtline"><span>${esc(x.d)} · ${esc(x.a)}</span><b>${x.v}</b></div>`).join('')}`:''}</section>
+ ${owed.length?`<section class="card"><h3>📩 Chase money owed to you</h3><p class="sub">${g(owed.reduce((t,o)=>t+HS.n(o.amt),0))} owed. Every pound recovered goes on debt or your deposit.</p>${owed.map(o=>`<div class="hsow"><div class="row sp"><b>${esc(o.who)}</b><b>${g(HS.n(o.amt))}</b></div>${o.note?`<span class="sub">${esc(o.note)}</span>`:''}<div class="row"><button type="button" class="btn sm" data-hsb="copy-${o.i}">📋 Copy reminder</button><button type="button" class="btn sm" data-hsb="got-${o.i}">✅ Got it</button></div></div>`).join('')}</section>`:''}`}
+function goalsCard(){try{if(!st.house&&!(st.money&&st.money.debts&&st.money.debts.length))return'';const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';try{const s=DT.sim('avalanche',(st.money.dext||0));if(s.ok&&s.months)dfree=DT.mon(DT.add(s.months))}catch(e){}
+ const act=HS.actions(c)[0];const age=c.by?new Date().getFullYear()-c.by:null;
+ return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">House plan</button></div>
+ <div class="stats"><div><b>${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%</b><span class="sub">deposit saved</span></div><div><b>${dfree||'–'}</b><span class="sub">debt-free</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">ready to buy</span></div></div>
+ ${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
 function rHouse(){const c=HS.calc(),h=c.h,g=DT.gbp,yr=new Date().getFullYear(),age=c.by?yr-c.by:null,lisaDeadline=c.by?c.by+40:null;
  const ra=d=>HS.HIGH.test(d.name)&&!HS.n(d.apr)?0.5:HS.n(d.apr),hiSorted=c.debts.slice().sort((a,b)=>(HS.HIGH.test(b.name)?1:0)-(HS.HIGH.test(a.name)?1:0)||ra(b)-ra(a));
  const steps=[
@@ -1140,7 +1168,7 @@ function rHouse(){const c=HS.calc(),h=c.h,g=DT.gbp,yr=new Date().getFullYear(),a
  ${c.pay?'':`<p class="dtwarn">Add your monthly take-home pay and bills in the <b>Money</b> tab, and your debts in <b>Debts</b>, to personalise this.</p>`}
  ${c.high.length?`<p class="dtwarn">⚠️ You have ${c.high.length} high-cost debt${c.high.length>1?'s':''} (${c.high.map(d=>esc(d.name)).join(', ')}). Mainstream lenders see these as a warning sign – clearing them is your first big win.</p>`:`<p class="dtgood">✅ No high-cost lender debts – good for your mortgage chances.</p>`}
  ${c.dti>0.2?`<p class="sub">Debt repayments are ${Math.round(c.dti*100)}% of your take-home pay. The lower this is, the more lenders will lend – aim to bring it well down before applying.</p>`:''}</section>
- <section class="card"><h3>📅 When could you buy?</h3>
+ ${hsExtra(c)}<section class="card"><h3>📅 When could you buy?</h3>
  <div class="hs2"><label class="sub">Target home price (£)<input class="in" data-hs="price" type="number" inputmode="decimal" value="${h.price}"></label>
  <label class="sub">Deposit %<select class="in" data-hs="dep">${[5,10,15,20,25].map(v=>`<option ${HS.n(h.dep)===v?'selected':''}>${v}</option>`).join('')}</select></label>
  <label class="sub">Saved so far (£)<input class="in" data-hs="saved" type="number" inputmode="decimal" value="${h.saved||''}" placeholder="0"></label>
@@ -1167,6 +1195,12 @@ function rHouse(){const c=HS.calc(),h=c.h,g=DT.gbp,yr=new Date().getFullYear(),a
  ${hiSorted.length?`<section class="card"><h3>🎯 Your debts in clearing order</h3>${hiSorted.map((d,i)=>`<div class="row sp dtline"><span>${i+1}. ${esc(d.name)}${HS.HIGH.test(d.name)?' ⚠️':''}${HS.CAR.test(d.name)?' 🚗':''}</span><b>${g(HS.n(d.bal))}</b></div>`).join('')}<p class="sub">⚠️ high-cost lender · 🚗 car finance (usually keep paying as normal). Manage payments in the Debts tab.</p><button type="button" class="btn wide" data-tab="debts">Open Debts</button></section>`:''}
  <section class="card"><p class="sub">Free help: <b>MoneyHelper</b> (government, free money guidance) · <b>StepChange</b> 0800 138 1111 · <b>National Debtline</b> 0808 808 4000. Mortgage brokers must be FCA-authorised – check the FCA Register. Figures are estimates; rules change, check GOV.UK.</p></section>`;
  $('view').innerHTML=x}
+document.addEventListener('click',async e=>{if(tab!=='house')return;const b=e.target.closest('[data-hsb]');if(!b)return;const a=b.dataset.hsb,h=HS.st(),m=st.money||{};
+ if(a==='add'){const v=parseFloat($('hsadd').value);if(!v){toast('Enter an amount');return}h.saved=Math.round((HS.n(h.saved)+v)*100)/100;(h.log=h.log||[]).push({d:today(),a:v});save();toast('Added to your deposit pot')}
+ else if(a==='score'){const v=parseInt($('hssc').value);if(!v){toast('Enter your score');return}(h.scores=h.scores||[]).push({d:today(),v,a:$('hsag').value});save();toast('Score saved')}
+ else if(a.startsWith('copy-')){const o=m.owed[+a.slice(5)];const t=HS.chase(o);try{await navigator.clipboard.writeText(t);toast('Reminder copied – paste it in WhatsApp or a text')}catch(err){prompt('Copy this message:',t)}return}
+ else if(a.startsWith('got-')){const o=m.owed[+a.slice(4)];o.got=true;save();toast('Marked as paid – put it on a debt or your deposit')}
+ const y=scrollY;rHouse();scrollTo(0,y)});
 document.addEventListener('change',e=>{if(tab!=='house')return;const el=e.target,k=el.dataset&&el.dataset.hs;if(!k)return;const h=HS.st();
  if(k.startsWith('t-'))h.ticks[k.slice(2)]=el.checked;else if(el.type==='checkbox')h[k]=el.checked;else h[k]=el.value;save();const y=scrollY;rHouse();scrollTo(0,y)});
 
