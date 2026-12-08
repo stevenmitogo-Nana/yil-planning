@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YIL Hub</title>
+<meta name="theme-color" content="#16181d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YIL Hub">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#0f1113);--card:light-dark(#fff,#1a1d21);--ink:light-dark(#141515,#eef0ee);--mute:light-dark(#62676b,#9aa0a6);--line:light-dark(#e1dfd8,#2b3035);--gold:#c99400}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.stripe{height:5px;background:linear-gradient(90deg,#e23b3b 0 25%,#2e9e4a 25% 50%,#2563c9 50% 75%,#e0a100 75%)}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:26px;letter-spacing:.02em}header .d{text-align:right;color:var(--mute);font-size:14px}header .d b{display:block;color:var(--ink);font-size:16px}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.hi{font-size:18px;font-weight:600;margin:6px 4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.card h2{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mute)}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#2e9e4a}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit;font-size:12px;text-align:center}
+.app span.ic{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.row .e{font-size:20px;width:26px;text-align:center}.row .t{flex:1;min-width:0}.row .t small{display:block;color:var(--mute)}
+.bad{color:#d33a3a;font-weight:700}.soon{color:#c07a00;font-weight:700}
+.mute{color:var(--mute);font-size:14px}
+a.btn{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header><h1>YIL HUB</h1><div class="d" id="date"></div></header>
+<main id="m"></main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const T=iso(new Date()),days=d=>Math.round((new Date(d+'T12:00')-new Date(T+'T12:00'))/864e5);
+const week=(dd=new Date())=>{const d=new Date(dd);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
+const mon=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const when=n=>n<0?`<span class="bad">${-n} day${n===-1?'':'s'} overdue</span>`:n===0?'<span class="bad">today</span>':n===1?'<span class="soon">tomorrow</span>':n<=7?`<span class="soon">in ${n} days</span>`:`in ${n} days`;
+const APPS=[['../','📅','YIL Planning','#2e9e4a'],['../../nana-gym/','🏋️','Nana Gym','#d8343a'],['../../nana-health/','❤️','Nana Health','#d6345c'],['../../yil-electrical-quiz/','📝','Electrical Quiz','#b38600'],['../../yil-electrical/','⚡','YIL Electrical','#1b2230'],['../../yil-origins/','📚','YIL Origins','#8a5a1e'],['../../yil-hacker-lab/','🛡️','Hacker Lab','#16a34a']];
+function render(){const now=new Date(),h=now.getHours();
+ $('date').innerHTML=`<b>${now.toLocaleDateString('en-GB',{weekday:'long'})}</b>${now.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`;
+ const P=get('dailyplan-v1'),G=get('goalgym-v1'),H=get('nana-health-v1'),Q=get('yil-quiz-v1'),O=get('yil-origins-v1'),EJ=get('elec-jobs-v1');
+ let html=`<div class="hi">${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}, Steven 👋</div>`;
+ html+=`<section class="card"><h2>Apps</h2><div class="apps">${APPS.map(a=>`<a class="app" href="${a[0]}"><span class="ic" style="background:${a[3]}">${a[1]}</span>${a[2]}</a>`).join('')}</div></section>`;
+ // Today
+ let tasks=null,gw=null,gm=null;
+ if(P){const dw=(now.getDay()+6)%7,L=(P.tasks||[]).filter(t=>t.on!==false&&(t.days||[]).includes(dw)),dn=(P.done||{})[T]||{};tasks={n:L.filter(t=>dn[t.id]).length,of:L.length,next:L.filter(t=>!dn[t.id]).sort((a,b)=>a.time<b.time?-1:1).find(t=>t.time>=String(h).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'))};
+  if(P.goals){const pc=(per,k)=>{const L=P.goals.list.filter(g=>g.per===per);if(!L.length)return null;const pr=P.goals.prog[k]||{};return Math.round(L.reduce((a,g)=>a+Math.min(1,(pr[g.id]||0)/g.target),0)/L.length*100)};gw=pc('w',week());gm=pc('m',T.slice(0,7))}}
+ const gymN=G&&G.sessions?G.sessions.filter(s=>s.d>=mon()&&s.d<=T).length:null,gymT=G?(G.days||3):3;
+ const hd=H&&H.days&&H.days[T]||{},hg=H&&H.goals||{water:8};
+ html+=`<section class="card"><h2>Today at a glance</h2><div class="stats">
+ <div class="stat"><b>${tasks?tasks.n+'/'+tasks.of:'–'}</b><span>tasks done</span>${tasks&&tasks.of?`<div class="bar"><i style="width:${tasks.n/tasks.of*100}%"></i></div>`:''}</div>
+ <div class="stat"><b>${gymN!=null?gymN+'/'+gymT:'–'}</b><span>gym this week</span></div>
+ <div class="stat"><b>${H?(hd.water||0)+'/'+hg.water:'–'}</b><span>💧 glasses</span></div>
+ <div class="stat"><b>${gw!=null?gw+'%':'–'}</b><span>week goals</span>${gw!=null?`<div class="bar"><i style="width:${gw}%"></i></div>`:''}</div>
+ <div class="stat"><b>${gm!=null?gm+'%':'–'}</b><span>month goals</span>${gm!=null?`<div class="bar"><i style="width:${gm}%"></i></div>`:''}</div>
+ <div class="stat"><b>${Q&&Q.streak?'🔥'+Q.streak.n:'–'}</b><span>quiz streak</span></div></div>
+ ${tasks&&tasks.next?`<p class="mute" style="margin:10px 0 0">Next: <b>${esc(tasks.next.time)} ${esc(tasks.next.title)}</b></p>`:''}</section>`;
+ // Coming up
+ if(P){const items=[];(P.dates&&P.dates.list||[]).forEach(x=>{const n=days(x.d);if(n<=14)items.push([n,x.ic||'📅',x.t])});
+  (P.jobs&&P.jobs.apps||[]).forEach(a=>{if(a.fu&&a.status!=='no'&&a.status!=='offer'){const n=days(a.fu);if(n<=3)items.push([n,'✈️','Follow up: '+a.role+(a.co?' – '+a.co:'')])}});
+  (P.leave&&P.leave.booked||[]).forEach(b=>{const n=days(b.s);if(n>=0&&n<=60)items.push([n,'🏖️','Leave starts ('+b.days+' days)'])});
+  items.sort((a,b)=>a[0]-b[0]);
+  html+=`<section class="card"><h2>Coming up</h2>${items.length?items.slice(0,6).map(i=>`<div class="row"><span class="e">${i[1]}</span><div class="t">${esc(i[2])}<small>${when(i[0])}</small></div></div>`).join(''):'<p class="mute">Nothing due in the next 2 weeks. 👍</p>'}<a class="btn" href="../#house">Open Goals & Dates</a></section>`;
+  // shopping
+  if(P.meal){const k=week(),pl=P.meal.plan&&P.meal.plan[k];const td=pl?pl[((now.getDay()+6)%7)+'d']:null;if(td)html+=`<section class="card"><h2>Dinner tonight</h2><p style="margin:0">🍽️ <b>${esc(({d1:'Chicken & veg fried rice',d2:'Spaghetti bolognese',d3:'Chilli con carne & rice',d4:'Chicken curry & rice',d5:'Groundnut chicken stew',d6:'Lentejas',d7:'Spanish tortilla & salad',d8:'Salmon, potatoes & broccoli',d9:'Turkey mince wraps',d10:'Fish, chips & peas',d11:'Chicken pasta bake',d12:'Chickpea & spinach curry',d13:'Jacket potatoes & tuna',d14:'Plantain, eggs & tomato stew',d15:'Roast chicken thighs'})[td]||'Planned')}</b></p><a class="btn" href="../#food">Meal plan & shopping list</a></section>`}}
+ // Learning
+ if(Q||O||EJ){html+=`<section class="card"><h2>Learning & work</h2>
+ ${Q?`<div class="row"><span class="e">📝</span><div class="t">Electrical Quiz<small>${(Q.hist||[]).length} quizzes done${Q.hist&&Q.hist[0]?' · last '+Math.round(Q.hist[0].right/Q.hist[0].n*100)+'%':''}${Q.lastBak?'':' · <span class="soon">no backup yet</span>'}</small></div></div>`:''}
+ ${O?`<div class="row"><span class="e">📚</span><div class="t">YIL Origins<small>${Object.keys(O.read||{}).length} lessons read${O.streak&&O.streak.n?' · 🔥 '+O.streak.n+' day streak':''}</small></div></div>`:''}
+ ${EJ?`<div class="row"><span class="e">⚡</span><div class="t">YIL Electrical<small>${EJ.length} saved inspection job${EJ.length===1?'':'s'}</small></div></div>`:''}</section>`}
+ if(!P&&!G&&!H&&!Q)html+=`<section class="card"><h2>Your numbers</h2><p class="mute">Your apps' numbers show here when the hub can see them. In Chrome on Android they share data. On iPhone each home-screen app keeps its own data, so open the hub in Safari to see the numbers – the app buttons work everywhere.</p></section>`;
+ html+=`<p class="mute" style="text-align:center">Everything stays on this phone – no login, no cloud.</p>`;
+ $('m').innerHTML=html}
+render();setInterval(render,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

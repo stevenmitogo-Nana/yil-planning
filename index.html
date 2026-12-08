@@ -46,6 +46,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .fidea{font-size:17px;font-weight:600;margin:6px 0 12px}.fmem{padding:7px 0;border-bottom:1px solid var(--line)}.fmem .lnk{float:right;background:none;border:0;color:inherit;opacity:.5;font-size:15px}.fchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.fchk input{margin-top:3px;width:20px;height:20px;flex:none}
 .kdrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.kdx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}.kdbad{color:#c0392b}.kdsoon{color:#b9770e}.kdtpl{display:flex;flex-wrap:wrap;gap:6px}.kdtpl .btn{height:auto;min-height:34px;padding:6px 10px;text-align:left;line-height:1.25}.kdbak{border:2px solid #e0a100}.glseg .btn{padding:0 4px;font-size:13px}
 .lvopt{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.lvopt>div{display:flex;flex-direction:column;gap:2px;min-width:0}.lvwd{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0;font-size:13px}.lvwd input{width:18px;height:18px}
+.mpseg{grid-template-columns:1fr 1fr!important}.mpsel{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;margin:6px 0}.mpsel span{font-size:13px;font-weight:600}.mpsel select{font-size:14px}.mprec summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:6px}.mpaisle{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px;opacity:.7}.mpitem{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.mpitem label{flex:1;display:flex;gap:8px;align-items:flex-start;min-width:0}.mpitem label>span{display:flex;flex-direction:column}.mpitem input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}.mpitem.got b{text-decoration:line-through;opacity:.55}.mpc{font-weight:700;white-space:nowrap}.mpp{width:78px;padding:4px 6px}
+.jbpipe{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.jbpipe button{border:1px solid var(--line);background:var(--card2,transparent);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;color:inherit;font:inherit}.jbpipe button.on{background:var(--ink);color:var(--bg)}.jbpipe b{font-size:18px}.jbpipe span{font-size:10.5px;text-align:center;line-height:1.2}.jbrow{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:inherit;font:inherit}.jbflag{font-size:22px}.jbx{display:flex;flex-direction:column;gap:2px;min-width:0}.jbco summary{cursor:pointer;font-weight:600;padding:6px 0}.jbco a{display:block;padding:4px 0}.lnkb{background:none;border:0;color:inherit;text-decoration:underline;padding:0;font:inherit}
 </style>
 </head>
 <body>
@@ -687,7 +689,7 @@ function debtPlanCard(full){const m=st.money,D=(m.debts||[]).filter(d=>d.bal>0.0
  <ol class="steps dtplan">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="sub">A plan based on the numbers in this app – not financial advice. Check rates and balances on your statements.</p>
  <button type="button" class="btn wide" data-tab="debts">Open the Debts tab</button></section>`}
-function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -704,6 +706,7 @@ function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm
  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">To do today</h3><button type="button" class="btn sm" data-tab="work">All lists</button></div>${todos.length?todos.map(x=>todoRow(x)).join(''):'<p class="sub">Nothing due today. Add work, personal or family tasks in Lists.</p>'}${soon.length?`<h3 style="margin:14px 0 0">Coming up – next 7 days</h3>${soon.map(todoRow).join('')}`:''}</section>`;
  const due=billsDue();if(due.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Bills due</h3><button type="button" class="btn sm" data-tab="money">Money</button></div>${due.map(billRow).join('')}</section>`;
  h+=datesCard();h+=goalsCard();
+ h+=`<a class="btn wide" href="hub/" style="margin:0 0 12px;text-decoration:none;justify-content:center;display:flex;align-items:center">🏠 Open YIL Hub – all your apps on one screen</a>`;
  h+=`<section class="card"><h3>Pop-up reminders</h3><p class="sub">Reminders pop up from your phone's calendar. Set it up once in <b>Alerts → Add to my phone calendar</b>. Change a time? Update the calendar again.</p></section>`;
  $('view').innerHTML=h}
 function rWeek(){let h=`<section class="card"><h2>This week</h2><p class="sub">Your plan for every day. Gym = ${(()=>{const g=st.tasks.find(t=>t.cat==='gym'&&/session/i.test(t.title));return g?daysTxt(g.days)+' at '+g.time:'not set'})()}.</p></section>`;
@@ -1156,6 +1159,131 @@ function goalsCard(){try{GL.st();const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';t
  return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">Open</button></div>
  <div class="stats"><div><b>${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%</b><span class="sub">deposit saved</span></div><div><b>${dfree||'–'}</b><span class="sub">debt-free</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">ready to buy</span></div></div>
  <p class="sub" style="margin-top:6px">Goals done – week <b>${GL.pct('w')}%</b> · month <b>${GL.pct('m')}%</b> · year <b>${GL.pct('y')}%</b></p>${new Date().getDay()===0?'<p class="hsact">📝 It\'s Sunday – do your 10-minute weekly review in Goals.</p>':''}${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
+// ---------- Meal plan & costed shopping list ----------
+// Ingredients: name -> [unit, pack size, est. pack price £ (budget supermarket, Dec 2026 – editable), aisle]
+const MP={view:'log',ING:{
+'Chicken thighs':['g',1000,3.6,'Meat & fish'],'Chicken breast':['g',1000,5.8,'Meat & fish'],'Beef mince (5%)':['g',500,3.4,'Meat & fish'],'Turkey mince':['g',500,3.1,'Meat & fish'],'Salmon fillets':['fillet',2,3.6,'Meat & fish'],'White fish fillets':['fillet',4,3.2,'Meat & fish'],'Chorizo':['g',225,2.0,'Meat & fish'],'Tuna (tin)':['tin',4,3.3,'Tins & jars'],
+'Eggs':['egg',12,2.7,'Dairy & eggs'],'Milk':['ml',2272,1.6,'Dairy & eggs'],'Greek yoghurt':['g',500,1.3,'Dairy & eggs'],'Cheddar':['g',400,2.7,'Dairy & eggs'],'Butter':['g',250,2.1,'Dairy & eggs'],
+'Rice':['g',1000,1.2,'Rice, pasta & bread'],'Pasta':['g',500,0.75,'Rice, pasta & bread'],'Spaghetti':['g',500,0.75,'Rice, pasta & bread'],'Porridge oats':['g',1000,0.95,'Rice, pasta & bread'],'Bread (sliced)':['slice',20,0.9,'Rice, pasta & bread'],'Tortilla wraps':['wrap',8,1.2,'Rice, pasta & bread'],
+'Potatoes':['g',2500,1.7,'Fruit & veg'],'Sweet potatoes':['g',1000,1.3,'Fruit & veg'],'Onions':['g',1000,0.95,'Fruit & veg'],'Garlic':['bulb',4,0.75,'Fruit & veg'],'Carrots':['g',1000,0.65,'Fruit & veg'],'Peppers':['pepper',3,1.3,'Fruit & veg'],'Spinach':['g',200,1.1,'Fruit & veg'],'Broccoli':['head',1,0.75,'Fruit & veg'],'Salad bag':['bag',1,0.75,'Fruit & veg'],'Bananas':['banana',5,0.85,'Fruit & veg'],'Apples':['apple',6,1.3,'Fruit & veg'],'Plantain':['plantain',1,0.55,'Fruit & veg'],
+'Frozen mixed veg':['g',1000,1.15,'Frozen'],'Frozen peas':['g',1000,1.05,'Frozen'],
+'Chopped tomatoes (tin)':['tin',1,0.42,'Tins & jars'],'Passata':['g',500,0.55,'Tins & jars'],'Kidney beans (tin)':['tin',1,0.42,'Tins & jars'],'Chickpeas (tin)':['tin',1,0.48,'Tins & jars'],'Baked beans (tin)':['tin',1,0.45,'Tins & jars'],'Coconut milk (tin)':['tin',1,0.9,'Tins & jars'],'Peanut butter':['g',340,1.6,'Tins & jars'],'Dried green lentils':['g',500,1.4,'Tins & jars'],'Stock cubes':['cube',10,0.45,'Tins & jars']},
+// Recipes: [id, meal b/l/d, icon, name, serves, kcal, protein g (per serving), [[ingredient, qty],...], cupboard extras, method]
+R:[
+['d1','d','🍳','Chicken & veg fried rice',4,600,40,[['Chicken thighs',500],['Rice',300],['Frozen mixed veg',400],['Eggs',3]],'soy sauce, oil','Cook rice (or use yesterday\'s). Fry diced chicken 8 min, add veg 4 min, push aside and scramble the eggs, add rice and soy sauce, toss hot.'],
+['d2','d','🍝','Spaghetti bolognese',4,650,38,[['Beef mince (5%)',500],['Spaghetti',400],['Passata',500],['Onions',150],['Carrots',200],['Garlic',0.25]],'oil, mixed herbs','Fry onion, grated carrot and garlic 5 min, brown the mince, add passata and herbs, simmer 20 min. Serve on spaghetti.'],
+['d3','d','🌶️','Chilli con carne & rice',4,650,40,[['Beef mince (5%)',500],['Kidney beans (tin)',1],['Chopped tomatoes (tin)',1],['Onions',150],['Peppers',1],['Rice',300]],'chilli powder, cumin','Brown mince with onion and pepper, add spices, tomatoes and beans, simmer 25 min. Serve with rice.'],
+['d4','d','🍛','Chicken curry & rice',4,700,40,[['Chicken thighs',600],['Onions',150],['Chopped tomatoes (tin)',1],['Coconut milk (tin)',1],['Spinach',100],['Rice',300]],'curry powder, garlic','Fry onion, add curry powder 1 min, brown chicken, add tomatoes and coconut milk, simmer 25 min, stir in spinach.'],
+['d5','d','🥜','Groundnut (peanut) chicken stew',4,720,42,[['Chicken thighs',600],['Peanut butter',120],['Chopped tomatoes (tin)',1],['Onions',150],['Sweet potatoes',500],['Spinach',100],['Rice',300]],'stock cube, chilli','West/Central African classic. Brown chicken and onion, add tomatoes, peanut butter, diced sweet potato and 400 ml stock, simmer 30 min, add spinach. Serve with rice.'],
+['d6','d','🥘','Lentejas – Spanish lentil stew with chorizo',4,520,28,[['Dried green lentils',300],['Chorizo',120],['Carrots',200],['Potatoes',400],['Onions',150],['Peppers',1]],'paprika, bay leaf','Fry chorizo, onion and pepper, add lentils, diced carrot and potato, paprika and 1.2 L water, simmer 40 min until soft.'],
+['d7','d','🥔','Spanish tortilla & salad',4,450,22,[['Eggs',8],['Potatoes',700],['Onions',150],['Salad bag',1]],'oil','Slowly fry sliced potato and onion in oil 20 min until soft, mix with beaten eggs, cook in the pan on low, flip with a plate, cook 3 min more.'],
+['d8','d','🐟','Salmon, potatoes & broccoli',4,550,35,[['Salmon fillets',4],['Potatoes',800],['Broccoli',1]],'lemon, oil','Boil potatoes 15 min. Bake salmon 200°C 12–15 min. Steam broccoli 5 min.'],
+['d9','d','🌯','Turkey mince wraps',4,600,42,[['Turkey mince',500],['Tortilla wraps',8],['Peppers',2],['Cheddar',100],['Salad bag',1]],'fajita spice','Fry mince with sliced peppers and spice 10 min. Fill wraps with mince, salad and grated cheese.'],
+['d10','d','🍟','Fish, homemade chips & peas',4,550,32,[['White fish fillets',4],['Potatoes',900],['Frozen peas',300]],'oil','Cut potatoes into chips, toss in a little oil, oven 220°C 35 min. Bake fish 15 min. Boil peas 3 min.'],
+['d11','d','🧀','Chicken pasta bake',4,650,45,[['Chicken breast',400],['Pasta',400],['Passata',500],['Cheddar',120],['Spinach',100]],'garlic, herbs','Boil pasta. Fry diced chicken, add passata and spinach. Mix with pasta, top with cheese, bake 200°C 15 min.'],
+['d12','d','🫘','Chickpea & spinach curry (veggie)',4,560,18,[['Chickpeas (tin)',2],['Chopped tomatoes (tin)',1],['Coconut milk (tin)',1],['Spinach',200],['Onions',150],['Rice',300]],'curry powder, garlic','Fry onion and spices, add chickpeas, tomatoes and coconut milk, simmer 15 min, stir in spinach. Serve with rice.'],
+['d13','d','🥔','Jacket potatoes, tuna & salad',4,520,32,[['Potatoes',1000],['Tuna (tin)',2],['Cheddar',80],['Salad bag',1]],'mayo','Microwave potatoes 8–10 min then oven 200°C 15 min to crisp. Fill with tuna mayo and cheese.'],
+['d14','d','🍌','Fried plantain, eggs & tomato stew',4,520,24,[['Plantain',4],['Eggs',8],['Chopped tomatoes (tin)',1],['Onions',150],['Peppers',1]],'oil, chilli','Fry onion and pepper, add tomatoes, simmer 10 min, crack in the eggs and cover until set. Fry sliced ripe plantain until golden.'],
+['d15','d','🍗','Roast chicken thighs, potatoes & veg',4,700,45,[['Chicken thighs',1000],['Potatoes',1000],['Carrots',400],['Broccoli',1],['Stock cubes',2]],'oil, gravy granules','Roast thighs and chunked potatoes 200°C 45 min. Boil carrots and broccoli. Make gravy with stock.'],
+['b1','b','🥣','Porridge with banana',1,380,14,[['Porridge oats',50],['Milk',250],['Bananas',1]],'','Microwave oats and milk 2–3 min, stir, top with sliced banana.'],
+['b2','b','🍳','Eggs on toast',1,350,18,[['Eggs',2],['Bread (sliced)',2],['Butter',10]],'','Scramble or boil the eggs, serve on buttered toast.'],
+['b3','b','🥛','Greek yoghurt, oats & apple',1,330,18,[['Greek yoghurt',150],['Porridge oats',30],['Apples',1]],'honey','Bowl of yoghurt, sprinkle oats, chopped apple.'],
+['b4','b','🥜','Peanut butter & banana toast',1,420,14,[['Bread (sliced)',2],['Peanut butter',20],['Bananas',1]],'','Toast, spread peanut butter, top with banana.'],
+['left','l','♻️','Leftovers from last night',1,0,0,[],'','Cook extra at dinner the night before – the planner adds the extra portions to the shopping list.'],
+['l2','l','🌯','Tuna salad wrap',1,420,30,[['Tortilla wraps',2],['Tuna (tin)',0.5],['Salad bag',0.25]],'mayo','Mix tuna with mayo, fill wraps with tuna and salad.'],
+['l3','l','🥗','Chicken salad wrap',1,430,35,[['Chicken breast',120],['Tortilla wraps',2],['Salad bag',0.25]],'','Cook chicken (or use leftover), slice, wrap with salad.'],
+['l4','l','🥪','Egg & cheese sandwiches',1,450,24,[['Bread (sliced)',2],['Eggs',2],['Cheddar',30]],'mayo','Boil eggs 9 min, mash with mayo, add grated cheese, sandwich.'],
+['l5','l','🥫','Jacket potato & beans',1,450,18,[['Potatoes',300],['Baked beans (tin)',0.5],['Cheddar',30]],'','Microwave potato 7–8 min, top with hot beans and cheese.']]};
+MP.r=id=>MP.R.find(r=>r[0]===id);MP.DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];MP.ML=[['b','Breakfast'],['l','Lunch'],['d','Dinner']];
+MP.st=()=>{if(!st.meal)st.meal={ppl:3,plan:{},have:{},got:{},price:{},editP:false};return st.meal};
+MP.wk=()=>GL.week();MP.pw=()=>{const M=MP.st(),k=MP.wk();return M.plan[k]=M.plan[k]||{}};
+MP.price=n=>{const p=MP.st().price[n];return p!=null?p:MP.ING[n][2]};
+MP.budget=()=>{let m=300;try{const b=st.money&&st.money.budgets;if(b&&+b.food)m=+b.food}catch(e){}return Math.round(m*12/52)};
+MP.need=()=>{const M=MP.st(),P=MP.pw(),q={};const add=(r,serv)=>{r[7].forEach(([n,v])=>{q[n]=(q[n]||0)+v*serv/r[4]})};
+ MP.DN.forEach((d,i)=>MP.ML.forEach(([m])=>{const id=P[i+m];if(!id)return;const r=MP.r(id);if(!r)return;let serv=M.ppl;
+  if(m==='d'&&P[((i+1)%7)+'l']==='left'&&i<6)serv+=M.ppl;add(r,serv)}));return q};
+MP.list=()=>{const M=MP.st(),q=MP.need();return Object.keys(q).map(n=>{const g=MP.ING[n],packs=Math.max(1,Math.ceil(q[n]/g[1]-0.05));return{n,qty:q[n],u:g[0],packs,cost:M.have[n]?0:packs*MP.price(n),aisle:g[3],have:!!M.have[n]}}).sort((a,b)=>a.aisle<b.aisle?-1:a.aisle>b.aisle?1:a.n<b.n?-1:1)};
+MP.cost=()=>MP.list().reduce((t,x)=>t+x.cost,0);
+MP.fq=(x)=>{const v=x.qty;return x.u==='g'?(v>=1000?(Math.round(v/100)/10)+' kg':Math.round(v)+' g'):x.u==='ml'?(v>=1000?(Math.round(v/100)/10)+' L':Math.round(v)+' ml'):(Math.round(v*10)/10)+' '+x.u+(v>1.05&&!/s$/.test(x.u)?'s':'')};
+MP.auto=()=>{const M=MP.st(),k=MP.wk(),bud=MP.budget(),D=MP.R.filter(r=>r[1]==='d').map(r=>r[0]),B=MP.R.filter(r=>r[1]==='b').map(r=>r[0]),L=['l2','l3','l4','l5'];let best=null;
+ for(let t=0;t<60;t++){const sh=D.slice().sort(()=>Math.random()-.5),P={};for(let i=0;i<7;i++){P[i+'b']=B[i%B.length];P[i+'d']=sh[i];P[i+'l']=i>0&&i<5?'left':L[Math.floor(Math.random()*L.length)]}
+  M.plan[k]=P;const c=MP.cost();const sc=c<=bud?-Math.random()*5:c-bud;if(!best||sc<best.sc)best={P:JSON.parse(JSON.stringify(P)),sc}}
+ M.plan[k]=best.P;M.got={};save()};
+function rMeal(){const M=MP.st(),P=MP.pw(),L=MP.list(),cost=MP.cost(),bud=MP.budget();
+ const opt=(m,v)=>`<option value="">–</option>`+MP.R.filter(r=>r[1]===m).map(r=>`<option value="${r[0]}" ${v===r[0]?'selected':''}>${r[2]} ${esc(r[3])}</option>`).join('');
+ const dayN=i=>{let k=0,p=0;MP.ML.forEach(([m])=>{const r=MP.r(P[i+m]);if(r&&r[0]!=='left'){k+=r[5];p+=r[6]}else if(r&&r[0]==='left'&&i>0){const y=MP.r(P[(i-1)+'d']);if(y){k+=y[5];p+=y[6]}}});return k?`${k} kcal · ${p} g protein`:''};
+ let h=`<section class="card"><h2>🛒 Meal plan & shopping</h2><p class="sub">Plan the week, and the shopping list and cost work themselves out. Prices are estimates from budget supermarkets – change them to what you pay.</p>
+ <div class="hs2"><label class="sub">People eating (child = 0.5)<input class="in" type="number" step="0.5" min="0.5" inputmode="decimal" data-mp="ppl" value="${M.ppl}"></label><div class="sub">Food budget<b style="display:block;font-size:20px;margin-top:6px">£${bud}/week</b><span>from your Money budget</span></div></div>
+ <div class="stats"><div><b style="color:${cost>bud?'#c0392b':'inherit'}">£${cost.toFixed(2)}</b><span class="sub">this week's shop</span></div><div><b>${cost<=bud?'£'+(bud-cost).toFixed(2):'–£'+(cost-bud).toFixed(2)}</b><span class="sub">${cost<=bud?'under budget':'over budget'}</span></div><div><b>£${M.ppl?(cost/7/M.ppl).toFixed(2):'0'}</b><span class="sub">per person a day</span></div></div>
+ <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn pri" data-mpb="auto">✨ Plan my week</button><button type="button" class="btn" data-mpb="clear">Clear week</button></div></section>`;
+ h+=MP.DN.map((d,i)=>`<section class="card mpday"><div class="row sp"><h3 style="margin:0">${d}</h3><span class="sub">${dayN(i)}</span></div>${MP.ML.map(([m,l])=>`<label class="mpsel"><span>${l}</span><select class="in" data-mps="${i}${m}">${opt(m,P[i+m])}</select></label>`).join('')}${P[i+'d']&&MP.r(P[i+'d'])?`<details class="mprec"><summary>How to make ${esc(MP.r(P[i+'d'])[3])}</summary><p class="sub">${esc(MP.r(P[i+'d'])[9])}${MP.r(P[i+'d'])[8]?' <i>Cupboard: '+esc(MP.r(P[i+'d'])[8])+'.</i>':''}</p></details>`:''}</section>`).join('');
+ let ai='';h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🧾 Shopping list</h3><span class="sub">${L.filter(x=>M.got[x.n]||x.have).length}/${L.length}</span></div><p class="sub">Tick as you shop. Tap 🏠 for things you already have – they come off the cost.</p>
+ ${L.map(x=>{const a=x.aisle!==ai?`<p class="mpaisle">${esc(x.aisle)}</p>`:'';ai=x.aisle;return a+`<div class="mpitem ${M.got[x.n]||x.have?'got':''}"><label><input type="checkbox" data-mpg="${esc(x.n)}" ${M.got[x.n]?'checked':''}><span><b>${esc(x.n)}</b><span class="sub">${MP.fq(x)} → ${x.packs} pack${x.packs>1?'s':''}${MP.ING[x.n][1]>1?' of '+MP.ING[x.n][1]+(MP.ING[x.n][0]==='g'?' g':MP.ING[x.n][0]==='ml'?' ml':''):''}</span></span></label>${M.editP?`<input class="in mpp" type="number" step="0.01" inputmode="decimal" data-mpp="${esc(x.n)}" value="${MP.price(x.n)}">`:`<span class="mpc">${x.have?'have':'£'+x.cost.toFixed(2)}</span>`}<button type="button" class="btn sm ${x.have?'pri':''}" data-mph="${esc(x.n)}" aria-label="already have">🏠</button></div>`}).join('')||'<p class="sub">Pick some meals above, or tap ✨ Plan my week.</p>'}
+ ${L.length?`<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn" data-mpb="copy">📋 Copy list</button><button type="button" class="btn" data-mpb="editp">${M.editP?'✓ Done':'✏️ Edit prices'}</button><button type="button" class="btn" data-mpb="ungot">Untick all</button></div>`:''}
+ <p class="sub" style="margin-top:8px">Money tips: buy own-brand, frozen veg is as healthy as fresh, cook once and eat twice (leftover lunches), check the yellow-sticker shelf, and keep cupboard basics (oil, spices, soy sauce, stock) topped up.</p></section>`;
+ $('view').innerHTML=h}
+function rFoodTab(){if(MP.view==='plan')rMeal();else FD.render();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 mpseg"><button type="button" class="btn ${MP.view!=='plan'?'pri':''}" data-mpv="log">🍽️ Food log</button><button type="button" class="btn ${MP.view==='plan'?'pri':''}" data-mpv="plan">🛒 Meal plan & shop</button></div>`)}
+document.addEventListener('click',e=>{if(tab!=='food')return;const v=e.target.closest('[data-mpv]');if(v){MP.view=v.dataset.mpv;rFoodTab();scrollTo(0,0);return}
+ if(MP.view!=='plan')return;const b=e.target.closest('[data-mpb],[data-mph]');if(!b)return;const M=MP.st(),re=()=>{const y=scrollY;rFoodTab();scrollTo(0,y)};
+ if(b.dataset.mph){const n=b.dataset.mph;M.have[n]=!M.have[n];save();re();return}
+ const a=b.dataset.mpb;
+ if(a==='auto'){MP.auto();toast('Week planned – £'+MP.cost().toFixed(2));re();return}
+ if(a==='clear'){if(b.dataset.sure){M.plan[MP.wk()]={};M.got={};save();re()}else{b.dataset.sure=1;b.textContent='Tap again'}return}
+ if(a==='editp'){M.editP=!M.editP;save();re();return}
+ if(a==='ungot'){M.got={};save();re();return}
+ if(a==='copy'){const L=MP.list().filter(x=>!x.have);const t='Shopping list\n'+L.map(x=>'☐ '+x.n+' – '+x.packs+' pack'+(x.packs>1?'s':'')).join('\n')+'\nEst. £'+MP.cost().toFixed(2);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('List copied – paste it in WhatsApp or Notes')).catch(()=>{navigator.share?navigator.share({text:t}).catch(()=>{}):toast('Could not copy')});return}});
+document.addEventListener('change',e=>{if(tab!=='food'||MP.view!=='plan')return;const t=e.target,M=MP.st(),re=()=>{const y=scrollY;rFoodTab();scrollTo(0,y)};
+ if(t.dataset.mps){const P=MP.pw();if(t.value)P[t.dataset.mps]=t.value;else delete P[t.dataset.mps];save();re()}
+ else if(t.dataset.mp==='ppl'){M.ppl=Math.max(0.5,parseFloat(t.value)||1);save();re()}
+ else if(t.dataset.mpg){M.got[t.dataset.mpg]=t.checked;save();re()}
+ else if(t.dataset.mpp){const v=parseFloat(t.value);if(isFinite(v)&&v>=0)M.price[t.dataset.mpp]=v;save()}});
+// ---------- Job hunt abroad tracker ----------
+const JB={view:'lists',edit:null,f:'all',ST:[['idea','💡','To apply'],['applied','📨','Applied'],['interview','🗣️','Interview'],['offer','🎉','Offer'],['no','✖️','Closed']],
+ CO:[['Canada','🇨🇦',[['Job Bank (government jobs site)','https://www.jobbank.gc.ca'],['Immigration & work visas (official)','https://www.canada.ca/en/immigration-refugees-citizenship.html']],'CV: usually 2 pages, no photo, no date of birth. Show results with numbers.'],
+ ['Australia','🇦🇺',[['Workforce Australia (government jobs site)','https://www.workforceaustralia.gov.au'],['Visas (Home Affairs, official)','https://immi.homeaffairs.gov.au']],'CV: usually 2–4 pages, no photo or date of birth. Many roles need the visa sorted or employer sponsorship.'],
+ ['Dubai / UAE','🇦🇪',[['UAE government portal – working in the UAE','https://u.ae/en/information-and-services/jobs'],['Visas & residency (ICP, official)','https://icp.gov.ae']],'CV: a professional photo is common. Employers usually arrange the work visa.'],
+ ['Africa','🌍',[],'Each country is different – check the country\'s embassy in London for work permits. Big projects (energy, mining, infrastructure, digital) often hire through international contractors.']],
+ TIPS:['Tailor the CV to each job: copy the job ad\'s key words (e.g. "digital delivery", "BIM", "stakeholders").','Your nuclear new-build experience (Hinkley Point C, Sizewell C) is rare – lead with it.','LinkedIn: set "Open to work" for the countries you want, and message 2 recruiters a week.','Follow up 7 days after applying if you hear nothing – short and polite.','Keep proof ready: passport, qualification certificates, references, driving licence.']};
+JB.st=()=>{if(!st.jobs)st.jobs={apps:[]};return st.jobs};
+JB.co=c=>(JB.CO.find(x=>x[0]===c)||['','🌐'])[1];
+function rJobs(){const J=JB.st(),A=J.apps;
+ if(JB.edit){const x=JB.edit==='new'?{role:'Digital Delivery Manager',co:'',country:'Canada',link:'',status:'idea',ad:'',fu:'',pay:'',note:''}:A.find(a=>a.id===JB.edit);
+  $('view').innerHTML=`<section class="card"><h2>${JB.edit==='new'?'New job':'Edit job'}</h2>
+  <label class="sub">Job title<input class="in" id="jbr" value="${esc(x.role)}"></label>
+  <label class="sub">Company<input class="in" id="jbc" value="${esc(x.co)}" placeholder="e.g. Bechtel, AECOM"></label>
+  <div class="hs2"><label class="sub">Where<select class="in" id="jbn">${JB.CO.map(c=>`<option ${x.country===c[0]?'selected':''}>${c[0]}</option>`).join('')}<option ${JB.CO.some(c=>c[0]===x.country)?'':'selected'}>Other</option></select></label><label class="sub">Stage<select class="in" id="jbs">${JB.ST.map(t=>`<option value="${t[0]}" ${x.status===t[0]?'selected':''}>${t[1]} ${t[2]}</option>`).join('')}</select></label></div>
+  <div class="hs2"><label class="sub">Date applied<input class="in" type="date" id="jba" value="${x.ad}"></label><label class="sub">Follow up on<input class="in" type="date" id="jbf" value="${x.fu}"></label></div>
+  <label class="sub">Link to the job ad<input class="in" id="jbl" value="${esc(x.link)}" placeholder="https://"></label>
+  <label class="sub">Salary / package<input class="in" id="jbp" value="${esc(x.pay)}" placeholder="e.g. AED 35k/month + housing"></label>
+  <label class="sub">Notes<textarea class="in" rows="3" id="jbt" placeholder="Recruiter name, interview date, questions…">${esc(x.note)}</textarea></label>
+  <p class="sub">Tip: when you set the stage to Applied, the follow-up date is set to 7 days later automatically.</p>
+  <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="btn pri" data-jb="save">Save</button><button type="button" class="btn" data-jb="cancel">Cancel</button>${JB.edit!=='new'?'<button type="button" class="btn" data-jb="del">🗑️ Delete</button>':''}</div></section>`;return}
+ const cnt=k=>A.filter(a=>a.status===k).length,wkA=A.filter(a=>a.ad&&a.ad>=LV.add(today(),-((new Date().getDay()+6)%7))).length;
+ const L=A.filter(a=>JB.f==='all'?a.status!=='no':a.status===JB.f).sort((a,b)=>(a.fu||'9')<(b.fu||'9')?-1:1);
+ const hasGoal=GL.st().list.some(g=>/jobs abroad/i.test(g.t));
+ $('view').innerHTML=`<section class="card"><h2>✈️ Job hunt abroad</h2><p class="sub">Track every application so nothing is forgotten. Follow-ups due show on Today.</p>
+ <div class="jbpipe">${JB.ST.map(t=>`<button type="button" class="${JB.f===t[0]?'on':''}" data-jbf="${t[0]}"><b>${cnt(t[0])}</b><span>${t[1]} ${t[2]}</span></button>`).join('')}</div>
+ <p class="sub">${wkA} applied this week${JB.f!=='all'?` · <button type="button" class="lnkb" data-jbf="all">show all</button>`:''}</p>
+ <button type="button" class="btn pri wide" data-jb="new">+ Add a job</button>
+ ${hasGoal?'':'<button type="button" class="btn wide" data-jb="goal" style="margin-top:8px">🎯 Add weekly goal: apply for 3 jobs abroad</button>'}</section>
+ <section class="card">${L.map(a=>{const n=a.fu?KD.days(a.fu):null,st0=JB.ST.find(t=>t[0]===a.status);return`<button type="button" class="jbrow" data-jb="e-${a.id}"><span class="jbflag">${JB.co(a.country)}</span><span class="jbx"><b>${esc(a.role)}${a.co?' – '+esc(a.co):''}</b><span class="sub">${st0[1]} ${st0[2]}${a.ad?' · applied '+a.ad.split('-').reverse().join('/'):''}${a.pay?' · '+esc(a.pay):''}</span>${n!=null&&a.status!=='no'&&a.status!=='offer'?`<span class="sub">Follow up ${KD.when(n)}</span>`:''}</span></button>`}).join('')||'<p class="sub">No jobs here yet.</p>'}</section>
+ <section class="card"><h3>🌍 Where to look</h3>${JB.CO.map(c=>`<details class="jbco"><summary>${c[1]} ${c[0]}</summary>${c[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}<p class="sub">${c[3]}</p></details>`).join('')}<p class="sub">Visa rules change – always check the official government site before you accept an offer.</p></section>
+ <section class="card"><h3>💡 Tips</h3>${JB.TIPS.map(t=>`<p class="sub">• ${esc(t)}</p>`).join('')}</section>`}
+function rWorkTab(){if(JB.view==='jobs')rJobs();else rWork();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 mpseg"><button type="button" class="btn ${JB.view!=='jobs'?'pri':''}" data-jbv="lists">📋 Lists</button><button type="button" class="btn ${JB.view==='jobs'?'pri':''}" data-jbv="jobs">✈️ Job hunt</button></div>`)}
+document.addEventListener('click',e=>{const kv=e.target.closest('[data-jbgo]');if(kv){JB.view='jobs';JB.edit=null;setTimeout(()=>{tab='work';render()},0);return}
+ if(tab!=='work')return;const v=e.target.closest('[data-jbv]');if(v){JB.view=v.dataset.jbv;JB.edit=null;rWorkTab();scrollTo(0,0);return}
+ if(JB.view!=='jobs')return;const f=e.target.closest('[data-jbf]');if(f){JB.f=JB.f===f.dataset.jbf?'all':f.dataset.jbf;rWorkTab();return}
+ const b=e.target.closest('[data-jb]');if(!b)return;const a=b.dataset.jb,J=JB.st();
+ if(a==='new'){JB.edit='new';rWorkTab();scrollTo(0,0);return}
+ if(a.startsWith('e-')){JB.edit=a.slice(2);rWorkTab();scrollTo(0,0);return}
+ if(a==='cancel'){JB.edit=null;rWorkTab();return}
+ if(a==='goal'){const G=GL.st();G.list.push({id:'g'+Date.now().toString(36),per:'w',ic:'✈️',t:'Apply for jobs abroad',target:3,fam:0});save();toast('Weekly goal added 🎯');rWorkTab();return}
+ if(a==='save'){const o={role:$('jbr').value.trim()||'Job',co:$('jbc').value.trim(),country:$('jbn').value,status:$('jbs').value,ad:$('jba').value,fu:$('jbf').value,link:$('jbl').value.trim(),pay:$('jbp').value.trim(),note:$('jbt').value.trim()};
+  if(o.status==='applied'&&!o.ad)o.ad=today();if(o.status==='applied'&&!o.fu)o.fu=LV.add(o.ad,7);
+  let prev=null;if(JB.edit==='new')J.apps.push(Object.assign({id:'a'+Date.now().toString(36)},o));else{const x=J.apps.find(y=>y.id===JB.edit);prev=x.status;Object.assign(x,o)}
+  if(o.status==='applied'&&prev!=='applied'){const g=GL.st().list.find(x=>/jobs abroad/i.test(x.t));if(g){const k=GL.key(g.per);const G=GL.st();G.prog[k]=G.prog[k]||{};G.prog[k][g.id]=(G.prog[k][g.id]||0)+1}}
+  JB.edit=null;save();toast('Saved');rWorkTab();return}
+ if(a==='del'){if(b.dataset.sure){J.apps=J.apps.filter(x=>x.id!==JB.edit);JB.edit=null;save();rWorkTab()}else{b.dataset.sure=1;b.textContent='Tap again'}return}});
 // ---------- Key dates, deadlines and renewals ----------
 const KD={};
 KD.st=()=>{if(!st.dates)st.dates={list:[
@@ -1225,6 +1353,7 @@ function rDates(){const K=KD.st();
  <section class="card"><h3>💡 Things people forget</h3><p class="sub">Tap one, add the date and it's saved.</p><div class="kdtpl">${KD.TPL.map((t,i)=>`<button type="button" class="btn sm" data-kd="t-${i}">${t[0]} ${esc(t[1])}</button>`).join('')}</div></section>`;
  $('view').innerHTML=leaveCard()+h}
 function datesCard(){try{const K=KD.st(),soon=K.list.filter(x=>KD.days(x.d)<=30).sort((a,b)=>a.d<b.d?-1:1);let h='';
+ const fu=JB.st().apps.filter(a=>a.fu&&a.status!=='no'&&a.status!=='offer'&&KD.days(a.fu)<=2);if(fu.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">✈️ Job follow-ups</h3><button type="button" class="btn sm" data-jbgo="1">Job hunt</button></div>${fu.map(a=>`<div class="kdrow"><span class="glic">${JB.co(a.country)}</span><div class="kdx"><b>${esc(a.role)}${a.co?' – '+esc(a.co):''}</b><span class="sub">Follow up ${KD.when(KD.days(a.fu))}</span></div></div>`).join('')}</section>`;
  const lb=st.lastBak,bd=lb?KD.days(lb.slice(0,10)):null;
  if(soon.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">📅 Coming up</h3><button type="button" class="btn sm" data-tab="house" data-kdv="1">All dates</button></div>${soon.slice(0,5).map(x=>`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><div class="kdx"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(KD.days(x.d))}</span></div></div>`).join('')}</section>`;
  if(bd===null||bd<-30)h+=`<section class="card kdbak"><b>💾 ${bd===null?'You have never saved a backup':'Last backup was '+(-bd)+' days ago'}</b><p class="sub">Everything in this app is only on this phone. If the phone is lost, broken or reset, it's gone. Save a backup file to Files / Google Drive once a month.</p><button type="button" class="btn sm pri" data-act="backup">Save backup file now</button></section>`;
