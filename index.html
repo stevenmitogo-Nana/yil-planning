@@ -42,7 +42,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .stats>div>span.sub{display:block}
 .hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
-.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
+.seg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
+.fidea{font-size:17px;font-weight:600;margin:6px 0 12px}.fmem{padding:7px 0;border-bottom:1px solid var(--line)}.fmem .lnk{float:right;background:none;border:0;color:inherit;opacity:.5;font-size:15px}.fchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.fchk input{margin-top:3px;width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
@@ -512,7 +513,7 @@ world|🫘|Black beans and rice|300 g|400|14|75|4
 </script>
 <script>
 {
-const CATS={gym:['Gym','var(--gym)'],health:['Health & food','var(--health)'],study:['Study','var(--study)'],work:['Work','var(--work)'],money:['Money','#0e9aa7'],other:['Other','var(--other)']};
+const CATS={gym:['Gym','var(--gym)'],health:['Health & food','var(--health)'],study:['Study','var(--study)'],work:['Work','var(--work)'],money:['Money','#0e9aa7'],family:['Family','#d9467a'],other:['Other','var(--other)']};
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],ICS_D=['MO','TU','WE','TH','FR','SA','SU'];
 const ALL=[0,1,2,3,4,5,6],WD=[0,1,2,3,4],GYM=[1,3,5],NOGYM=[0,2,4,6];
 let uid=1;const T=(time,title,cat,days,alarm=0,note='')=>({id:'t'+(uid++),time,title,cat,days,alarm,note,on:true});
@@ -528,7 +529,7 @@ T('18:00','Nana Gym session (45–50 min)','gym',GYM,15,'Open Nana Gym → Today
 T('18:00','Walk 30 min / 8,000 steps','health',NOGYM,10,'Rest day: walk, easy run or bike.'),
 T('19:30','Dinner – protein, log food','health',ALL,0,''),
 T('20:30','Study: Electrical course – 30 min','study',[0,2,4],5,'BS 7671, inspection & testing. Use the Inspection & Test app.'),
-T('20:30','Study: Ethical hacking – 30 min','study',[1,3],5,''),
+T('20:00','Family time – phones away (30 min)','family',[1,3],0,'Play, talk, help with homework, cook together. Open Goals → Family for ideas.'),
 T('10:00','Study: weekly review – 45 min','study',[5],10,'Go over the week\'s notes and practice questions.'),
 T('09:00','Admin: invoices & chase payments','work',[4],10,'Send invoices, chase any unpaid ones.'),
 T('18:30','Plan next week + Nana Gym backup','other',[6],10,'Check calendar, set gym days, Diary → Save backup file.'),
@@ -1152,17 +1153,48 @@ function goalsCard(){try{GL.st();const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';t
  const act=HS.actions(c)[0];const age=c.by?new Date().getFullYear()-c.by:null;
  return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">Open</button></div>
  <div class="stats"><div><b>${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%</b><span class="sub">deposit saved</span></div><div><b>${dfree||'–'}</b><span class="sub">debt-free</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">ready to buy</span></div></div>
- <p class="sub" style="margin-top:6px">Goals done – week <b>${GL.pct('w')}%</b> · month <b>${GL.pct('m')}%</b> · year <b>${GL.pct('y')}%</b></p>${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
+ <p class="sub" style="margin-top:6px">Goals done – week <b>${GL.pct('w')}%</b> · month <b>${GL.pct('m')}%</b> · year <b>${GL.pct('y')}%</b></p>${new Date().getDay()===0?'<p class="hsact">📝 It\'s Sunday – do your 10-minute weekly review in Goals.</p>':''}${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
 // ---------- Goals: weekly, monthly, yearly (editable) ----------
 const GL={view:'goals',edit:null,add:null};
 GL.week=d=>{d=new Date(d||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
 GL.key=p=>p==='w'?GL.week():p==='m'?today().slice(0,7):today().slice(0,4);
 GL.prevKey=(p,n)=>{const d=new Date();if(p==='w')d.setDate(d.getDate()-7*n);else if(p==='m'){d.setDate(1);d.setMonth(d.getMonth()-n)}else d.setFullYear(d.getFullYear()-n);return p==='w'?GL.week(d):p==='m'?iso(d).slice(0,7):iso(d).slice(0,4)};
-GL.DEF=()=>{let i=0;const g=(per,ic,t,target)=>({id:'g'+(++i)+Math.random().toString(36).slice(2,5),per,ic,t,target:target||1});return[
- g('w','🏋️','Gym sessions (Tue, Thu, Sat)',3),g('w','⚡','Electrical study – YIL Quiz or Hands-on (30 min)',3),g('w','🛡️','Ethical hacking study session',2),g('w','✍️','Write my book (“Between Two Suns”) – sessions',2),g('w','💷','Put money in the deposit pot',1),g('w','📩','Chase one person who owes me money',1),g('w','🚫','No new credit and no card spending',1),g('w','❤️','Quality time with family',1),
- g('m','🏦','Move monthly saving into deposit pot',1),g('m','📈','Check and log my credit score',1),g('m','🎯','Pay extra onto my most expensive debt',1),g('m','✂️','Review bills – cancel or switch one',1),g('m','📝','Mock exam 80%+ in YIL Electrical Quiz',2),g('m','🏗️','SATA: send quotes and chase unpaid invoices',1),g('m','📚','Read one book',1),
- g('y','🔥','Clear my most expensive debts'+((st.money&&st.money.debts&&st.money.debts.length)?' ('+st.money.debts.slice().sort((x,y)=>(+y.apr||0)-(+x.apr||0)).slice(0,3).map(d=>d.name).join(', ')+')':''),3),g('y','🏠','Open a Lifetime ISA and save towards my deposit',1),g('y','🎓','Pass my electrical exam (BS 7671 / inspection & testing)',1),g('y','🛡️','Pass my ethical hacking certification',1),g('y','📖','Publish “Between Two Suns” on Amazon',1),g('y','💪','Train 150 gym sessions this year',150),g('y','🏗️','Grow SATA with repeat clients',1)]};
-GL.st=()=>{if(!st.goals)st.goals={list:GL.DEF(),prog:{}};return st.goals};
+GL.DEF=()=>{let i=0;const g=(per,ic,t,target,fam)=>({id:'g'+(++i)+Math.random().toString(36).slice(2,5),per,ic,t,target:target||1,fam:fam?1:0});return[
+ g('w','🏋️','Gym sessions (Tue, Thu, Sat)',3),g('w','⚡','Electrical study – YIL Quiz or Hands-on (30 min)',3),g('w','🍽️','Family meal together – phones away',3,1),g('w','👦','One-to-one time with Elijah',1,1),g('w','💷','Put money in the deposit pot',1),g('w','📩','Chase one person who owes me money',1),g('w','🚫','No new credit and no card spending',1),g('w','❤️','Quality time with family',1),
+ g('m','🏦','Move monthly saving into deposit pot',1),g('m','📈','Check and log my credit score',1),g('m','🎯','Pay extra onto my most expensive debt',1),g('m','✂️','Review bills – cancel or switch one',1),g('m','📝','Mock exam 80%+ in YIL Electrical Quiz',2),g('m','🏗️','SATA: send quotes and chase unpaid invoices',1),g('m','📚','Read one book',1),g('m','💑','Time with my wife – date night or walk',1,1),g('m','🌳','Family day out (free or cheap)',1,1),g('m','🛟','Add to the family emergency fund',1,1),
+ g('y','🔥','Clear my most expensive debts'+((st.money&&st.money.debts&&st.money.debts.length)?' ('+st.money.debts.slice().sort((x,y)=>(+y.apr||0)-(+x.apr||0)).slice(0,3).map(d=>d.name).join(', ')+')':''),3),g('y','🏠','Open a Lifetime ISA and save towards my deposit',1),g('y','🎓','Pass my electrical exam (BS 7671 / inspection & testing)',1),g('y','🛟','Family emergency fund – 3 months of essential bills',1,1),g('y','📄','Family protection – will, life cover, documents sorted',3,1),g('y','💪','Train 150 gym sessions this year',150),g('y','🏗️','Grow SATA with repeat clients',1)]};
+GL.st=()=>{if(!st.goals)st.goals={list:GL.DEF(),prog:{},v:2};const G=st.goals;
+ if(G.v!==2){G.list=G.list.filter(x=>!/hacking|between two suns|write my book/i.test(x.t));const have=G.list.map(x=>x.t);GL.DEF().filter(d=>d.fam&&!have.includes(d.t)).forEach(d=>G.list.push(d));G.v=2;save()}
+ G.fam=G.fam||{fund:{bills:0,saved:0},chk:{},log:[]};G.rev=G.rev||{};return G};
+try{if(st.tasks&&!st.migFam){const i=st.tasks.findIndex(t=>/ethical hacking/i.test(t.title));if(i>=0)st.tasks[i]=Object.assign(st.tasks[i],{time:'20:00',title:'Family time – phones away (30 min)',cat:'family',alarm:0,note:'Play, talk, help with homework, cook together. Open Goals → Family for ideas.'});st.migFam=1;save()}}catch(e){}
+GL.IDEAS=[['🌳','Picnic or kick-about in Christchurch Park (free)'],['🏛️','Christchurch Mansion – free museum in the park'],['🚶','Walk along Ipswich Waterfront and the marina'],['🦆','Holywells Park – playground and ponds (free)'],['🌲','Orwell Country Park – woodland walk by the river'],['🏖️','Felixstowe beach – sandcastles, chips on the prom'],['📚','Library visit – everyone picks a book (free)'],['🍳','Cook a meal together – Elijah chooses the recipe'],['🎲','Board game or card game night'],['🎬','Film night at home with homemade popcorn'],['⚽','Teach or practise a sport together in the park'],['🚲','Bike ride together'],['🔧','Fix or build something together – a birdhouse, shelf or bike repair'],['⚡','Show Elijah a simple circuit: battery, wire, bulb (safe low voltage only)'],['🌱','Plant something – herbs, tomatoes or a sunflower'],['🗺️','Tell family stories – show where you grew up on a map'],['📸','Make a family photo album or video of the month'],['🧺','Clean and sort a room together, then a treat'],['⭐','Stargazing on a clear night'],['💌','Write a note to each other: one thing I love about you'],['🛒','Plan the week\'s meals and shop together on a budget'],['💷','Money lesson with Elijah: a jar for save, spend and give'],['🏃','Family walk or run – everyone sets a small target'],['🎨','Drawing or painting afternoon']];
+GL.CHK=[['will','Make a will (so your family is protected and knows your wishes)'],['life','Check life insurance / income protection – does it cover the family if you can\'t work?'],['docs','Important documents in one safe place – passports, birth certificates, tenancy, insurance'],['ice','Emergency contacts saved on every phone (ICE) and written down at home'],['fund','Emergency fund started in a separate easy-access savings account'],['kid','Savings pot for Elijah\'s future'],['first','First aid kit at home and in the car; know 999 / 111'],['smoke','Smoke and carbon monoxide alarms tested this month']];
+function rFamily(){const G=GL.st(),F=G.fam,fd=F.fund,tgt=(+fd.bills||0)*3,pc=tgt?Math.min(100,Math.round((+fd.saved||0)/tgt*100)):0,fams=G.list.filter(g=>g.fam);
+ const idea=GL.IDEAS[GL.ideaI==null?(GL.ideaI=Math.floor(Math.random()*GL.IDEAS.length)):GL.ideaI];
+ $('view').innerHTML=`<section class="card"><h2>❤️ Family</h2><p class="sub">Time and security for the people you're doing all this for.</p>
+ ${fams.map(g=>{const c=GL.cnt(g);return`<div class="glrow ${c>=g.target?'done':''}"><span class="glic">${esc(g.ic)}</span><div class="glx"><b>${esc(g.t)}</b><div class="dtbar"><i style="width:${Math.min(100,c/g.target*100)}%"></i></div><span class="sub">${c} / ${g.target} · ${GL.lbl[g.per][1].toLowerCase()}${c>=g.target?' ✅':''}</span></div><div class="glb"><button type="button" class="btn sm" data-gl="m-${g.id}">−</button><button type="button" class="btn sm pri" data-gl="p-${g.id}">+</button></div></div>`}).join('')||'<p class="sub">No family goals. Add one in Goals and it will show here if you restore the suggestions.</p>'}</section>
+ <section class="card"><h3>🎲 Family idea</h3><p class="fidea">${idea[0]} ${esc(idea[1])}</p>
+ <div class="row" style="gap:8px"><button type="button" class="btn" data-gl="idea">Another idea</button><button type="button" class="btn pri" data-gl="did">We did it ✓</button></div></section>
+ <section class="card"><h3>📸 Family memories</h3><p class="sub">Write what you did together. In a year you'll have a list to look back on.</p>
+ <div class="row" style="gap:8px"><input class="in" id="fmem" placeholder="e.g. Felixstowe beach, Elijah built a sandcastle" style="flex:1"><button type="button" class="btn pri" data-gl="mem">Add</button></div>
+ ${F.log.slice(0,8).map((m,i)=>`<div class="fmem"><span class="sub">${m.d.split('-').reverse().join('/')}</span> ${esc(m.t)} <button type="button" class="lnk" data-gl="mdel-${i}" aria-label="delete">✕</button></div>`).join('')||'<p class="sub">No memories yet.</p>'}${F.log.length>8?`<p class="sub">+ ${F.log.length-8} more</p>`:''}</section>
+ <section class="card"><h3>🛟 Family emergency fund</h3><p class="sub">The usual advice is 3 to 6 months of essential bills (rent, food, energy, travel, minimum debt payments) in an easy-access savings account, so a lost job, a broken van or a big bill doesn't go on a credit card.</p>
+ <div class="hs2"><label class="sub">Essential bills a month £<input class="in" type="number" inputmode="decimal" data-gf="bills" value="${fd.bills||''}"></label><label class="sub">Saved so far £<input class="in" type="number" inputmode="decimal" data-gf="saved" value="${fd.saved||''}"></label></div>
+ ${tgt?`<div class="dtbar" style="margin-top:10px"><i style="width:${pc}%"></i></div><p class="sub">${pc}% of £${tgt.toLocaleString('en-GB')} (3 months). ${pc>=100?'Done – well done! 🎉':'£'+Math.max(0,tgt-(+fd.saved||0)).toLocaleString('en-GB')+' to go.'}</p><p class="sub">Tip: build a small starter fund (£500–£1,000) first, clear high-cost debt, then build up to 3 months.</p>`:'<p class="sub">Enter your monthly essential bills to see your target.</p>'}</section>
+ <section class="card"><h3>📄 Family protection checklist</h3>
+ ${GL.CHK.map(([k,t])=>`<label class="fchk"><input type="checkbox" data-gc="${k}" ${F.chk[k]?'checked':''}> <span>${t}</span></label>`).join('')}
+ <p class="sub">${GL.CHK.filter(c=>F.chk[c[0]]).length} of ${GL.CHK.length} done. You can make a will through a solicitor or a regulated will-writing service.</p></section>`}
+function revCard(){const G=GL.st(),k=GL.week(),r=G.rev[k]||{},prev=Object.keys(G.rev).filter(x=>x<k).sort().pop();
+ return`<section class="card"><h3>📝 Weekly review – best on Sunday</h3><p class="sub">10 minutes. Look at this week's goals, then answer:</p>
+ <label class="sub">What went well this week?<textarea class="in" rows="2" data-gr="good">${esc(r.good||'')}</textarea></label>
+ <label class="sub">What got in the way and what will I change?<textarea class="in" rows="2" data-gr="fix">${esc(r.fix||'')}</textarea></label>
+ <label class="sub">My top 3 for next week<textarea class="in" rows="3" data-gr="top">${esc(r.top||'')}</textarea></label>
+ ${prev&&G.rev[prev].top?`<p class="sub"><b>Last week's top 3:</b> ${esc(G.rev[prev].top).replace(/\n/g,' · ')}</p>`:''}</section>`}
+document.addEventListener('change',e=>{if(tab!=='house')return;const t=e.target,G=GL.st();
+ if(t.dataset.gf){G.fam.fund[t.dataset.gf]=parseFloat(t.value)||0;save();const y=scrollY;rGoalsTab();scrollTo(0,y)}
+ else if(t.dataset.gc){G.fam.chk[t.dataset.gc]=t.checked;save();const y=scrollY;rGoalsTab();scrollTo(0,y)}
+ else if(t.dataset.gr){const k=GL.week();G.rev[k]=G.rev[k]||{};G.rev[k][t.dataset.gr]=t.value;save();toast('Saved')}});
+
 GL.cnt=(g,k)=>((GL.st().prog[k||GL.key(g.per)]||{})[g.id]||0);
 GL.pct=(per,k)=>{const L=GL.st().list.filter(g=>g.per===per);if(!L.length)return 0;return Math.round(L.reduce((a,g)=>a+Math.min(1,GL.cnt(g,k||GL.key(per))/g.target),0)/L.length*100)};
 GL.lbl={w:['📅 This week','Weekly'],m:['🗓️ This month','Monthly'],y:['🏆 This year','Yearly']};
@@ -1181,12 +1213,16 @@ function rGoals(){const G=GL.st();
   <div class="glb"><button type="button" class="btn sm" data-gl="m-${g.id}" aria-label="minus">−</button><button type="button" class="btn sm pri" data-gl="p-${g.id}" aria-label="plus">+</button><button type="button" class="btn sm" data-gl="e-${g.id}" aria-label="edit">✏️</button></div></div>`}).join('')||'<p class="sub">No goals yet.</p>'}
   <button type="button" class="btn wide" data-gl="a-${p}">+ Add ${GL.lbl[p][1].toLowerCase()} goal</button>
   ${p!=='y'?`<p class="sub" style="margin-top:8px">Last ${p==='w'?'4 weeks':'3 months'}: ${[1,2,3,4].slice(0,p==='w'?4:3).map(n=>GL.pct(p,GL.prevKey(p,n))+'%').join(' · ')}</p>`:''}</section>`});
- h+=`<section class="card"><p class="sub">Want the suggested goals back? This keeps your history.</p><button type="button" class="btn" data-gl="reset">Restore suggested goals</button></section>`;
+ h+=revCard();h+=`<section class="card"><p class="sub">Want the suggested goals back? This keeps your history.</p><button type="button" class="btn" data-gl="reset">Restore suggested goals</button></section>`;
  $('view').innerHTML=h}
-function rGoalsTab(){if(GL.view==='house')rHouse();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House plan</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
+function rGoalsTab(){if(GL.view==='house')rHouse();else if(GL.view==='family')rFamily();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='family'?'pri':''}" data-gl="v-family">❤️ Family</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
 document.addEventListener('click',e=>{if(tab!=='house')return;const b=e.target.closest('[data-gl]');if(!b)return;const a=b.dataset.gl,G=GL.st();
  if(a.startsWith('v-')){GL.view=a.slice(2);GL.edit=GL.add=null;render();scrollTo(0,0);return}
  if(a.startsWith('p-')||a.startsWith('m-')){const g=G.list.find(x=>x.id===a.slice(2)),k=GL.key(g.per);G.prog[k]=G.prog[k]||{};const v=(G.prog[k][g.id]||0)+(a[0]==='p'?1:-1);G.prog[k][g.id]=Math.max(0,v);save();if(a[0]==='p'&&v===g.target)toast('Goal done! 🎉');const y=scrollY;rGoalsTab();scrollTo(0,y);return}
+ if(a==='idea'){let n;do{n=Math.floor(Math.random()*GL.IDEAS.length)}while(n===GL.ideaI&&GL.IDEAS.length>1);GL.ideaI=n;const y=scrollY;rGoalsTab();scrollTo(0,y);return}
+ if(a==='did'){G.fam.log.unshift({d:today(),t:GL.IDEAS[GL.ideaI][1]});const g=G.list.find(x=>x.fam&&/day out/i.test(x.t));if(g){const k=GL.key(g.per);G.prog[k]=G.prog[k]||{};G.prog[k][g.id]=(G.prog[k][g.id]||0)+1}save();toast('Added to family memories ❤️');GL.ideaI=null;const y=scrollY;rGoalsTab();scrollTo(0,y);return}
+ if(a==='mem'){const v=$('fmem').value.trim();if(!v)return;G.fam.log.unshift({d:today(),t:v});save();toast('Memory saved ❤️');const y=scrollY;rGoalsTab();scrollTo(0,y);return}
+ if(a.startsWith('mdel-')){G.fam.log.splice(+a.slice(5),1);save();const y=scrollY;rGoalsTab();scrollTo(0,y);return}
  if(a.startsWith('e-')){GL.edit=a.slice(2);rGoalsTab();scrollTo(0,0);return}
  if(a.startsWith('a-')){GL.add=a.slice(2);rGoalsTab();scrollTo(0,0);return}
  if(a==='cancel'){GL.edit=GL.add=null;rGoalsTab();return}
