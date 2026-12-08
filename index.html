@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
 .fidea{font-size:17px;font-weight:600;margin:6px 0 12px}.fmem{padding:7px 0;border-bottom:1px solid var(--line)}.fmem .lnk{float:right;background:none;border:0;color:inherit;opacity:.5;font-size:15px}.fchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.fchk input{margin-top:3px;width:20px;height:20px;flex:none}
 .kdrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.kdx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}.kdbad{color:#c0392b}.kdsoon{color:#b9770e}.kdtpl{display:flex;flex-wrap:wrap;gap:6px}.kdtpl .btn{height:auto;min-height:34px;padding:6px 10px;text-align:left;line-height:1.25}.kdbak{border:2px solid #e0a100}.glseg .btn{padding:0 4px;font-size:13px}
+.lvopt{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.lvopt>div{display:flex;flex-direction:column;gap:2px;min-width:0}.lvwd{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0;font-size:13px}.lvwd input{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1165,6 +1166,47 @@ KD.days=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
 KD.addM=(d,m,dd)=>{const x=new Date(d+'T12:00'),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));if(dd)x.setDate(x.getDate()+dd);return iso(x)};
 KD.when=n=>n<0?`<b class="kdbad">${-n} day${n===-1?'':'s'} overdue</b>`:n===0?'<b class="kdbad">Today</b>':n===1?'<b class="kdsoon">Tomorrow</b>':n<=30?`<b class="kdsoon">in ${n} days</b>`:`in ${n} days`;
 KD.TPL=[['🏢','SATA – confirmation statement (Companies House, every year)','y'],['🏢','SATA – annual accounts to Companies House','y'],['🏢','SATA – pay Corporation Tax','y'],['🏢','SATA – Company Tax Return (CT600)','y'],['🛡️','SATA – public liability insurance renewal','y'],['🚐','Van/car MOT','y'],['🚐','Van/car insurance renewal – get quotes 3 weeks before','y'],['🚐','Vehicle tax (VED)','y'],['🚐','Breakdown cover renewal','y'],['🏠','Tenancy renewal / rent review','y'],['🏠','Contents insurance renewal','y'],['📺','TV licence','y'],['📱','Phone contract ends – switch to SIM-only to save','n'],['🌐','Broadband contract ends – haggle or switch','n'],['⚡','Energy fixed deal ends','n'],['🪪','CSCS / ECS card expires','n'],['🎓','Course / certificate renewal (first aid, SMSTS, etc.)','n'],['🛂','Passport expires (renew 6 months before)','n'],['🚗','Driving licence photocard expires (every 10 years)','n'],['🎂','Birthday','y'],['💍','Wedding anniversary','y']];
+// ---------- Annual leave planner (bank holidays England & Wales, gov.uk) ----------
+const LV={BH:{'2026-12-25':'Christmas Day','2026-12-28':'Boxing Day (substitute)','2027-01-01':'New Year\'s Day','2027-03-26':'Good Friday','2027-03-29':'Easter Monday','2027-05-03':'Early May bank holiday','2027-05-31':'Spring bank holiday','2027-08-30':'Summer bank holiday','2027-12-27':'Christmas Day (substitute)','2027-12-28':'Boxing Day (substitute)','2028-01-03':'New Year\'s Day (substitute)','2028-04-14':'Good Friday','2028-04-17':'Easter Monday','2028-05-01':'Early May bank holiday','2028-05-29':'Spring bank holiday','2028-08-28':'Summer bank holiday','2028-12-25':'Christmas Day','2028-12-26':'Boxing Day'}};
+LV.st=()=>{if(!st.leave)st.leave={allow:25,ys:1,wd:[1,2,3,4,5],booked:[]};return st.leave};
+LV.D=x=>new Date(x+'T12:00');LV.A={};LV.add=(x,n)=>{const k=x+'|'+n;let r=LV.A[k];if(r)return r;const d=LV.D(x);d.setDate(d.getDate()+n);return LV.A[k]=iso(d)};LV.C={};
+LV.fmt=x=>LV.D(x).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+LV.off=x=>{let r=LV.C[x];if(r===undefined)r=LV.C[x]=!LV.st().wd.includes(LV.D(x).getDay())||!!LV.BH[x];return r};
+LV.work=x=>!LV.off(x);
+LV.plan=()=>{const t=today(),bh=Object.keys(LV.BH).filter(x=>x>=t).sort(),cl=[];
+ bh.forEach(x=>{const c=cl[cl.length-1];if(c&&KD.days(x)-KD.days(c[c.length-1])<=7)c.push(x);else cl.push([x])});
+ return cl.map(c=>{const best={};
+  for(let a=-14;a<=0;a++)for(let b=0;b<=14;b++){const s0=LV.add(c[0],a),e0=LV.add(c[c.length-1],b);if(s0<=t)continue;
+   if(LV.off(LV.add(s0,-1))||LV.off(LV.add(e0,1)))continue;
+   let lv=0,len=0;for(let d=s0;d<=e0;d=LV.add(d,1)){len++;if(LV.work(d))lv++}
+   if(lv>9)continue;if(!best[lv]||best[lv].len<len)best[lv]={s:s0,e:e0,lv,len}}
+  let opts=Object.values(best).sort((x,y)=>x.lv-y.lv),out=[],mx=0;opts.forEach(o=>{if(o.len>mx){out.push(o);mx=o.len}});
+  const free=out.find(o=>o.lv===0);out=out.filter(o=>o.lv>0&&o.len/o.lv>=2);if(out.length>4){const f=out[0],l=out[out.length-1],mid=out.slice(1,-1).sort((x,y)=>y.len/y.lv-x.len/x.lv).slice(0,2);out=[f,...mid,l].sort((x,y)=>x.lv-y.lv)}
+  return{c,free,out}})};
+LV.runs=ls=>{const r=[];ls.forEach(d=>{const c=r[r.length-1];if(c&&LV.add(c[1],1)===d)c[1]=d;else r.push([d,d])});return r.map(([a,b])=>a===b?LV.fmt(a):LV.fmt(a)+' – '+LV.fmt(b)).join(' + ')};
+LV.leaveDays=(s0,e0)=>{let n=0;for(let d=s0;d<=e0;d=LV.add(d,1))if(LV.work(d))n++;return n};
+LV.yr=()=>{const L=LV.st(),d=new Date(),y=d.getMonth()+1>=L.ys?d.getFullYear():d.getFullYear()-1,a=y+'-'+String(L.ys).padStart(2,'0')+'-01',b=LV.add((y+1)+'-'+String(L.ys).padStart(2,'0')+'-01',-1);return{a,b}};
+LV.used=()=>{const r=LV.yr();return LV.st().booked.filter(x=>x.s>=r.a&&x.s<=r.b).reduce((t,x)=>t+x.days,0)};
+function leaveCard(){const L=LV.st(),P=LV.plan(),used=LV.used(),r=LV.yr(),DN7=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ return`<section class="card"><h2>🏖️ Annual leave planner</h2><p class="sub">Use bank holidays and weekends to get long breaks for only a few days of leave. Bank holidays are England & Wales from gov.uk.</p>
+ <div class="hs2"><label class="sub">My leave days a year (not counting bank holidays)<input class="in" type="number" inputmode="numeric" data-lv="allow" value="${L.allow}"></label><label class="sub">Leave year starts<select class="in" data-lv="ys">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>`<option value="${i+1}" ${L.ys===i+1?'selected':''}>${m}</option>`).join('')}</select></label></div>
+ <p class="sub" style="margin-top:6px">Days I work: ${[1,2,3,4,5,6,0].map(d=>`<label class="lvwd"><input type="checkbox" data-lvwd="${d}" ${L.wd.includes(d)?'checked':''}>${DN7[d]}</label>`).join('')}</p>
+ <div class="stats"><div><b>${used}</b><span class="sub">booked</span></div><div><b>${Math.max(0,L.allow-used)}</b><span class="sub">left</span></div><div><b>${L.allow}</b><span class="sub">a year</span></div></div>
+ <p class="sub">Leave year ${LV.fmt(r.a)} ${r.a.slice(0,4)} – ${LV.fmt(r.b)} ${r.b.slice(0,4)}. Check your contract: some jobs count bank holidays inside the allowance, and sites often have a Christmas shutdown you must use leave for.</p></section>
+ ${P.map(g=>`<section class="card"><h3>${g.c.map(x=>LV.BH[x].replace(/ \(substitute\)/,'')).filter((v,i,a)=>a.indexOf(v)===i).join(' + ')}</h3><p class="sub">${g.c.map(x=>LV.fmt(x)+' '+x.slice(0,4)).join(', ')}${g.free?` · free break: ${g.free.len} days off (${LV.fmt(g.free.s)} – ${LV.fmt(g.free.e)})`:''}</p>
+  ${g.out.map(o=>{const ls=[];for(let d=o.s;d<=o.e;d=LV.add(d,1))if(LV.work(d))ls.push(d);const bk=L.booked.some(x=>x.s===ls[0]&&x.e===ls[ls.length-1]);return`<div class="lvopt"><div><b>Take ${o.lv} day${o.lv>1?'s':''} → ${o.len} days off</b><span class="sub">Leave: ${LV.runs(ls)} · Off: ${LV.fmt(o.s)} – ${LV.fmt(o.e)} ${o.e.slice(0,4)}</span></div><button type="button" class="btn sm ${bk?'':'pri'}" data-lvb="${ls[0]}|${ls[ls.length-1]}|${o.s}|${o.e}" ${bk?'disabled':''}>${bk?'Booked ✓':'Book'}</button></div>`}).join('')||'<p class="sub">No good option with your working days.</p>'}</section>`).join('')}
+ <section class="card"><h3>📌 My booked leave</h3>${L.booked.length?L.booked.slice().sort((a,b)=>a.s<b.s?-1:1).map((x,i)=>`<div class="lvopt"><div><b>${LV.fmt(x.s)} – ${LV.fmt(x.e)} ${x.e.slice(0,4)}</b><span class="sub">${x.days} leave day${x.days>1?'s':''}${x.off?' · '+x.off:''}</span></div><button type="button" class="btn sm" data-lvdel="${x.s}">✕</button></div>`).join(''):'<p class="sub">Nothing booked. Tap Book on an option above, or add your own dates:</p>'}
+ <div class="row" style="gap:6px;margin-top:8px"><input class="in" type="date" id="lvs" style="flex:1"><input class="in" type="date" id="lve" style="flex:1"><button type="button" class="btn pri" data-lvadd="1">Add</button></div>
+ <p class="sub">When you book, a reminder to ask your manager is added to Key dates 8 weeks before. Popular dates (Easter, Christmas) go fast – ask early.</p></section>`}
+document.addEventListener('change',e=>{if(tab!=='house'||GL.view!=='dates')return;const t=e.target,L=LV.st();
+ if(t.dataset.lv){L[t.dataset.lv]=parseInt(t.value)||0;save();const y=scrollY;rGoalsTab();scrollTo(0,y)}
+ else if(t.dataset.lvwd){const d=+t.dataset.lvwd;LV.C={};L.wd=t.checked?[...new Set(L.wd.concat(d))]:L.wd.filter(x=>x!==d);save();const y=scrollY;rGoalsTab();scrollTo(0,y)}});
+document.addEventListener('click',e=>{if(tab!=='house'||GL.view!=='dates')return;const b=e.target.closest('[data-lvb],[data-lvdel],[data-lvadd]');if(!b)return;const L=LV.st(),K=KD.st(),re=()=>{const y=scrollY;rGoalsTab();scrollTo(0,y)};
+ const book=(a,z,o1,o2)=>{const days=LV.leaveDays(a,z);if(!days){toast('No working days in those dates');return}L.booked.push({s:a,e:z,days,off:o1?`${KD.days(o2)-KD.days(o1)+1} days off`:''});
+  const rd=LV.add(a,-56);K.list.push({id:'k'+Date.now().toString(36),ic:'🏖️',t:`Ask manager for leave ${LV.fmt(a)} – ${LV.fmt(z)} (${days} days)`,d:rd>today()?rd:today(),rep:'n',note:''});save();toast(`Booked: ${days} day${days>1?'s':''} of leave`);re()};
+ if(b.dataset.lvb){const[a,z,o1,o2]=b.dataset.lvb.split('|');book(a,z,o1,o2);return}
+ if(b.dataset.lvadd){const a=$('lvs').value,z=$('lve').value||a;if(!a||z<a){toast('Pick the first and last day');return}book(a,z);return}
+ if(b.dataset.lvdel){L.booked=L.booked.filter(x=>x.s!==b.dataset.lvdel);save();toast('Removed');re()}});
 function rDates(){const K=KD.st();
  if(KD.edit){const x=KD.edit==='new'?Object.assign({ic:'📅',t:'',d:'',rep:'y',note:''},KD.pre||{}):K.list.find(y=>y.id===KD.edit);
   $('view').innerHTML=`<section class="card"><h2>${KD.edit==='new'?'New date':'Edit date'}</h2>
@@ -1181,7 +1223,7 @@ function rDates(){const K=KD.st();
  <div class="row" style="gap:8px"><input class="in" type="date" id="kdye" style="flex:1"><button type="button" class="btn pri" data-kd="ye">Add</button></div>
  <p class="sub">Accounts to Companies House: 9 months after year end. Corporation Tax payment: 9 months and 1 day after. CT600 tax return: 12 months after. The confirmation statement is due within 14 days of its review date – check yours on Companies House.</p></section>
  <section class="card"><h3>💡 Things people forget</h3><p class="sub">Tap one, add the date and it's saved.</p><div class="kdtpl">${KD.TPL.map((t,i)=>`<button type="button" class="btn sm" data-kd="t-${i}">${t[0]} ${esc(t[1])}</button>`).join('')}</div></section>`;
- $('view').innerHTML=h}
+ $('view').innerHTML=leaveCard()+h}
 function datesCard(){try{const K=KD.st(),soon=K.list.filter(x=>KD.days(x.d)<=30).sort((a,b)=>a.d<b.d?-1:1);let h='';
  const lb=st.lastBak,bd=lb?KD.days(lb.slice(0,10)):null;
  if(soon.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">📅 Coming up</h3><button type="button" class="btn sm" data-tab="house" data-kdv="1">All dates</button></div>${soon.slice(0,5).map(x=>`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><div class="kdx"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(KD.days(x.d))}</span></div></div>`).join('')}</section>`;
