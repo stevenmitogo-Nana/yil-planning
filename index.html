@@ -52,6 +52,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .fxres{font-size:30px;font-weight:800;text-align:center;margin:12px 0 2px}.fxamt{font-size:20px!important}.fxrow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.fxrow .sub{margin:0;font-size:12px}
 .mpcost{margin:2px 0 6px 92px;font-size:13px}.mpcost summary{cursor:pointer;color:var(--mute,#666)}.mptab{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.mptab td{padding:3px 4px;border-bottom:1px solid var(--line)}.mptab td:last-child{text-align:right;font-weight:600}.mpprice{border-bottom:1px solid var(--line);padding:8px 0}.mpprice summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer}.mpprice summary span{white-space:nowrap;font-weight:600}.mpprice .sub{margin:6px 0 0}#mpplist{max-height:420px;overflow:auto;margin-top:8px}
 @media(max-width:420px){.mpcost{margin-left:0}}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.sjover{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.bcrow{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.bcrow.cut .bcx b{text-decoration:line-through;opacity:.6}.bcx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bcx .lnkb{text-align:left;font-size:13px;margin-top:2px}.bcb{display:flex;gap:3px}.bcb .btn{min-width:36px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -893,6 +894,7 @@ function billsView(){const m=mon,isNow=m===today().slice(0,7),td=new Date().getD
  h+=`<section class="card"><h3>Where the bills go</h3>${L.map(([k,v])=>`<div class="bud" data-tip="<b>${esc(MC[k]?MC[k][0]:k)}</b><br>${gbp(r2(v))} a month · ${Math.round(v/tot*100)}% of bills"><div class="row"><b>${esc(MC[k]?MC[k][0]:k)}</b><span>${gbp0(v)} · ${Math.round(v/tot*100)}%</span></div><div class="bar" style="height:12px"><i style="width:${v/mx*100}%;background:var(--cout)"></i></div></div>`).join('')}
  ${st.money.pay?`<p class="sub" style="margin-top:8px">Bills take <b>${Math.round(tot/st.money.pay*100)}%</b> of your ${gbp0(st.money.pay)} pay.</p>`:''}
  <button type="button" class="btn wide" style="margin-top:10px" data-act="billcsv">Export bills to spreadsheet (CSV)</button></section>`;
+ h+=billsCheck();
  return h}
 function rMoney(){autoMoney();const T=txOf(mon),inc=r2(T.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0)),out=r2(T.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0)),left=r2(inc-out);
  const B=st.money.budgets,billTot=st.money.bills.reduce((a,b)=>a+b.amt,0),billCat={};st.money.bills.forEach(b=>billCat[b.cat]=(billCat[b.cat]||0)+b.amt);const bTot=r2(Object.keys(MC).reduce((a,k)=>a+Math.max(+B[k]||0,billCat[k]||0),0));
@@ -1338,9 +1340,10 @@ function rJobs(){const J=JB.st(),A=J.apps;
  <section class="card">${L.map(a=>{const n=a.fu?KD.days(a.fu):null,st0=JB.ST.find(t=>t[0]===a.status);return`<button type="button" class="jbrow" data-jb="e-${a.id}"><span class="jbflag">${JB.co(a.country)}</span><span class="jbx"><b>${esc(a.role)}${a.co?' – '+esc(a.co):''}</b><span class="sub">${st0[1]} ${st0[2]}${a.ad?' · applied '+a.ad.split('-').reverse().join('/'):''}${a.pay?' · '+esc(a.pay):''}</span>${n!=null&&a.status!=='no'&&a.status!=='offer'?`<span class="sub">Follow up ${KD.when(n)}</span>`:''}</span></button>`}).join('')||'<p class="sub">No jobs here yet.</p>'}</section>
  <section class="card"><h3>🌍 Where to look</h3>${JB.CO.map(c=>`<details class="jbco"><summary>${c[1]} ${c[0]}</summary>${c[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')}<p class="sub">${c[3]}</p></details>`).join('')}<p class="sub">Visa rules change – always check the official government site before you accept an offer.</p></section>
  <section class="card"><h3>💡 Tips</h3>${JB.TIPS.map(t=>`<p class="sub">• ${esc(t)}</p>`).join('')}</section>`}
-function rWorkTab(){if(JB.view==='jobs')rJobs();else rWork();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 mpseg"><button type="button" class="btn ${JB.view!=='jobs'?'pri':''}" data-jbv="lists">📋 Lists</button><button type="button" class="btn ${JB.view==='jobs'?'pri':''}" data-jbv="jobs">✈️ Job hunt</button></div>`)}
-document.addEventListener('click',e=>{const kv=e.target.closest('[data-jbgo]');if(kv){JB.view='jobs';JB.edit=null;setTimeout(()=>{tab='work';render()},0);return}
- if(tab!=='work')return;const v=e.target.closest('[data-jbv]');if(v){JB.view=v.dataset.jbv;JB.edit=null;rWorkTab();scrollTo(0,0);return}
+function rWorkTab(){if(JB.view==='jobs')rJobs();else if(JB.view==='sata')rSata();else rWork();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 seg3"><button type="button" class="btn ${JB.view==='lists'?'pri':''}" data-jbv="lists">📋 Lists</button><button type="button" class="btn ${JB.view==='sata'?'pri':''}" data-jbv="sata">🏗️ SATA</button><button type="button" class="btn ${JB.view==='jobs'?'pri':''}" data-jbv="jobs">✈️ Job hunt</button></div>`)}
+document.addEventListener('click',e=>{const sg=e.target.closest('[data-sjgo]');if(sg){JB.view='sata';SJ.edit=null;setTimeout(()=>{tab='work';render()},0);return}
+ const kv=e.target.closest('[data-jbgo]');if(kv){JB.view='jobs';JB.edit=null;setTimeout(()=>{tab='work';render()},0);return}
+ if(tab!=='work')return;const v=e.target.closest('[data-jbv]');if(v){JB.view=v.dataset.jbv;JB.edit=null;SJ.edit=null;rWorkTab();scrollTo(0,0);return}
  if(JB.view!=='jobs')return;const f=e.target.closest('[data-jbf]');if(f){JB.f=JB.f===f.dataset.jbf?'all':f.dataset.jbf;rWorkTab();return}
  const b=e.target.closest('[data-jb]');if(!b)return;const a=b.dataset.jb,J=JB.st();
  if(a==='new'){JB.edit='new';rWorkTab();scrollTo(0,0);return}
@@ -1353,6 +1356,76 @@ document.addEventListener('click',e=>{const kv=e.target.closest('[data-jbgo]');i
   if(o.status==='applied'&&prev!=='applied'){const g=GL.st().list.find(x=>/jobs abroad/i.test(x.t));if(g){const k=GL.key(g.per);const G=GL.st();G.prog[k]=G.prog[k]||{};G.prog[k][g.id]=(G.prog[k][g.id]||0)+1}}
   JB.edit=null;save();toast('Saved');rWorkTab();return}
  if(a==='del'){if(b.dataset.sure){J.apps=J.apps.filter(x=>x.id!==JB.edit);JB.edit=null;save();rWorkTab()}else{b.dataset.sure=1;b.textContent='Tap again'}return}});
+// ---------- SATA job & invoice tracker (stays on this phone) ----------
+const SJ={edit:null,f:'open',ST:[['quote','📝','Quoted'],['won','🤝','Won'],['inv','🧾','Invoiced'],['paid','✅','Paid'],['lost','✖️','Lost']]};
+SJ.st=()=>{if(!st.sata)st.sata={jobs:[],base:3.75,terms:30};return st.sata};
+SJ.g=v=>'£'+(+v||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+SJ.comp=v=>v<1000?40:v<10000?70:100;
+SJ.od=j=>j.stage==='inv'&&j.due?-KD.days(j.due):0;
+SJ.int=j=>{const d=SJ.od(j);return d>0?(+j.val||0)*((8+(+SJ.st().base||0))/100)*d/365:0};
+SJ.msg=(j,lvl)=>{const S=SJ.st(),d=SJ.od(j),n=j.inv_no?` ${j.inv_no}`:'';
+ if(lvl===1)return`Hi ${j.client||''},\n\nJust a friendly reminder that invoice${n} for ${j.job||'the work'} (${SJ.g(j.val)}) was due on ${(j.due||'').split('-').reverse().join('/')}. Could you let me know when payment will be made?\n\nThanks,\nSteven\nSATA Construction`;
+ if(lvl===2)return`Hi ${j.client||''},\n\nInvoice${n} for ${SJ.g(j.val)} is now ${d} days overdue. Please arrange payment within 7 days, or call me if there is a problem with the invoice.\n\nRegards,\nSteven\nSATA Construction`;
+ return`Dear ${j.client||''},\n\nInvoice${n} for ${SJ.g(j.val)} is ${d} days overdue despite earlier reminders. Under the Late Payment of Commercial Debts (Interest) Act 1998 we are entitled to statutory interest at 8% above the Bank of England base rate (currently about ${SJ.g(SJ.int(j))}) plus fixed compensation of £${SJ.comp(+j.val||0)}. Please pay ${SJ.g((+j.val||0)+SJ.int(j)+SJ.comp(+j.val||0))} within 7 days to avoid further action.\n\nRegards,\nSteven Mitogo\nDirector, SATA Construction`};
+function rSata(){const S=SJ.st(),J=S.jobs;
+ if(SJ.edit){const x=SJ.edit==='new'?{client:'',job:'',val:'',stage:'quote',qd:today(),inv_no:'',inv:'',due:'',pd:'',note:''}:J.find(a=>a.id===SJ.edit);
+  $('view').innerHTML=`<section class="card"><h2>${SJ.edit==='new'?'New job':'Edit job'}</h2>
+  <label class="sub">Client<input class="in" id="sjc" value="${esc(x.client)}" placeholder="e.g. Wickes, Mrs Smith"></label>
+  <label class="sub">Job<input class="in" id="sjj" value="${esc(x.job)}" placeholder="e.g. Rewire 3-bed house, Ipswich"></label>
+  <div class="hs2"><label class="sub">Value £ (what you charge)<input class="in" id="sjv" type="number" inputmode="decimal" value="${x.val}"></label><label class="sub">Stage<select class="in" id="sjs">${SJ.ST.map(t=>`<option value="${t[0]}" ${x.stage===t[0]?'selected':''}>${t[1]} ${t[2]}</option>`).join('')}</select></label></div>
+  <div class="hs2"><label class="sub">Quote sent<input class="in" id="sjq" type="date" value="${x.qd||''}"></label><label class="sub">Invoice no.<input class="in" id="sjn" value="${esc(x.inv_no||'')}"></label></div>
+  <div class="hs2"><label class="sub">Invoice date<input class="in" id="sji" type="date" value="${x.inv||''}"></label><label class="sub">Payment due<input class="in" id="sjd" type="date" value="${x.due||''}"></label></div>
+  <label class="sub">Paid on<input class="in" id="sjp" type="date" value="${x.pd||''}"></label>
+  <label class="sub">Notes<textarea class="in" id="sjt" rows="3" placeholder="Contact, subcontractor, materials, disputes…">${esc(x.note||'')}</textarea></label>
+  <p class="sub">When you set Invoiced, the due date is filled in ${S.terms} days after the invoice date if empty. Paid fills today's date.</p>
+  <div class="row" style="margin-top:10px;gap:8px"><button type="button" class="btn pri" data-sj="save">Save</button><button type="button" class="btn" data-sj="cancel">Cancel</button>${SJ.edit!=='new'?'<button type="button" class="btn" data-sj="del">🗑️ Delete</button>':''}</div></section>`;return}
+ const sum=k=>J.filter(j=>j.stage===k).reduce((t,j)=>t+(+j.val||0),0),y=today().slice(0,4);
+ const over=J.filter(j=>SJ.od(j)>0).sort((a,b)=>SJ.od(b)-SJ.od(a)),chase=J.filter(j=>j.stage==='quote'&&j.qd&&-KD.days(j.qd)>=7);
+ const done=J.filter(j=>j.stage==='won'||j.stage==='inv'||j.stage==='paid').length,dec=done+J.filter(j=>j.stage==='lost').length;
+ const L=J.filter(j=>SJ.f==='all'?true:SJ.f==='open'?j.stage!=='paid'&&j.stage!=='lost':j.stage===SJ.f).sort((a,b)=>SJ.od(b)-SJ.od(a)||((b.qd||'')>(a.qd||'')?1:-1));
+ $('view').innerHTML=`<section class="card"><h2>🏗️ SATA jobs & invoices</h2><p class="sub">Quotes → won → invoiced → paid. Overdue invoices and quotes to chase show on Today. Everything stays on this phone.</p>
+ <div class="stats"><div><b>${SJ.g(sum('quote'))}</b><span class="sub">quotes out</span></div><div><b>${SJ.g(sum('won'))}</b><span class="sub">won, not invoiced</span></div><div><b class="${over.length?'neg':''}">${SJ.g(sum('inv'))}</b><span class="sub">owed to SATA</span></div></div>
+ <p class="sub">Paid in ${y}: <b>${SJ.g(J.filter(j=>j.stage==='paid'&&(j.pd||'').startsWith(y)).reduce((t,j)=>t+(+j.val||0),0))}</b>${dec?` · win rate ${Math.round(done/dec*100)}%`:''}</p>
+ <div class="jbpipe">${[['open','📂','Open']].concat(SJ.ST).map(t=>`<button type="button" class="${SJ.f===t[0]?'on':''}" data-sjf="${t[0]}"><b>${t[0]==='open'?J.filter(j=>j.stage!=='paid'&&j.stage!=='lost').length:J.filter(j=>j.stage===t[0]).length}</b><span>${t[1]} ${t[2]}</span></button>`).join('')}</div>
+ <button type="button" class="btn pri wide" data-sj="new">+ Add job / quote</button></section>
+ ${over.length?`<section class="card kdbak"><h3>⚠️ Overdue invoices – ${SJ.g(over.reduce((t,j)=>t+(+j.val||0),0))}</h3>${over.map(j=>`<div class="sjover"><b>${esc(j.client||'?')} – ${esc(j.job||'')}</b><span class="sub">${SJ.g(j.val)} · ${SJ.od(j)} days late · statutory interest so far ${SJ.g(SJ.int(j))} + £${SJ.comp(+j.val||0)} compensation</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" data-sjm="1-${j.id}">📋 Friendly reminder</button><button type="button" class="btn sm" data-sjm="2-${j.id}">📋 Firm reminder</button><button type="button" class="btn sm" data-sjm="3-${j.id}">📋 Final notice + interest</button><button type="button" class="btn sm pri" data-sj="paid-${j.id}">✅ Paid</button></div></div>`).join('')}</section>`:''}
+ ${chase.length?`<section class="card"><h3>📞 Quotes to follow up (7+ days)</h3>${chase.map(j=>`<button type="button" class="jbrow" data-sj="e-${j.id}"><span class="jbflag">📝</span><span class="jbx"><b>${esc(j.client)} – ${esc(j.job)}</b><span class="sub">${SJ.g(j.val)} · sent ${-KD.days(j.qd)} days ago – call to ask if they want to go ahead</span></span></button>`).join('')}</section>`:''}
+ <section class="card">${L.map(j=>{const t=SJ.ST.find(x=>x[0]===j.stage),od=SJ.od(j);return`<button type="button" class="jbrow" data-sj="e-${j.id}"><span class="jbflag">${t[1]}</span><span class="jbx"><b>${esc(j.client||'?')} – ${esc(j.job||'')}</b><span class="sub">${SJ.g(j.val)} · ${t[2]}${j.stage==='inv'&&j.due?(od>0?` · <b class="kdbad">${od} days overdue</b>`:` · due ${j.due.split('-').reverse().join('/')}`):''}${j.stage==='paid'&&j.pd?' · paid '+j.pd.split('-').reverse().join('/'):''}</span></span></button>`}).join('')||'<p class="sub">No jobs here.</p>'}</section>
+ <section class="card"><h3>⚙️ Settings & your rights</h3><div class="hs2"><label class="sub">Payment terms (days)<input class="in" type="number" data-sjset="terms" value="${S.terms}"></label><label class="sub">Bank of England base rate %<input class="in" type="number" step="0.01" data-sjset="base" value="${S.base}"></label></div>
+ <p class="sub">For business-to-business work, the Late Payment of Commercial Debts (Interest) Act 1998 lets you claim interest at <b>8% above the Bank of England base rate</b>, plus fixed compensation of <b>£40</b> (debts under £1,000), <b>£70</b> (£1,000–£9,999.99) or <b>£100</b> (£10,000+). Check the current base rate at bankofengland.co.uk and update it above. For private householders, put clear payment terms and late interest in your contract. Small claims up to £10,000 can be made online at gov.uk.</p></section>`}
+document.addEventListener('click',e=>{if(tab!=='work'||JB.view!=='sata')return;const S=SJ.st(),re=()=>{const y=scrollY;rWorkTab();scrollTo(0,y)};
+ const f=e.target.closest('[data-sjf]');if(f){SJ.f=f.dataset.sjf;re();return}
+ const m=e.target.closest('[data-sjm]');if(m){const[l,id]=m.dataset.sjm.split('-');const j=S.jobs.find(x=>x.id===id);const t=SJ.msg(j,+l);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Message copied – paste it in WhatsApp or email')).catch(()=>{navigator.share?navigator.share({text:t}).catch(()=>{}):toast('Could not copy')});return}
+ const b=e.target.closest('[data-sj]');if(!b)return;const a=b.dataset.sj;
+ if(a==='new'){SJ.edit='new';rWorkTab();scrollTo(0,0);return}
+ if(a.startsWith('e-')){SJ.edit=a.slice(2);rWorkTab();scrollTo(0,0);return}
+ if(a.startsWith('paid-')){const j=S.jobs.find(x=>x.id===a.slice(5));j.stage='paid';j.pd=today();save();toast('Marked paid ✅');re();return}
+ if(a==='cancel'){SJ.edit=null;rWorkTab();return}
+ if(a==='del'){if(b.dataset.sure){S.jobs=S.jobs.filter(x=>x.id!==SJ.edit);SJ.edit=null;save();rWorkTab()}else{b.dataset.sure=1;b.textContent='Tap again'}return}
+ if(a==='save'){const o={client:$('sjc').value.trim(),job:$('sjj').value.trim(),val:parseFloat($('sjv').value)||0,stage:$('sjs').value,qd:$('sjq').value,inv_no:$('sjn').value.trim(),inv:$('sji').value,due:$('sjd').value,pd:$('sjp').value,note:$('sjt').value.trim()};
+  if(!o.client&&!o.job){toast('Add the client or job');return}
+  if(o.stage==='inv'){if(!o.inv)o.inv=today();if(!o.due)o.due=LV.add(o.inv,+S.terms||30)}
+  if(o.stage==='paid'&&!o.pd)o.pd=today();
+  if(SJ.edit==='new')S.jobs.push(Object.assign({id:'s'+Date.now().toString(36)},o));else Object.assign(S.jobs.find(x=>x.id===SJ.edit),o);SJ.edit=null;save();toast('Saved');rWorkTab();return}});
+document.addEventListener('click',e=>{if(tab!=='money')return;const b=e.target.closest('[data-bc],[data-bcdate]');if(!b)return;const C=st.money.bchk=st.money.bchk||{};
+ if(b.dataset.bc){const[k,id]=b.dataset.bc.split('-');C[id]=C[id]===k?'':k;save();const y=scrollY;rMoney();scrollTo(0,y);return}
+ const bl=st.money.bills.find(x=>String(x.id)===b.dataset.bcdate);if(!bl)return;KD.edit='new';KD.pre={ic:'📅',t:bl.name+' – contract ends / renews: haggle or switch',rep:'y'};GL.view='dates';tab='house';render();scrollTo(0,0)});
+document.addEventListener('change',e=>{if(tab!=='work'||JB.view!=='sata')return;const k=e.target.dataset.sjset;if(k){SJ.st()[k]=parseFloat(e.target.value)||0;save();const y=scrollY;rWorkTab();scrollTo(0,y)}});
+// ---------- Bills checker ----------
+const BC={T:[[/netflix|spotify|prime|disney|apple|icloud|google|youtube|now ?tv|paramount|audible|xbox|playstation|dazn|sky|subscription|app|music|patreon|chatgpt|claude/i,'sub','📺 Subscription','Do you use it every week? Cancel and rejoin later – or rotate one streaming service at a time.'],
+ [/ee\b|vodafone|o2|three|giffgaff|bt\b|virgin|broadband|phone|mobile|sim|wifi|internet/i,'tel','📱 Phone / broadband','Out of contract? Ask for a better deal or move to SIM-only / a cheaper provider. Add the contract end date to Key dates.'],
+ [/energy|octopus|british gas|edf|e\.?on|ovo|electric|gas|scottish power/i,'nrg','⚡ Energy','Compare fixed vs variable tariffs once a year and give meter readings.'],
+ [/insur|aviva|admiral|direct line|hastings|axa|cover/i,'ins','🛡️ Insurance','Never let it auto-renew – compare 3–4 weeks before renewal, it is often cheaper then.'],
+ [/gym|fitness|club/i,'gym','🏋️ Gym / club','Are you going at least twice a week? If not, pause or switch to a cheaper gym.'],
+ [/loan|card|vanquis|fluid|everyday|klarna|finance|credit|debt|overdraft/i,'debt','💳 Debt','Pay the highest interest first – see the Debts tab.'],
+ [/rent|mortgage|council|water|tv licen/i,'ess','🏠 Essential','Essential – check council tax band and water meter options for savings.']],
+ g:n=>BC.T.find(t=>t[0].test(n))||[null,'oth','📄 Other','Do you still need it? Can it be cheaper?']};
+function billsCheck(){const B=st.money.bills;if(!B.length)return'';const C=st.money.bchk=st.money.bchk||{};
+ const cut=B.filter(b=>C[b.id]==='c'),rev=B.filter(b=>C[b.id]==='r'),save_=cut.reduce((t,b)=>t+b.amt,0),subs=B.filter(b=>BC.g(b.name)[1]==='sub');
+ return`<section class="card"><h3>🔍 Bills checker</h3><p class="sub">Go through each bill once: ✅ keep, 🔎 review (haggle or switch) or ✂️ cancel. ${subs.length?`You have <b>${subs.length} subscription${subs.length>1?'s':''}</b> costing ${gbp(r2(subs.reduce((t,b)=>t+b.amt,0)))} a month.`:''}</p>
+ ${save_?`<p class="sub" style="font-size:15px">✂️ Cancelling the marked bills saves <b class="pos">${gbp(r2(save_))} a month = ${gbp0(r2(save_*12))} a year</b>.</p>`:''}${rev.length?`<p class="sub">🔎 ${rev.length} to review – ${gbp(r2(rev.reduce((t,b)=>t+b.amt,0)))} a month.</p>`:''}
+ ${B.slice().sort((a,b)=>b.amt-a.amt).map(b=>{const t=BC.g(b.name),c=C[b.id]||'';return`<div class="bcrow ${c==='c'?'cut':''}"><div class="bcx"><b>${esc(b.name)}</b><span class="sub">${t[2]} · ${gbp(b.amt)}/month · ${gbp0(r2(b.amt*12))}/year</span><span class="sub">💡 ${t[3]}</span>${t[1]==='tel'||t[1]==='ins'||t[1]==='nrg'?`<button type="button" class="lnkb" data-bcdate="${b.id}">📅 Add contract end / renewal date</button>`:''}</div><div class="bcb">${[['k','✅'],['r','🔎'],['c','✂️']].map(([k,i])=>`<button type="button" class="btn sm ${c===k?'pri':''}" data-bc="${k}-${b.id}" aria-label="${k==='k'?'keep':k==='r'?'review':'cancel'}">${i}</button>`).join('')}</div></div>`}).join('')}
+ <p class="sub" style="margin-top:8px">Marking ✂️ only plans it – cancel with the company, then delete the bill above. Cancelling a direct debit at your bank does not end a contract.</p></section>`}
 // ---------- Key dates, deadlines and renewals ----------
 const KD={};
 KD.st=()=>{if(!st.dates)st.dates={list:[
@@ -1422,6 +1495,7 @@ function rDates(){const K=KD.st();
  <section class="card"><h3>💡 Things people forget</h3><p class="sub">Tap one, add the date and it's saved.</p><div class="kdtpl">${KD.TPL.map((t,i)=>`<button type="button" class="btn sm" data-kd="t-${i}">${t[0]} ${esc(t[1])}</button>`).join('')}</div></section>`;
  $('view').innerHTML=leaveCard()+h}
 function datesCard(){try{const K=KD.st(),soon=K.list.filter(x=>KD.days(x.d)<=30).sort((a,b)=>a.d<b.d?-1:1);let h='';
+ const sj=SJ.st().jobs,sjo=sj.filter(j=>SJ.od(j)>0),sjq=sj.filter(j=>j.stage==='quote'&&j.qd&&-KD.days(j.qd)>=7);if(sjo.length||sjq.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🏗️ SATA</h3><button type="button" class="btn sm" data-sjgo="1">Open</button></div>${sjo.length?`<p class="sub"><b class="kdbad">${sjo.length} overdue invoice${sjo.length>1?'s':''}</b> – ${SJ.g(sjo.reduce((t,j)=>t+(+j.val||0),0))} owed. Chase today.</p>`:''}${sjq.length?`<p class="sub">📞 ${sjq.length} quote${sjq.length>1?'s':''} to follow up.</p>`:''}</section>`;
  const fu=JB.st().apps.filter(a=>a.fu&&a.status!=='no'&&a.status!=='offer'&&KD.days(a.fu)<=2);if(fu.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">✈️ Job follow-ups</h3><button type="button" class="btn sm" data-jbgo="1">Job hunt</button></div>${fu.map(a=>`<div class="kdrow"><span class="glic">${JB.co(a.country)}</span><div class="kdx"><b>${esc(a.role)}${a.co?' – '+esc(a.co):''}</b><span class="sub">Follow up ${KD.when(KD.days(a.fu))}</span></div></div>`).join('')}</section>`;
  const lb=st.lastBak,bd=lb?KD.days(lb.slice(0,10)):null;
  if(soon.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">📅 Coming up</h3><button type="button" class="btn sm" data-tab="house" data-kdv="1">All dates</button></div>${soon.slice(0,5).map(x=>`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><div class="kdx"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(KD.days(x.d))}</span></div></div>`).join('')}</section>`;
