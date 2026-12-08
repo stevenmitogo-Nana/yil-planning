@@ -42,8 +42,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .stats>div>span.sub{display:block}
 .hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
-.seg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
+.seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
 .fidea{font-size:17px;font-weight:600;margin:6px 0 12px}.fmem{padding:7px 0;border-bottom:1px solid var(--line)}.fmem .lnk{float:right;background:none;border:0;color:inherit;opacity:.5;font-size:15px}.fchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.fchk input{margin-top:3px;width:20px;height:20px;flex:none}
+.kdrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.kdx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}.kdbad{color:#c0392b}.kdsoon{color:#b9770e}.kdtpl{display:flex;flex-wrap:wrap;gap:6px}.kdtpl .btn{height:auto;min-height:34px;padding:6px 10px;text-align:left;line-height:1.25}.kdbak{border:2px solid #e0a100}.glseg .btn{padding:0 4px;font-size:13px}
 </style>
 </head>
 <body>
@@ -701,7 +702,7 @@ function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm
  const soon=st.todos.filter(x=>!x.done&&x.due&&x.due>k&&x.due<=iso(Date.now()+7*864e5)).sort((a,b)=>(a.due+(a.time||''))<(b.due+(b.time||''))?-1:1);
  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">To do today</h3><button type="button" class="btn sm" data-tab="work">All lists</button></div>${todos.length?todos.map(x=>todoRow(x)).join(''):'<p class="sub">Nothing due today. Add work, personal or family tasks in Lists.</p>'}${soon.length?`<h3 style="margin:14px 0 0">Coming up – next 7 days</h3>${soon.map(todoRow).join('')}`:''}</section>`;
  const due=billsDue();if(due.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Bills due</h3><button type="button" class="btn sm" data-tab="money">Money</button></div>${due.map(billRow).join('')}</section>`;
- h+=goalsCard();
+ h+=datesCard();h+=goalsCard();
  h+=`<section class="card"><h3>Pop-up reminders</h3><p class="sub">Reminders pop up from your phone's calendar. Set it up once in <b>Alerts → Add to my phone calendar</b>. Change a time? Update the calendar again.</p></section>`;
  $('view').innerHTML=h}
 function rWeek(){let h=`<section class="card"><h2>This week</h2><p class="sub">Your plan for every day. Gym = ${(()=>{const g=st.tasks.find(t=>t.cat==='gym'&&/session/i.test(t.title));return g?daysTxt(g.days)+' at '+g.time:'not set'})()}.</p></section>`;
@@ -1092,7 +1093,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data
  if(a==='debtsave'){const d=st.money.debts[+b.dataset.i],v=num($('dbn').value),p=num($('dbp').value);if(v>=0)d.bal=v;if(p>=0)d.pay=p;save();close();rMoney();toast(d.bal<=0?'🎉 '+d.name+' cleared!':'Balance updated');return}
  if(a==='budsave'){const B={};for(const k of Object.keys(MC)){const v=num($('bg-'+k).value);B[k]=v>0?v:0}st.money.budgets=B;save();close();render();toast('Budgets saved');return}
  if(a==='csv'){saveFile('money-'+mon+'.csv',makeCSV(mon),'text/csv','Spreadsheet file saved');return}
- if(a==='backup'){saveFile('daily-plan-backup-'+today()+'.json',JSON.stringify(st,null,1),'application/json','Backup file saved');return}
+ if(a==='backup'){st.lastBak=new Date().toISOString();save();saveFile('daily-plan-backup-'+today()+'.json',JSON.stringify(st,null,1),'application/json','Backup file saved');return}
  if(a==='ics'){exportICS();return}
  if(a==='reset'){modal(`<h2 style="text-transform:uppercase">Reset the plan?</h2><p>Your reminders go back to the default routine. Your work list is kept.</p><div class="row"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn pri" data-act="resetok">Reset</button></div>`);return}
  if(a==='resetok'){uid=1;st.tasks=DEF();uid=Math.max(uid,st.uid||100);save();close();render();return}});
@@ -1154,6 +1155,50 @@ function goalsCard(){try{GL.st();const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';t
  return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">Open</button></div>
  <div class="stats"><div><b>${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%</b><span class="sub">deposit saved</span></div><div><b>${dfree||'–'}</b><span class="sub">debt-free</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">ready to buy</span></div></div>
  <p class="sub" style="margin-top:6px">Goals done – week <b>${GL.pct('w')}%</b> · month <b>${GL.pct('m')}%</b> · year <b>${GL.pct('y')}%</b></p>${new Date().getDay()===0?'<p class="hsact">📝 It\'s Sunday – do your 10-minute weekly review in Goals.</p>':''}${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
+// ---------- Key dates, deadlines and renewals ----------
+const KD={};
+KD.st=()=>{if(!st.dates)st.dates={list:[
+ {id:'k1',ic:'🧾',t:'Self Assessment – file online and pay for last tax year (+ 1st payment on account if you have one)',d:'2027-01-31',rep:'y',note:'Late = £100 penalty straight away, then more. gov.uk/self-assessment-tax-returns'},
+ {id:'k2',ic:'🧾',t:'2nd payment on account (only if HMRC asked you for payments on account)',d:'2027-07-31',rep:'y',note:''},
+ {id:'k3',ic:'🧾',t:'Want tax owed under £3,000 taken through your PAYE wages? File online by this date',d:'2026-12-30',rep:'y',note:'Only if you are employed (PAYE) and owe less than £3,000.'}],v:1};return st.dates};
+KD.days=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
+KD.addM=(d,m,dd)=>{const x=new Date(d+'T12:00'),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));if(dd)x.setDate(x.getDate()+dd);return iso(x)};
+KD.when=n=>n<0?`<b class="kdbad">${-n} day${n===-1?'':'s'} overdue</b>`:n===0?'<b class="kdbad">Today</b>':n===1?'<b class="kdsoon">Tomorrow</b>':n<=30?`<b class="kdsoon">in ${n} days</b>`:`in ${n} days`;
+KD.TPL=[['🏢','SATA – confirmation statement (Companies House, every year)','y'],['🏢','SATA – annual accounts to Companies House','y'],['🏢','SATA – pay Corporation Tax','y'],['🏢','SATA – Company Tax Return (CT600)','y'],['🛡️','SATA – public liability insurance renewal','y'],['🚐','Van/car MOT','y'],['🚐','Van/car insurance renewal – get quotes 3 weeks before','y'],['🚐','Vehicle tax (VED)','y'],['🚐','Breakdown cover renewal','y'],['🏠','Tenancy renewal / rent review','y'],['🏠','Contents insurance renewal','y'],['📺','TV licence','y'],['📱','Phone contract ends – switch to SIM-only to save','n'],['🌐','Broadband contract ends – haggle or switch','n'],['⚡','Energy fixed deal ends','n'],['🪪','CSCS / ECS card expires','n'],['🎓','Course / certificate renewal (first aid, SMSTS, etc.)','n'],['🛂','Passport expires (renew 6 months before)','n'],['🚗','Driving licence photocard expires (every 10 years)','n'],['🎂','Birthday','y'],['💍','Wedding anniversary','y']];
+function rDates(){const K=KD.st();
+ if(KD.edit){const x=KD.edit==='new'?Object.assign({ic:'📅',t:'',d:'',rep:'y',note:''},KD.pre||{}):K.list.find(y=>y.id===KD.edit);
+  $('view').innerHTML=`<section class="card"><h2>${KD.edit==='new'?'New date':'Edit date'}</h2>
+  <label class="sub">What<input class="in" id="kdt" value="${esc(x.t)}" placeholder="e.g. Van MOT"></label>
+  <div class="hs2"><label class="sub">Icon<input class="in" id="kdi" value="${esc(x.ic)}" maxlength="4"></label><label class="sub">Date<input class="in" id="kdd" type="date" value="${x.d}"></label></div>
+  <label class="sub">Repeats<select class="in" id="kdr"><option value="y" ${x.rep==='y'?'selected':''}>Every year</option><option value="m" ${x.rep==='m'?'selected':''}>Every month</option><option value="n" ${x.rep==='n'?'selected':''}>Once</option></select></label>
+  <label class="sub">Note<input class="in" id="kdn" value="${esc(x.note||'')}" placeholder="Policy number, who to call, etc."></label>
+  <div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn pri" data-kd="save">Save</button><button type="button" class="btn" data-kd="cancel">Cancel</button>${KD.edit!=='new'?'<button type="button" class="btn" data-kd="del">🗑️ Delete</button>':''}</div></section>`;return}
+ const L=K.list.slice().sort((a,b)=>a.d<b.d?-1:1);
+ let h=`<section class="card"><h2>📅 Key dates</h2><p class="sub">Tax deadlines, renewals and birthdays in one place. Anything due in the next 30 days shows on Today. Tap ✓ when done – repeating dates move on by themselves.</p>
+ ${L.map(x=>{const n=KD.days(x.d);return`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><button type="button" class="kdx" data-kd="e-${x.id}"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(n)}${x.rep==='y'?' · yearly':x.rep==='m'?' · monthly':''}</span>${x.note?`<span class="sub">📝 ${esc(x.note)}</span>`:''}</button><button type="button" class="btn sm pri" data-kd="d-${x.id}" aria-label="done">✓</button></div>`}).join('')||'<p class="sub">No dates yet.</p>'}
+ <button type="button" class="btn wide" data-kd="new">+ Add a date</button></section>
+ <section class="card"><h3>🏢 SATA company dates calculator</h3><p class="sub">Put in the company's financial year end (on Companies House or your last accounts). It adds the 3 deadlines for you.</p>
+ <div class="row" style="gap:8px"><input class="in" type="date" id="kdye" style="flex:1"><button type="button" class="btn pri" data-kd="ye">Add</button></div>
+ <p class="sub">Accounts to Companies House: 9 months after year end. Corporation Tax payment: 9 months and 1 day after. CT600 tax return: 12 months after. The confirmation statement is due within 14 days of its review date – check yours on Companies House.</p></section>
+ <section class="card"><h3>💡 Things people forget</h3><p class="sub">Tap one, add the date and it's saved.</p><div class="kdtpl">${KD.TPL.map((t,i)=>`<button type="button" class="btn sm" data-kd="t-${i}">${t[0]} ${esc(t[1])}</button>`).join('')}</div></section>`;
+ $('view').innerHTML=h}
+function datesCard(){try{const K=KD.st(),soon=K.list.filter(x=>KD.days(x.d)<=30).sort((a,b)=>a.d<b.d?-1:1);let h='';
+ const lb=st.lastBak,bd=lb?KD.days(lb.slice(0,10)):null;
+ if(soon.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">📅 Coming up</h3><button type="button" class="btn sm" data-tab="house" data-kdv="1">All dates</button></div>${soon.slice(0,5).map(x=>`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><div class="kdx"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(KD.days(x.d))}</span></div></div>`).join('')}</section>`;
+ if(bd===null||bd<-30)h+=`<section class="card kdbak"><b>💾 ${bd===null?'You have never saved a backup':'Last backup was '+(-bd)+' days ago'}</b><p class="sub">Everything in this app is only on this phone. If the phone is lost, broken or reset, it's gone. Save a backup file to Files / Google Drive once a month.</p><button type="button" class="btn sm pri" data-act="backup">Save backup file now</button></section>`;
+ return h}catch(e){return''}}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-kdv]');if(v){GL.view='dates';GL.edit=GL.add=null;KD.edit=null;setTimeout(()=>{tab='house';render()},0);return}
+ if(tab!=='house')return;const b=e.target.closest('[data-kd]');if(!b)return;const a=b.dataset.kd,K=KD.st();const re=()=>{const y=scrollY;rGoalsTab();scrollTo(0,y)};
+ if(a==='new'){KD.edit='new';KD.pre=null;rGoalsTab();scrollTo(0,0);return}
+ if(a.startsWith('t-')){const t=KD.TPL[+a.slice(2)];KD.edit='new';KD.pre={ic:t[0],t:t[1],rep:t[2]};rGoalsTab();scrollTo(0,0);return}
+ if(a.startsWith('e-')){KD.edit=a.slice(2);rGoalsTab();scrollTo(0,0);return}
+ if(a==='cancel'){KD.edit=null;rGoalsTab();return}
+ if(a==='save'){const t=$('kdt').value.trim(),d=$('kdd').value;if(!t||!d){toast('Add what it is and the date');return}const o={t,d,ic:$('kdi').value.trim()||'📅',rep:$('kdr').value,note:$('kdn').value.trim()};
+  if(KD.edit==='new')K.list.push(Object.assign({id:'k'+Date.now().toString(36)},o));else Object.assign(K.list.find(x=>x.id===KD.edit),o);KD.edit=null;save();toast('Date saved');rGoalsTab();return}
+ if(a==='del'){if(b.dataset.sure){K.list=K.list.filter(x=>x.id!==KD.edit);KD.edit=null;save();toast('Deleted');rGoalsTab()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}return}
+ if(a.startsWith('d-')){const x=K.list.find(y=>y.id===a.slice(2));if(x.rep==='n'){K.list=K.list.filter(y=>y!==x);toast('Done ✓')}else{let d=x.d;const step=x.rep==='y'?12:1;do{d=KD.addM(d,step)}while(KD.days(d)<0);x.d=d;toast('Done ✓ Next: '+d.split('-').reverse().join('/'))}save();re();return}
+ if(a==='ye'){const y=$('kdye').value;if(!y){toast('Pick the year-end date');return}const add=(t,d)=>{if(!K.list.some(x=>x.t===t&&x.d===d))K.list.push({id:'k'+Math.random().toString(36).slice(2,8),ic:'🏢',t,d,rep:'y',note:''})};
+  add('SATA – annual accounts to Companies House',KD.addM(y,9));add('SATA – pay Corporation Tax',KD.addM(y,9,1));add('SATA – Company Tax Return (CT600)',KD.addM(y,12));save();toast('3 SATA deadlines added');re();return}});
 // ---------- Goals: weekly, monthly, yearly (editable) ----------
 const GL={view:'goals',edit:null,add:null};
 GL.week=d=>{d=new Date(d||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
@@ -1215,9 +1260,9 @@ function rGoals(){const G=GL.st();
   ${p!=='y'?`<p class="sub" style="margin-top:8px">Last ${p==='w'?'4 weeks':'3 months'}: ${[1,2,3,4].slice(0,p==='w'?4:3).map(n=>GL.pct(p,GL.prevKey(p,n))+'%').join(' · ')}</p>`:''}</section>`});
  h+=revCard();h+=`<section class="card"><p class="sub">Want the suggested goals back? This keeps your history.</p><button type="button" class="btn" data-gl="reset">Restore suggested goals</button></section>`;
  $('view').innerHTML=h}
-function rGoalsTab(){if(GL.view==='house')rHouse();else if(GL.view==='family')rFamily();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='family'?'pri':''}" data-gl="v-family">❤️ Family</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
+function rGoalsTab(){if(GL.view==='house')rHouse();else if(GL.view==='family')rFamily();else if(GL.view==='dates')rDates();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='family'?'pri':''}" data-gl="v-family">❤️ Family</button><button type="button" class="btn ${GL.view==='dates'?'pri':''}" data-gl="v-dates">📅 Dates</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
 document.addEventListener('click',e=>{if(tab!=='house')return;const b=e.target.closest('[data-gl]');if(!b)return;const a=b.dataset.gl,G=GL.st();
- if(a.startsWith('v-')){GL.view=a.slice(2);GL.edit=GL.add=null;render();scrollTo(0,0);return}
+ if(a.startsWith('v-')){GL.view=a.slice(2);GL.edit=GL.add=null;KD.edit=null;render();scrollTo(0,0);return}
  if(a.startsWith('p-')||a.startsWith('m-')){const g=G.list.find(x=>x.id===a.slice(2)),k=GL.key(g.per);G.prog[k]=G.prog[k]||{};const v=(G.prog[k][g.id]||0)+(a[0]==='p'?1:-1);G.prog[k][g.id]=Math.max(0,v);save();if(a[0]==='p'&&v===g.target)toast('Goal done! 🎉');const y=scrollY;rGoalsTab();scrollTo(0,y);return}
  if(a==='idea'){let n;do{n=Math.floor(Math.random()*GL.IDEAS.length)}while(n===GL.ideaI&&GL.IDEAS.length>1);GL.ideaI=n;const y=scrollY;rGoalsTab();scrollTo(0,y);return}
  if(a==='did'){G.fam.log.unshift({d:today(),t:GL.IDEAS[GL.ideaI][1]});const g=G.list.find(x=>x.fam&&/day out/i.test(x.t));if(g){const k=GL.key(g.per);G.prog[k]=G.prog[k]||{};G.prog[k][g.id]=(G.prog[k][g.id]||0)+1}save();toast('Added to family memories ❤️');GL.ideaI=null;const y=scrollY;rGoalsTab();scrollTo(0,y);return}
@@ -1282,6 +1327,7 @@ document.addEventListener('click',async e=>{if(tab!=='house')return;const b=e.ta
 document.addEventListener('change',e=>{if(tab!=='house')return;const el=e.target,k=el.dataset&&el.dataset.hs;if(!k)return;const h=HS.st();
  if(k.startsWith('t-'))h.ticks[k.slice(2)]=el.checked;else if(el.type==='checkbox')h[k]=el.checked;else h[k]=el.value;save();const y=scrollY;rHouse();scrollTo(0,y)});
 
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 setInterval(()=>{if(tab==='today'&&!$('modal').classList.contains('on')&&!document.activeElement.matches('input'))rToday()},60000);
 render();
 try{const cl=window.claude;if(cl&&typeof cl.use==='function')cl.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
