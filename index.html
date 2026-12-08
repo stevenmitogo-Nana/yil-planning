@@ -36,6 +36,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .dtrow{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:12px;margin:0 0 10px;font:inherit}
 .dttop{display:flex;align-items:center;gap:8px}.dttop b{flex:1}.dtbal{font-weight:800;font-size:17px}.dtn{width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;font:800 12px system-ui;flex:none}
 .dtmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.dthero .stats span{display:block}.dthero .stats b{display:block;font-size:17px}.dtplan>li{margin:10px 0;line-height:1.45}.dtplan .steps{margin-top:6px}.dtline{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.hs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hsck{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:15px}.hsck input{margin-top:3px;width:18px;height:18px;flex:none}.hsck.on span{opacity:.75}.hsck small{opacity:.7}
+.hst{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.hst td,.hst th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.hst td:last-child,.hst th:last-child{text-align:right}
+.hsd{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.hsd summary{cursor:pointer}.hsd ul{padding-left:18px;margin:8px 0 2px;line-height:1.45}.hsd li{margin:5px 0}
+#nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.stats>div>span.sub{display:block}
 </style>
 </head>
 <body>
@@ -543,7 +548,7 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['setup','Alerts']];
+const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['house','House'],['setup','Alerts']];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='today';
 function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${k===tab?'on':''}" aria-current="${k===tab?'page':'false'}">${l}</button>`).join('')}
 function header(){const d=new Date();$('hd').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b>${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`}
@@ -677,7 +682,7 @@ function debtPlanCard(full){const m=st.money,D=(m.debts||[]).filter(d=>d.bal>0.0
  <ol class="steps dtplan">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="sub">A plan based on the numbers in this app – not financial advice. Check rates and balances on your statements.</p>
  <button type="button" class="btn wide" data-tab="debts">Open the Debts tab</button></section>`}
-function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rHouse,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -1094,6 +1099,77 @@ document.addEventListener('change',e=>{if(e.target.id==='mimport'){const f=e.tar
  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.tasks))throw 0;st=Object.assign(blank(),o);st.money=Object.assign(blank().money,o.money||{});st.food=Object.assign(blank().food,o.food||{});uid=Math.max(uid,st.uid||100);save();render();toast('Backup loaded')}catch(err){toast('That is not a YIL Planning backup file')}};r.readAsText(f)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render()}});
+// 🏠 House tab – personal step-by-step plan to buy a home with a poor credit history.
+// Reads YOUR figures from the Money and Debts tabs on this phone (nothing is uploaded). Planner only – not financial advice.
+const HS={};
+HS.st=()=>{st.house=st.house||{first:'yes',by:'',gross:'',price:200000,dep:10,saved:0,saveM:'',roll:true,owed:false,lisa:false,lisaFrom:'',rate:5.5,term:30,miss:'',ticks:{}};return st.house};
+HS.n=v=>{v=parseFloat(v);return isFinite(v)?v:0};
+HS.HIGH=/everyday|vanquis|fluid|amigo|provident|satsuma|118 ?118|likely ?loans|lending ?stream|morses|bamboo|drafty|moneybarn|aqua|marbles|capital ?one/i;
+HS.CAR=/\bcar\b|motor|close ?brothers|moneybarn|v12|black ?horse/i;
+HS.sdlt=(p,first)=>{if(first&&p<=500000)return Math.max(0,p-300000)*0.05;const b=[[125000,0],[250000,.02],[925000,.05],[1500000,.10],[1e12,.12]];let t=0,lo=0;for(const[hi,r]of b){if(p>lo)t+=(Math.min(p,hi)-lo)*r;lo=hi}return t};
+HS.pmt=(L,r,y)=>{const i=r/100/12,n=y*12;return i?L*i/(1-Math.pow(1+i,-n)):L/n};
+HS.calc=()=>{const h=HS.st(),m=st.money||{},pay=HS.n(m.pay),bills=(m.bills||[]).reduce((a,b)=>a+HS.n(b.amt),0),bud=Object.values(m.budgets||{}).reduce((a,v)=>a+HS.n(v),0);
+ const debts=(m.debts||[]).filter(d=>HS.n(d.bal)>0.005),debtPay=debts.reduce((a,d)=>a+HS.n(d.pay),0),debtBal=debts.reduce((a,d)=>a+HS.n(d.bal),0);
+ const high=debts.filter(d=>HS.HIGH.test(d.name||'')||HS.n(d.apr)>=0.3),car=debts.filter(d=>HS.CAR.test(d.name||'')),uns=debtBal-car.reduce((a,d)=>a+HS.n(d.bal),0);
+ const owed=(m.owed||[]).filter(o=>!o.got).reduce((a,o)=>a+HS.n(o.amt),0);
+ const free=pay-bills-bud,saveM=h.saveM===''?Math.max(0,Math.round(free)):HS.n(h.saveM);
+ const first=h.first==='yes',price=HS.n(h.price),depA=price*HS.n(h.dep)/100,sd=HS.sdlt(price,first),costs=2500,target=depA+sd+costs;
+ // month-by-month projection: savings + freed debt payments (+ LISA bonus) until target reached
+ let freedAt={};try{if(typeof DT!=='undefined'&&DT.sim){const s=DT.sim('avalanche',0);(DT.live()||[]).forEach(d=>{if(s.done[d.id])freedAt[d.id]={m:s.done[d.id],pay:HS.n(d.pay),name:d.name}})}}catch(e){}
+ let bal=HS.n(h.saved),mth=0,lisaYear=0,lisaBonusTot=0;const lisaOK=first&&h.lisa;const by=HS.n(h.by);
+ while(bal<target&&mth<240){mth++;let s=saveM;if(h.roll)Object.values(freedAt).forEach(f=>{if(mth>f.m)s+=f.pay});if(h.owed&&mth===3)bal+=owed;
+  if(lisaOK){const room=Math.max(0,4000-lisaYear),put=Math.min(room,s);lisaYear+=put;bal+=put*0.25;lisaBonusTot+=put*0.25;if(mth%12===0)lisaYear=0}
+  bal+=s}
+ const gross=HS.n(h.gross),loan=Math.max(0,price-depA),mp=HS.pmt(loan,HS.n(h.rate),HS.n(h.term));
+ return{h,pay,bills,bud,free,saveM,debts,debtPay,debtBal,high,car,uns,owed,first,price,depA,sd,costs,target,mth,ok:mth<240,freedAt,gross,loan,mp,lisaBonusTot,dti:pay?debtPay/pay:0,by}};
+HS.addM=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+HS.tick=(k,label,auto)=>{const h=HS.st(),on=auto!==undefined?auto:!!h.ticks[k];return`<label class="hsck ${on?'on':''}"><input type="checkbox" data-hs="t-${k}" ${on?'checked':''} ${auto!==undefined?'disabled':''}><span>${label}${auto!==undefined?' <small>(auto from your Money/Debts tabs)</small>':''}</span></label>`};
+function rHouse(){const c=HS.calc(),h=c.h,g=DT.gbp,yr=new Date().getFullYear(),age=c.by?yr-c.by:null,lisaDeadline=c.by?c.by+40:null;
+ const ra=d=>HS.HIGH.test(d.name)&&!HS.n(d.apr)?0.5:HS.n(d.apr),hiSorted=c.debts.slice().sort((a,b)=>(HS.HIGH.test(b.name)?1:0)-(HS.HIGH.test(a.name)?1:0)||ra(b)-ra(a));
+ const steps=[
+ ['1','Check your credit files (this month)',[`Get all three free reports: <b>Experian</b>, <b>Equifax</b> (e.g. via ClearScore) and <b>TransUnion</b> (e.g. via Credit Karma). Lenders may use any of them.`,`Look for defaults, CCJs, missed payments and mistakes. Dispute errors with the agency.`,`Make sure you are on the <b>electoral roll</b> at your current address.`,`If any default or CCJ is still unpaid, plan to settle it – lenders look much more kindly on <b>satisfied</b> ones, and older is better (they drop off after 6 years).`]],
+ ['2','Stop the damage (now)',[`Set every payment to <b>direct debit</b> so nothing is ever late – missed payments in the last 12 months hurt more than anything.`,`Stop using credit cards and avoid new credit applications (especially payday or high-cost lenders).`,`Keep card balances well below their limits.`]],
+ ['3','Clear expensive debt first',[c.high.length?`Your high-cost debts: ${c.high.map(d=>`<b>${esc(d.name)}</b> ${g(HS.n(d.bal))}`).join(', ')}. Clear these first – they cost the most and worry lenders most.`:`✅ No high-cost lender debts found in your Debts tab.`,`Ask loan companies for a <b>settlement figure</b> – paying early often gets an interest rebate.`,c.owed>0?`You are owed <b>${g(c.owed)}</b> (Money tab). Chase it and put it straight onto the most expensive debt or into your deposit.`:`Put any windfalls straight onto the most expensive debt.`,`If you struggle, get free advice (StepChange, National Debtline). Note: a debt management plan shows on your credit file, so ask how it affects a future mortgage.`]],
+ ['4','Start your deposit pot',[c.first?(age!==null&&age<40?`<b>Open a Lifetime ISA before your 40th birthday${lisaDeadline?` (before your birthday in ${lisaDeadline})`:''}</b> – even £1 starts the clock. It must be open <b>12 months</b> before you use it to buy. You can add up to £4,000 a year and the government adds 25% (up to £1,000 a year), for a first home up to £450,000.`:age!==null&&age>=40?`You are 40+, so you can’t open a new Lifetime ISA. A new First-Time Buyer ISA (no upper age limit) is planned from 2029 – meanwhile use an easy-access saver or cash ISA.`:`Add your birth year above: if you are under 40, open a Lifetime ISA now – it must be open 12 months before you buy, and gives a 25% bonus on up to £4,000 a year.`):`As you have owned a home before, Lifetime ISA first-home bonuses don’t apply – save in a high-interest easy-access account or ISA.`,`Save automatically on payday. Every time a debt is cleared, move its payment into the deposit pot (switch on “roll freed payments” below).`]],
+ ['5','Build proof of income',[`You have a salary job <b>and</b> are a company director. Lenders want payslips, P60 and, for director income, <b>2 years</b> of SA302s/tax year overviews and company accounts (some accept 1 year).`,`Most banks count salary + dividends drawn; some lenders count your <b>share of company net profit</b> instead – a broker can find which method gives you more.`,`File tax returns and company accounts on time and keep business and personal money separate.`]],
+ ['6','Look at schemes',[`<b>95% mortgages</b> (Mortgage Guarantee Scheme) exist for 5% deposits – but usually need clean credit.`,`<b>Shared Ownership</b>: buy 10–75% and pay rent on the rest (housing associations).`,`<b>First Homes</b>: 30–50% off selected new builds for local first-time buyers.`,`<b>Your First Home</b>: new government scheme for new builds with a 2.5% deposit and 20% equity loan (England – check it’s open).`,c.first?`First-time buyers pay <b>no stamp duty up to £300,000</b> on homes up to £500,000.`:`Stamp duty applies at standard rates (calculated below).`]],
+ ['7','Speak to a whole-of-market broker',[`Choose a broker experienced in <b>adverse credit</b> and <b>company directors</b>. They know which specialist lenders (e.g. near-prime lenders) accept your history, often using soft searches.`,`Get an <b>Agreement in Principle</b>, then house-hunt within that budget. Don’t make several hard credit applications yourself.`,`Be honest about past problems – hiding them leads to declines.`]],
+ ['8','Buy, then improve your rate',[`Expect a higher rate at first with a specialist lender. After 2–5 years of perfect payments and a better credit file, <b>remortgage</b> to a high-street rate.`,`Keep an emergency fund and get home insurance and, ideally, income protection.`]]];
+ let x=`<section class="card"><h2>🏠 Your home-buying plan</h2><p class="sub">Built from <b>your</b> Money and Debts tabs on this phone – it updates as you pay things off. Nothing leaves your phone. A planner, not financial advice.</p>
+ <div class="stats"><div><b>${g(c.debtBal)}</b><span class="sub">debt left</span></div><div><b>${Math.round(c.dti*100)}%</b><span class="sub">of pay goes on debts</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">deposit ready</span></div></div>
+ ${c.pay?'':`<p class="dtwarn">Add your monthly take-home pay and bills in the <b>Money</b> tab, and your debts in <b>Debts</b>, to personalise this.</p>`}
+ ${c.high.length?`<p class="dtwarn">⚠️ You have ${c.high.length} high-cost debt${c.high.length>1?'s':''} (${c.high.map(d=>esc(d.name)).join(', ')}). Mainstream lenders see these as a warning sign – clearing them is your first big win.</p>`:`<p class="dtgood">✅ No high-cost lender debts – good for your mortgage chances.</p>`}
+ ${c.dti>0.2?`<p class="sub">Debt repayments are ${Math.round(c.dti*100)}% of your take-home pay. The lower this is, the more lenders will lend – aim to bring it well down before applying.</p>`:''}</section>
+ <section class="card"><h3>📅 When could you buy?</h3>
+ <div class="hs2"><label class="sub">Target home price (£)<input class="in" data-hs="price" type="number" inputmode="decimal" value="${h.price}"></label>
+ <label class="sub">Deposit %<select class="in" data-hs="dep">${[5,10,15,20,25].map(v=>`<option ${HS.n(h.dep)===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="sub">Saved so far (£)<input class="in" data-hs="saved" type="number" inputmode="decimal" value="${h.saved||''}" placeholder="0"></label>
+ <label class="sub">Save per month (£)<input class="in" data-hs="saveM" type="number" inputmode="decimal" value="${h.saveM}" placeholder="${Math.max(0,Math.round(c.free))}"></label>
+ <label class="sub">First-time buyer?<select class="in" data-hs="first"><option value="yes" ${h.first==='yes'?'selected':''}>Yes – never owned a home anywhere</option><option value="no" ${h.first==='no'?'selected':''}>No</option></select></label>
+ <label class="sub">Your birth year<input class="in" data-hs="by" type="number" inputmode="numeric" value="${h.by}" placeholder="e.g. 1989"></label></div>
+ <label class="hsck"><input type="checkbox" data-hs="roll" ${h.roll?'checked':''}><span>Roll freed payments into the deposit when each debt is cleared</span></label>
+ <label class="hsck"><input type="checkbox" data-hs="owed" ${h.owed?'checked':''}><span>Count money owed to me (${g(c.owed)}) as recovered in month 3</span></label>
+ ${c.first?`<label class="hsck"><input type="checkbox" data-hs="lisa" ${h.lisa?'checked':''}><span>Save through a Lifetime ISA (25% bonus, up to £1,000 a year)</span></label>`:''}
+ <table class="hst"><tr><td>Deposit (${h.dep}%)</td><td>${g(Math.round(c.depA))}</td></tr><tr><td>Stamp duty${c.first?' (first-time buyer)':''}</td><td>${g(Math.round(c.sd))}</td></tr><tr><td>Legal, survey, broker (estimate)</td><td>${g(c.costs)}</td></tr><tr><th>Total to save</th><th>${g(Math.round(c.target))}</th></tr></table>
+ <p class="${c.ok?'dtgood':'dtwarn'}">${c.ok?`At this pace your deposit and costs are ready in about <b>${c.mth} months – ${HS.addM(c.mth)}</b>${c.lisaBonusTot?`, including about ${g(Math.round(c.lisaBonusTot))} of Lifetime ISA bonus`:''}.`:'At this saving rate the target is more than 20 years away – increase savings, choose a cheaper home or a scheme.'}</p>
+ ${Object.keys(c.freedAt).length&&h.roll?`<p class="sub">Freed payments added as debts clear: ${Object.values(c.freedAt).sort((a,b)=>a.m-b.m).map(f=>`${esc(f.name)} +${g(f.pay)} from ${HS.addM(f.m)}`).join(' · ')}</p>`:''}
+ <p class="sub">Also aim for at least <b>12 months with no missed payments</b> and high-cost debts cleared before applying – whichever comes later.</p></section>
+ <section class="card"><h3>💷 What might you borrow and pay?</h3><div class="hs2"><label class="sub">Gross yearly income (£) – salary + dividends<input class="in" data-hs="gross" type="number" inputmode="decimal" value="${h.gross}" placeholder="from P60 + dividends"></label>
+ <label class="sub">Interest rate %<input class="in" data-hs="rate" type="number" step="0.1" inputmode="decimal" value="${h.rate}"></label><label class="sub">Term (years)<input class="in" data-hs="term" type="number" inputmode="numeric" value="${h.term}"></label></div>
+ ${c.gross?`<p>Typical lenders lend around <b>${g(Math.round(c.gross*4))}–${g(Math.round(c.gross*4.5))}</b> (4–4.5× income) to applicants with clean credit and few debts. With your current debt payments and credit history, expect <b>less</b> from mainstream lenders – specialist lenders may lend more but charge higher rates.</p>`:'<p class="sub">Add your gross income to see a rough borrowing range.</p>'}
+ <p>Mortgage of <b>${g(Math.round(c.loan))}</b> at ${h.rate}% over ${h.term} years ≈ <b>${g(Math.round(c.mp))} a month</b>${(st.money&&st.money.bills||[]).some(b=>/rent/i.test(b.name))?` (your rent is ${g((st.money.bills.find(b=>/rent/i.test(b.name))||{}).amt||0)})`:''}.</p><p class="sub">Rates for adverse credit are usually higher than best-buy rates; try 6–7% to stress-test.</p></section>
+ <section class="card"><h3>✅ Mortgage-ready checklist</h3>
+ ${HS.tick('rep','I have checked all three credit reports')}${HS.tick('roll2','I am on the electoral roll')}${HS.tick('dd','Every bill and debt is on direct debit')}${HS.tick('miss','No missed or late payments in the last 12 months')}${HS.tick('ccj','No unpaid defaults or CCJs (any old ones settled)')}
+ ${HS.tick('high','High-cost debts cleared',c.high.length===0)}${HS.tick('dtii','Debt payments under 20% of take-home pay',c.dti<0.2)}${HS.tick('dep','Deposit and costs saved',HS.n(h.saved)>=c.target)}
+ ${HS.tick('acc','2 years of SA302s/tax year overviews and company accounts ready')}${c.first?HS.tick('lisa12','Lifetime ISA open for 12+ months (if using one)'):''}${HS.tick('brk','Spoken to a whole-of-market broker (adverse credit + directors)')}${HS.tick('aip','Agreement in Principle received')}
+ <p class="sub"><b>${(()=>{const k=['rep','roll2','dd','miss','ccj','acc','brk','aip'];let n=k.filter(x=>h.ticks[x]).length+(c.high.length===0?1:0)+(c.dti<0.2?1:0)+(HS.n(h.saved)>=c.target?1:0);return n+' of '+(k.length+3)})()}</b> done</p></section>
+ <section class="card"><h3>🪜 Your step-by-step plan</h3>${steps.map(([n,t,items])=>`<details class="hsd" ${n==='1'||n==='3'?'open':''}><summary><b>${n}. ${t}</b></summary><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></details>`).join('')}</section>
+ ${hiSorted.length?`<section class="card"><h3>🎯 Your debts in clearing order</h3>${hiSorted.map((d,i)=>`<div class="row sp dtline"><span>${i+1}. ${esc(d.name)}${HS.HIGH.test(d.name)?' ⚠️':''}${HS.CAR.test(d.name)?' 🚗':''}</span><b>${g(HS.n(d.bal))}</b></div>`).join('')}<p class="sub">⚠️ high-cost lender · 🚗 car finance (usually keep paying as normal). Manage payments in the Debts tab.</p><button type="button" class="btn wide" data-tab="debts">Open Debts</button></section>`:''}
+ <section class="card"><p class="sub">Free help: <b>MoneyHelper</b> (government, free money guidance) · <b>StepChange</b> 0800 138 1111 · <b>National Debtline</b> 0808 808 4000. Mortgage brokers must be FCA-authorised – check the FCA Register. Figures are estimates; rules change, check GOV.UK.</p></section>`;
+ $('view').innerHTML=x}
+document.addEventListener('change',e=>{if(tab!=='house')return;const el=e.target,k=el.dataset&&el.dataset.hs;if(!k)return;const h=HS.st();
+ if(k.startsWith('t-'))h.ticks[k.slice(2)]=el.checked;else if(el.type==='checkbox')h[k]=el.checked;else h[k]=el.value;save();const y=scrollY;rHouse();scrollTo(0,y)});
+
 setInterval(()=>{if(tab==='today'&&!$('modal').classList.contains('on')&&!document.activeElement.matches('input'))rToday()},60000);
 render();
 try{const cl=window.claude;if(cl&&typeof cl.use==='function')cl.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
