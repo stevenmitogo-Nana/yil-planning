@@ -42,6 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .stats>div>span.sub{display:block}
 .hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -549,7 +550,7 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['house','House'],['setup','Alerts']];
+const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['house','Goals'],['setup','Alerts']];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='today';
 function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${k===tab?'on':''}" aria-current="${k===tab?'page':'false'}">${l}</button>`).join('')}
 function header(){const d=new Date();$('hd').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b>${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`}
@@ -683,7 +684,7 @@ function debtPlanCard(full){const m=st.money,D=(m.debts||[]).filter(d=>d.bal>0.0
  <ol class="steps dtplan">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="sub">A plan based on the numbers in this app – not financial advice. Check rates and balances on your statements.</p>
  <button type="button" class="btn wide" data-tab="debts">Open the Debts tab</button></section>`}
-function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rHouse,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function render(){nav();header();({food:()=>FD.render(),today:rToday,week:rWeek,work:rWork,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -1147,11 +1148,52 @@ function hsExtra(c){const h=c.h,g=DT.gbp,m=st.money||{},sc=(h.scores||[]).slice(
  <div class="hs2"><select class="in" id="hsag"><option>Experian</option><option>Equifax (ClearScore)</option><option>TransUnion (Credit Karma)</option></select><input class="in" id="hssc" type="number" inputmode="numeric" placeholder="Score"></div><button type="button" class="btn wide" data-hsb="score">Save score</button>
  ${sc.length?`<div class="hsbars">${sc.map(x=>`<div title="${esc(x.a)} ${x.v}"><i style="height:${Math.round(HS.n(x.v)/mx*100)}%"></i><span>${x.d.slice(5,7)}/${x.d.slice(2,4)}</span></div>`).join('')}</div>${sc.slice().reverse().slice(0,4).map(x=>`<div class="row sp dtline"><span>${esc(x.d)} · ${esc(x.a)}</span><b>${x.v}</b></div>`).join('')}`:''}</section>
  ${owed.length?`<section class="card"><h3>📩 Chase money owed to you</h3><p class="sub">${g(owed.reduce((t,o)=>t+HS.n(o.amt),0))} owed. Every pound recovered goes on debt or your deposit.</p>${owed.map(o=>`<div class="hsow"><div class="row sp"><b>${esc(o.who)}</b><b>${g(HS.n(o.amt))}</b></div>${o.note?`<span class="sub">${esc(o.note)}</span>`:''}<div class="row"><button type="button" class="btn sm" data-hsb="copy-${o.i}">📋 Copy reminder</button><button type="button" class="btn sm" data-hsb="got-${o.i}">✅ Got it</button></div></div>`).join('')}</section>`:''}`}
-function goalsCard(){try{if(!st.house&&!(st.money&&st.money.debts&&st.money.debts.length))return'';const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';try{const s=DT.sim('avalanche',(st.money.dext||0));if(s.ok&&s.months)dfree=DT.mon(DT.add(s.months))}catch(e){}
+function goalsCard(){try{GL.st();const c=HS.calc(),h=c.h,g=DT.gbp;let dfree='';try{const s=DT.sim('avalanche',(st.money.dext||0));if(s.ok&&s.months)dfree=DT.mon(DT.add(s.months))}catch(e){}
  const act=HS.actions(c)[0];const age=c.by?new Date().getFullYear()-c.by:null;
- return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">House plan</button></div>
+ return`<section class="card"><div class="row sp"><h3 style="margin:0">🎯 My goals</h3><button type="button" class="btn sm" data-tab="house">Open</button></div>
  <div class="stats"><div><b>${Math.min(100,Math.round(HS.n(h.saved)/c.target*100))}%</b><span class="sub">deposit saved</span></div><div><b>${dfree||'–'}</b><span class="sub">debt-free</span></div><div><b>${c.ok?HS.addM(c.mth):'–'}</b><span class="sub">ready to buy</span></div></div>
- ${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
+ <p class="sub" style="margin-top:6px">Goals done – week <b>${GL.pct('w')}%</b> · month <b>${GL.pct('m')}%</b> · year <b>${GL.pct('y')}%</b></p>${act?`<p class="hsact">${act[0]} ${act[1]}</p>`:''}${c.first&&age!==null&&age<40&&!h.lisa?`<p class="sub">⏳ Lifetime ISA must be opened before your 40th birthday (${c.by+40}).</p>`:''}</section>`}catch(e){return''}}
+// ---------- Goals: weekly, monthly, yearly (editable) ----------
+const GL={view:'goals',edit:null,add:null};
+GL.week=d=>{d=new Date(d||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
+GL.key=p=>p==='w'?GL.week():p==='m'?today().slice(0,7):today().slice(0,4);
+GL.prevKey=(p,n)=>{const d=new Date();if(p==='w')d.setDate(d.getDate()-7*n);else if(p==='m'){d.setDate(1);d.setMonth(d.getMonth()-n)}else d.setFullYear(d.getFullYear()-n);return p==='w'?GL.week(d):p==='m'?iso(d).slice(0,7):iso(d).slice(0,4)};
+GL.DEF=()=>{let i=0;const g=(per,ic,t,target)=>({id:'g'+(++i)+Math.random().toString(36).slice(2,5),per,ic,t,target:target||1});return[
+ g('w','🏋️','Gym sessions (Tue, Thu, Sat)',3),g('w','⚡','Electrical study – YIL Quiz or Hands-on (30 min)',3),g('w','🛡️','Ethical hacking study session',2),g('w','✍️','Write my book (“Between Two Suns”) – sessions',2),g('w','💷','Put money in the deposit pot',1),g('w','📩','Chase one person who owes me money',1),g('w','🚫','No new credit and no card spending',1),g('w','❤️','Quality time with family',1),
+ g('m','🏦','Move monthly saving into deposit pot',1),g('m','📈','Check and log my credit score',1),g('m','🎯','Pay extra onto my most expensive debt',1),g('m','✂️','Review bills – cancel or switch one',1),g('m','📝','Mock exam 80%+ in YIL Electrical Quiz',2),g('m','🏗️','SATA: send quotes and chase unpaid invoices',1),g('m','📚','Read one book',1),
+ g('y','🔥','Clear my most expensive debts'+((st.money&&st.money.debts&&st.money.debts.length)?' ('+st.money.debts.slice().sort((x,y)=>(+y.apr||0)-(+x.apr||0)).slice(0,3).map(d=>d.name).join(', ')+')':''),3),g('y','🏠','Open a Lifetime ISA and save towards my deposit',1),g('y','🎓','Pass my electrical exam (BS 7671 / inspection & testing)',1),g('y','🛡️','Pass my ethical hacking certification',1),g('y','📖','Publish “Between Two Suns” on Amazon',1),g('y','💪','Train 150 gym sessions this year',150),g('y','🏗️','Grow SATA with repeat clients',1)]};
+GL.st=()=>{if(!st.goals)st.goals={list:GL.DEF(),prog:{}};return st.goals};
+GL.cnt=(g,k)=>((GL.st().prog[k||GL.key(g.per)]||{})[g.id]||0);
+GL.pct=(per,k)=>{const L=GL.st().list.filter(g=>g.per===per);if(!L.length)return 0;return Math.round(L.reduce((a,g)=>a+Math.min(1,GL.cnt(g,k||GL.key(per))/g.target),0)/L.length*100)};
+GL.lbl={w:['📅 This week','Weekly'],m:['🗓️ This month','Monthly'],y:['🏆 This year','Yearly']};
+function rGoals(){const G=GL.st();
+ if(GL.edit||GL.add){const g=GL.edit?G.list.find(x=>x.id===GL.edit):{per:GL.add,ic:'⭐',t:'',target:1};
+  $('view').innerHTML=`<section class="card"><h2>${GL.edit?'Edit goal':'New goal'}</h2>
+  <label class="sub">Goal<input class="in" id="glt" value="${esc(g.t)}" placeholder="e.g. Run 5 km"></label>
+  <div class="hs2"><label class="sub">Icon<input class="in" id="gli" value="${esc(g.ic)}" maxlength="4"></label><label class="sub">How many times<input class="in" id="gln" type="number" min="1" inputmode="numeric" value="${g.target}"></label></div>
+  <label class="sub">Repeat<select class="in" id="glp"><option value="w" ${g.per==='w'?'selected':''}>Every week</option><option value="m" ${g.per==='m'?'selected':''}>Every month</option><option value="y" ${g.per==='y'?'selected':''}>This year</option></select></label>
+  <div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn pri" data-gl="save">Save</button><button type="button" class="btn" data-gl="cancel">Cancel</button>${GL.edit?'<button type="button" class="btn" data-gl="del">🗑️ Delete</button>':''}</div></section>`;return}
+ let h=`<section class="card"><h2>🎯 My goals</h2><p class="sub">Tap <b>+</b> each time you do it. Weekly goals reset every Monday, monthly on the 1st, yearly on 1 January. Tap ✏️ to change any goal.</p>
+ <div class="stats">${['w','m','y'].map(p=>`<div><b>${GL.pct(p)}%</b><span class="sub">${GL.lbl[p][1].toLowerCase()}</span></div>`).join('')}</div></section>`;
+ ['w','m','y'].forEach(p=>{const L=G.list.filter(g=>g.per===p);
+  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">${GL.lbl[p][0]}</h3><span class="sub">${GL.pct(p)}% done</span></div>
+  ${L.map(g=>{const c=GL.cnt(g),done=c>=g.target;return`<div class="glrow ${done?'done':''}"><span class="glic">${esc(g.ic)}</span><div class="glx"><b>${esc(g.t)}</b><div class="dtbar"><i style="width:${Math.min(100,c/g.target*100)}%"></i></div><span class="sub">${c} / ${g.target}${done?' ✅':''}</span></div>
+  <div class="glb"><button type="button" class="btn sm" data-gl="m-${g.id}" aria-label="minus">−</button><button type="button" class="btn sm pri" data-gl="p-${g.id}" aria-label="plus">+</button><button type="button" class="btn sm" data-gl="e-${g.id}" aria-label="edit">✏️</button></div></div>`}).join('')||'<p class="sub">No goals yet.</p>'}
+  <button type="button" class="btn wide" data-gl="a-${p}">+ Add ${GL.lbl[p][1].toLowerCase()} goal</button>
+  ${p!=='y'?`<p class="sub" style="margin-top:8px">Last ${p==='w'?'4 weeks':'3 months'}: ${[1,2,3,4].slice(0,p==='w'?4:3).map(n=>GL.pct(p,GL.prevKey(p,n))+'%').join(' · ')}</p>`:''}</section>`});
+ h+=`<section class="card"><p class="sub">Want the suggested goals back? This keeps your history.</p><button type="button" class="btn" data-gl="reset">Restore suggested goals</button></section>`;
+ $('view').innerHTML=h}
+function rGoalsTab(){if(GL.view==='house')rHouse();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House plan</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
+document.addEventListener('click',e=>{if(tab!=='house')return;const b=e.target.closest('[data-gl]');if(!b)return;const a=b.dataset.gl,G=GL.st();
+ if(a.startsWith('v-')){GL.view=a.slice(2);GL.edit=GL.add=null;render();scrollTo(0,0);return}
+ if(a.startsWith('p-')||a.startsWith('m-')){const g=G.list.find(x=>x.id===a.slice(2)),k=GL.key(g.per);G.prog[k]=G.prog[k]||{};const v=(G.prog[k][g.id]||0)+(a[0]==='p'?1:-1);G.prog[k][g.id]=Math.max(0,v);save();if(a[0]==='p'&&v===g.target)toast('Goal done! 🎉');const y=scrollY;rGoalsTab();scrollTo(0,y);return}
+ if(a.startsWith('e-')){GL.edit=a.slice(2);rGoalsTab();scrollTo(0,0);return}
+ if(a.startsWith('a-')){GL.add=a.slice(2);rGoalsTab();scrollTo(0,0);return}
+ if(a==='cancel'){GL.edit=GL.add=null;rGoalsTab();return}
+ if(a==='save'){const t=$('glt').value.trim();if(!t){toast('Write the goal');return}const o={t,ic:$('gli').value.trim()||'⭐',target:Math.max(1,parseInt($('gln').value)||1),per:$('glp').value};
+  if(GL.edit)Object.assign(G.list.find(x=>x.id===GL.edit),o);else G.list.push(Object.assign({id:'g'+Date.now().toString(36)},o));GL.edit=GL.add=null;save();toast('Goal saved');rGoalsTab();return}
+ if(a==='del'){if(b.dataset.sure){G.list=G.list.filter(x=>x.id!==GL.edit);GL.edit=null;save();toast('Goal deleted');rGoalsTab()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}return}
+ if(a==='reset'){if(b.dataset.sure){const keep=G.list.map(x=>x.t);GL.DEF().forEach(d=>{if(!keep.includes(d.t))G.list.push(d)});save();toast('Suggested goals restored');rGoalsTab()}else{b.dataset.sure=1;b.textContent='Tap again to restore'}}});
 function rHouse(){const c=HS.calc(),h=c.h,g=DT.gbp,yr=new Date().getFullYear(),age=c.by?yr-c.by:null,lisaDeadline=c.by?c.by+40:null;
  const ra=d=>HS.HIGH.test(d.name)&&!HS.n(d.apr)?0.5:HS.n(d.apr),hiSorted=c.debts.slice().sort((a,b)=>(HS.HIGH.test(b.name)?1:0)-(HS.HIGH.test(a.name)?1:0)||ra(b)-ra(a));
  const steps=[
