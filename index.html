@@ -39,7 +39,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hsck{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:15px}.hsck input{margin-top:3px;width:18px;height:18px;flex:none}.hsck.on span{opacity:.75}.hsck small{opacity:.7}
 .hst{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.hst td,.hst th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}.hst td:last-child,.hst th:last-child{text-align:right}
 .hsd{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.hsd summary{cursor:pointer}.hsd ul{padding-left:18px;margin:8px 0 2px;line-height:1.45}.hsd li{margin:5px 0}
-#nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
 .stats>div>span.sub{display:block}
 .hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
 .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
@@ -117,7 +117,15 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:4px 0}
 .stat{background:var(--card2);border-radius:12px;padding:10px 8px;text-align:center}
 .stat span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .stat b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pos{color:var(--health)}.neg{color:var(--gym)}
+.pos{color:var(--health)}
+.spbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;gap:2px}.spbar span{min-width:3px}
+.spleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:var(--mute)}.spleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.sprow{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:6px;align-items:center;margin-bottom:6px}.sprow .btn{min-height:40px;padding:0 8px}
+.sppot .sprow{grid-template-columns:92px minmax(0,1fr) auto}
+.spamt{text-align:right;max-width:110px}.sppot{padding:10px 0;border-bottom:1px solid var(--line)}.sppot .row{gap:8px}
+.spdrain{height:12px;border-radius:6px;background:var(--card2);overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}.spdrain span{display:block;height:100%;background:var(--health);transition:width .3s}.spdrain.low span{background:#f59e0b}.spdrain.over{border-color:var(--gym)}
+.sppl{margin:2px 0 8px;font-size:15px}.spent summary{cursor:pointer;padding:4px 0}.spent .row{padding:4px 0}
+.sp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.spprog{height:12px;border-radius:6px;background:var(--card2);overflow:hidden;margin:10px 0 4px}.spprog span{display:block;height:100%;background:var(--health)}.neg{color:var(--gym)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
 .seg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);font-weight:600}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -560,7 +568,7 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['debts','Debts'],['house','Goals'],['setup','Alerts']];
+const TABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts']];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===tab))tab='today';
 function nav(){$('nav').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${k===tab?'on':''}" aria-current="${k===tab?'page':'false'}">${l}</button>`).join('')}
 function header(){const d=new Date();$('hd').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b>${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`}
@@ -694,7 +702,63 @@ function debtPlanCard(full){const m=st.money,D=(m.debts||[]).filter(d=>d.bal>0.0
  <ol class="steps dtplan">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
  <p class="sub">A plan based on the numbers in this app – not financial advice. Check rates and balances on your statements.</p>
  <button type="button" class="btn wide" data-tab="debts">Open the Debts tab</button></section>`}
-function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
+/* ================= SPLIT: give every pound a job ================= */
+const SP={};
+SP.DEF=()=>({pay:4500,rows:[['Rent',1800],['Council tax',232],['Food (your share)',250],['Electricity',112],['Mobile phone',11],['Broadband',26],['Car insurance',34],['Life cover (Vitality, Royal London)',40],['Subscriptions',100],['Swimming',80],['MoneyBox',15]],debt:1320,debtAuto:true,
+ pots:[['debt','💳 Extra to debts',200,'Most expensive debt first (Vanquis ~40%). Pay off whole accounts so their payments stop.'],['ef','🛟 Emergency fund',100,'Until you have £1,000 – then move this to debts.'],['life','👕 Clothes, haircuts, eating out',75,'So these never go on a card.'],['oneoff','🎄 One-offs (van fines, Christmas, MOT)',50,'Keep it in a separate pot.']],efSaved:0,efTarget:1000});
+SP.st=()=>{const m=st.money;if(!m.split)m.split=SP.DEF();return m.split};
+SP.n=v=>{v=parseFloat(String(v??'').replace(/[£,\s]/g,''));return isFinite(v)?v:0};
+SP.debtAppTotal=()=>{try{return r2(DT.live().reduce((a,d)=>a+(+d.pay||0),0))}catch(e){return 0}};
+SP.CAT={debt:'debt',ef:'save',life:'shop',oneoff:'other'};SP.CATS={life:['shop','eat']};
+SP.ym=()=>today().slice(0,7);
+SP.used=id=>{const ym=SP.ym(),cs=SP.CATS[id]||[];return(st.money.tx||[]).filter(x=>x.type==='out'&&String(x.date||'').slice(0,7)===ym&&(x.pot===id||(!x.pot&&cs.includes(x.cat))))};
+SP.calc=()=>{const s=SP.st(),pay=SP.n(s.pay),fixed=s.rows.reduce((a,r)=>a+SP.n(r[1]),0),appD=SP.debtAppTotal(),debt=s.debtAuto&&appD>0?appD:SP.n(s.debt),left=pay-fixed-debt,pots=s.pots.reduce((a,p)=>a+SP.n(p[2]),0);return{s,pay,fixed,debt,appD,left,pots,un:left-pots}};
+function rSplit(){const c=SP.calc(),s=c.s,P=c.pay||1,pc=v=>Math.round(v/P*100);
+ const bar=[[s.rows.filter(r=>/rent|council/i.test(r[0])).reduce((a,r)=>a+SP.n(r[1]),0),'Home','#64748b'],[c.fixed-s.rows.filter(r=>/rent|council/i.test(r[0])).reduce((a,r)=>a+SP.n(r[1]),0),'Bills & living','#94a3b8'],[c.debt,'Debt payments','#dc2626'],...s.pots.map((p,i)=>[SP.n(p[2]),p[1].replace(/^\S+\s/,''),['#16a34a','#0e9aa7','#f59e0b','#8b5cf6'][i%4]])].filter(x=>x[0]>0);
+ let h=`<section class="card"><h2>💷 Split my money</h2><p class="sub">Give every pound a job <b>before</b> the month starts. Change any number – it's saved on this phone only.</p>
+ <label class="sub" for="spPay">Take-home pay a month</label><input class="in" id="spPay" data-sp="pay" type="number" inputmode="decimal" value="${esc(s.pay)}">
+ <div class="stats" style="margin-top:12px"><div class="stat"><span>Fixed costs</span><b>${gbp0(c.fixed)}</b></div><div class="stat"><span>Debt payments</span><b>${gbp0(c.debt)}</b></div><div class="stat"><span>Left to split</span><b class="${c.left<0?'neg':'pos'}">${gbp0(c.left)}</b></div></div>
+ <div class="spbar">${bar.map(([v,l,col])=>`<span style="flex:${Math.max(v,0)};background:${col}" title="${esc(l)}"></span>`).join('')}</div>
+ <div class="spleg">${bar.map(([v,l,col])=>`<span><i style="background:${col}"></i>${esc(l)} ${pc(v)}%</span>`).join('')}</div></section>`;
+ h+=`<section class="card"><h3>🧾 Fixed costs</h3>${s.rows.map((r,i)=>`<div class="sprow"><input class="in" data-sp="rn-${i}" value="${esc(r[0])}" aria-label="Name"><input class="in spamt" data-sp="ra-${i}" type="number" inputmode="decimal" value="${esc(r[1])}" aria-label="£ a month"><button type="button" class="btn sm" data-spb="rdel-${i}" aria-label="Remove ${esc(r[0])}">✕</button></div>`).join('')}
+ <button type="button" class="btn wide" data-spb="radd">+ Add a cost</button></section>`;
+ h+=`<section class="card"><h3>💳 Debt minimum payments</h3>${c.appD>0?`<label class="hsck"><input type="checkbox" data-sp="dauto" ${s.debtAuto?'checked':''}><span>Use the total from my Debts tab (<b>${gbp0(c.appD)}</b>)</span></label>`:''}
+ ${!(s.debtAuto&&c.appD>0)?`<input class="in" data-sp="debt" type="number" inputmode="decimal" value="${esc(s.debt)}">`:''}<p class="sub">${pc(c.debt)}% of your pay goes on debt minimums – every debt you clear frees up its payment.</p></section>`;
+ h+=`<section class="card"><h3>🎯 Split the ${gbp0(Math.max(c.left,0))} left over</h3>${c.left<=0?'<p class="sub neg"><b>Nothing left over.</b> Cut a cost or call StepChange (free) before adding pots.</p>':''}
+ ${s.pots.map((p,i)=>{const U=SP.used(p[0]),used=r2(U.reduce((a,x)=>a+x.amt,0)),amt=SP.n(p[2]),lft=r2(amt-used),pct=amt>0?Math.max(0,Math.min(100,lft/amt*100)):0;
+  return`<div class="sppot"><div class="row sp"><b>${esc(p[1])}</b><input class="in spamt" data-sp="pa-${i}" type="number" inputmode="decimal" value="${esc(p[2])}" aria-label="£ a month"></div><p class="sub">${esc(p[3])}</p>
+  <div class="spdrain ${lft<0?'over':pct<25?'low':''}"><span style="width:${pct}%"></span></div>
+  <p class="sppl"><b class="${lft<0?'neg':''}">${lft<0?gbp(-lft)+' over':gbp(lft)+' left'}</b> of ${gbp0(amt)} this month${used?` · ${gbp(used)} ${p[0]==='debt'||p[0]==='ef'?'moved':'spent'}`:''}</p>
+  <div class="sprow"><input class="in" id="spx-${p[0]}" type="number" inputmode="decimal" placeholder="£"><input class="in" id="spn-${p[0]}" placeholder="What for?"><button type="button" class="btn sm pri" data-spb="take-${p[0]}">${p[0]==='debt'?'Paid':p[0]==='ef'?'Saved':'Spent'}</button></div>
+  ${U.length?`<details class="spent"><summary class="sub">${U.length} this month</summary>${U.slice().reverse().map(x=>`<div class="row sp sub"><span>${esc(x.date.slice(8))}/${esc(x.date.slice(5,7))} · ${esc(x.note||MC[x.cat]?.[0]||'')}</span><span>${gbp(x.amt)} ${x.pot?`<button type="button" class="btn sm" data-spb="undo-${esc(x.id)}" aria-label="Remove">✕</button>`:''}</span></div>`).join('')}</details>`:''}</div>`}).join('')}
+ <p class="sub">Spending you log in the Money tab under <b>Clothes &amp; shopping</b> or <b>Eating out</b> also comes off the clothes pot.</p>
+ <p class="${Math.abs(c.un)<1?'pos':c.un<0?'neg':''}" style="font-weight:700;margin-top:8px">${Math.abs(c.un)<1?'✅ Every pound has a job':c.un>0?`${gbp0(c.un)} not given a job yet – add it to a pot`:`⚠️ Pots are ${gbp0(-c.un)} more than you have`}</p>
+ <button type="button" class="btn pri wide" data-spb="todebts">Use ${gbp0(SP.n((s.pots.find(p=>p[0]==='debt')||[])[2]))} as my extra in the Debts tab</button></section>`;
+ const ef=SP.n(s.efSaved),eft=SP.n(s.efTarget)||1000,efp=Math.min(100,Math.round(ef/eft*100)),efPot=SP.n((s.pots.find(p=>p[0]==='ef')||[])[2]);
+ h+=`<section class="card"><h3>🛟 Emergency fund</h3><div class="sp2"><label class="sub">Saved so far<input class="in" data-sp="efs" type="number" inputmode="decimal" value="${esc(s.efSaved)}"></label><label class="sub">Target<input class="in" data-sp="eft" type="number" inputmode="decimal" value="${esc(s.efTarget)}"></label></div>
+ <div class="spprog"><span style="width:${efp}%"></span></div><p class="sub">${ef>=eft?'✅ Target reached – move the emergency pot to your debts.':efPot>0?`${efp}% there – about <b>${Math.ceil((eft-ef)/efPot)} months</b> to go at ${gbp0(efPot)} a month.`:`${efp}% there.`}</p></section>`;
+ h+=`<section class="card"><h3>💡 What moves the needle most</h3><ul class="sub" style="padding-left:18px;margin:0">
+ <li><b>Money owed to you for SATA costs:</b> when it comes in, put £1,000 in the emergency fund and the rest on the most expensive debts.</li>
+ <li><b>Everyday Loans:</b> ask for a settlement figure – clearing it frees £350 a month.</li>
+ <li><b>Debts before the house deposit:</b> lenders look at your monthly debt payments, so every debt cleared helps the mortgage.</li>
+ <li>Do this on payday: move each pot to its own account or MoneyBox pot straight away.</li></ul>
+ <p class="sub" style="margin-top:8px">A guide, not financial advice. Free help: StepChange, MoneyHelper. <button type="button" class="btn sm" data-spb="reset">Reset to my starting numbers</button></p></section>`;
+ $('view').innerHTML=h}
+document.addEventListener('input',e=>{if(tab!=='split')return;const k=e.target.dataset.sp;if(!k||k==='dauto')return;const s=SP.st(),v=e.target.value;
+ if(k==='pay')s.pay=v;else if(k==='debt')s.debt=v;else if(k==='efs')s.efSaved=v;else if(k==='eft')s.efTarget=v;
+ else if(k.startsWith('rn-'))s.rows[+k.slice(3)][0]=v;else if(k.startsWith('ra-'))s.rows[+k.slice(3)][1]=v;else if(k.startsWith('pa-'))s.pots[+k.slice(3)][2]=v;save()});
+document.addEventListener('change',e=>{if(tab!=='split'||!e.target.dataset.sp)return;const s=SP.st();if(e.target.dataset.sp==='dauto')s.debtAuto=e.target.checked;save();if(e.target.dataset.sp.startsWith('rn-'))return;const y=scrollY,id=document.activeElement&&document.activeElement.dataset.sp;rSplit();scrollTo(0,y);if(id){const n=document.querySelector(`[data-sp="${id}"]`);if(n)n.focus()}});
+document.addEventListener('click',e=>{if(tab!=='split')return;const b=e.target.closest('[data-spb]');if(!b)return;const a=b.dataset.spb,s=SP.st(),y=scrollY;
+ if(a.startsWith('take-')){const id=a.slice(5),inp=$('spx-'+id),amt=r2(SP.n(inp&&inp.value));if(!(amt>0)){toast('Type an amount first');if(inp)inp.focus();return}const pot=s.pots.find(p=>p[0]===id),note=($('spn-'+id).value||'').trim();
+  st.money.tx.push({id:'m'+(uid++),type:'out',amt,cat:SP.CAT[id]||'other',note:(note?note+' – ':'')+pot[1].replace(/^\S+\s/,'')+' pot',date:today(),pot:id});if(id==='ef')s.efSaved=r2(SP.n(s.efSaved)+amt);save();rSplit();scrollTo(0,y);toast(gbp(amt)+' taken from the pot');return}
+ if(a.startsWith('undo-')){const ux=st.money.tx.find(x=>x.id===a.slice(5));if(ux&&ux.pot==='ef')s.efSaved=r2(Math.max(0,SP.n(s.efSaved)-ux.amt));st.money.tx=st.money.tx.filter(x=>x.id!==a.slice(5));save();rSplit();scrollTo(0,y);toast('Removed');return}
+ if(a==='radd')s.rows.push(['New cost',0]);
+ if(a.startsWith('rdel-'))s.rows.splice(+a.slice(5),1);
+ if(a==='todebts'){st.money.dext=SP.n((s.pots.find(p=>p[0]==='debt')||[])[2]);save();toast('Extra set in the Debts tab – it now shows your new debt-free date');return}
+ if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';return}st.money.split=SP.DEF()}
+ save();rSplit();scrollTo(0,y)});
+
+function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,split:rSplit,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup}[tab])();try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -710,6 +774,7 @@ function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm
  if(!nowShown)h+=`<li class="now">Now – day done</li>`;h+=`</ul></section>`;
  const soon=st.todos.filter(x=>!x.done&&x.due&&x.due>k&&x.due<=iso(Date.now()+7*864e5)).sort((a,b)=>(a.due+(a.time||''))<(b.due+(b.time||''))?-1:1);
  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">To do today</h3><button type="button" class="btn sm" data-tab="work">All lists</button></div>${todos.length?todos.map(x=>todoRow(x)).join(''):'<p class="sub">Nothing due today. Add work, personal or family tasks in Lists.</p>'}${soon.length?`<h3 style="margin:14px 0 0">Coming up – next 7 days</h3>${soon.map(todoRow).join('')}`:''}</section>`;
+ if(st.money.split){const ps=SP.st().pots.map(p=>{const a=SP.n(p[2]),u=SP.used(p[0]).reduce((t,x)=>t+x.amt,0);return[p[1],a-u,a]}).filter(x=>x[2]>0);if(ps.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">💷 My pots this month</h3><button type="button" class="btn sm" data-tab="split">Open</button></div>${ps.map(([n,l,a])=>`<div class="row sp" style="padding:5px 0"><span>${esc(n)}</span><b class="${l<0?'neg':''}">${gbp0(l)} <span class="sub">of ${gbp0(a)}</span></b></div>`).join('')}</section>`}
  const due=billsDue();if(due.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">Bills due</h3><button type="button" class="btn sm" data-tab="money">Money</button></div>${due.map(billRow).join('')}</section>`;
  h+=datesCard();h+=goalsCard();
  h+=`<section class="card"><h3>Pop-up reminders</h3><p class="sub">Reminders pop up from your phone's calendar. Set it up once in <b>Alerts → Add to my phone calendar</b>. Change a time? Update the calendar again.</p></section>`;
