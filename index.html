@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hsact{background:var(--card2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.hsow{border-top:1px solid var(--line);padding:8px 0}.hsow .row{gap:8px;margin-top:6px}.hsbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0}.hsbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hsbars i{display:block;width:100%;background:#2563eb;border-radius:4px 4px 0 0;min-height:4px}.hsbars span{font-size:10px;opacity:.7}
 .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}.glrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.glrow.done .glx b{opacity:.65}.glic{font-size:22px;width:28px;text-align:center}.glx{flex:1;min-width:0}.glx .dtbar{height:7px;margin:5px 0 2px}.glb{display:flex;gap:4px}.glb .btn{min-width:38px;padding:0 8px}
 .fidea{font-size:17px;font-weight:600;margin:6px 0 12px}.fmem{padding:7px 0;border-bottom:1px solid var(--line)}.fmem .lnk{float:right;background:none;border:0;color:inherit;opacity:.5;font-size:15px}.fchk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.fchk input{margin-top:3px;width:20px;height:20px;flex:none}
-.kdrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.kdx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}.kdbad{color:#c0392b}.kdsoon{color:#b9770e}.kdtpl{display:flex;flex-wrap:wrap;gap:6px}.kdtpl .btn{height:auto;min-height:34px;padding:6px 10px;text-align:left;line-height:1.25}.kdbak{border:2px solid #e0a100}.glseg .btn{padding:0 4px;font-size:13px}
+.kdrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.kdx{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}.kdbad{color:#c0392b}.kdsoon{color:#b9770e}.kdtpl{display:flex;flex-wrap:wrap;gap:6px}.kdtpl .btn{height:auto;min-height:34px;padding:6px 10px;text-align:left;line-height:1.25}.kdbak{border:2px solid #e0a100}.seg2.glseg{grid-template-columns:repeat(5,minmax(0,1fr))}.glseg .btn{padding:0 2px;font-size:12px}
 .lvopt{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.lvopt>div{display:flex;flex-direction:column;gap:2px;min-width:0}.lvwd{display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0;font-size:13px}.lvwd input{width:18px;height:18px}
 .mpseg{grid-template-columns:1fr 1fr!important}.mpsel{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;margin:6px 0}.mpsel span{font-size:13px;font-weight:600}.mpsel select{font-size:14px}.mprec summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:6px}.mpaisle{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px;opacity:.7}.mpitem{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.mpitem label{flex:1;display:flex;gap:8px;align-items:flex-start;min-width:0}.mpitem label>span{display:flex;flex-direction:column}.mpitem input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}.mpitem.got b{text-decoration:line-through;opacity:.55}.mpc{font-weight:700;white-space:nowrap}.mpp{width:78px;padding:4px 6px}
 .jbpipe{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.jbpipe button{border:1px solid var(--line);background:var(--card2,transparent);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;color:inherit;font:inherit}.jbpipe button.on{background:var(--ink);color:var(--bg)}.jbpipe b{font-size:18px}.jbpipe span{font-size:10.5px;text-align:center;line-height:1.2}.jbrow{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:inherit;font:inherit}.jbflag{font-size:22px}.jbx{display:flex;flex-direction:column;gap:2px;min-width:0}.jbco summary{cursor:pointer;font-weight:600;padding:6px 0}.jbco a{display:block;padding:4px 0}.lnkb{background:none;border:0;color:inherit;text-decoration:underline;padding:0;font:inherit}
@@ -118,6 +118,9 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:4px 0}
 .stat span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .stat b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pos{color:var(--health)}
+.mbt{border-bottom:1px solid var(--line);padding:8px 0}.mbt summary{cursor:pointer;font-weight:700;list-style:none;min-height:32px;display:flex;align-items:center;gap:8px}.mbt summary::-webkit-details-marker{display:none}.mbt summary::after{content:'▾';margin-left:auto;color:var(--mute)}.mbt[open] summary::after{content:'▴'}
+.mbdig{font:700 34px/1.2 ui-monospace,monospace;text-align:center;letter-spacing:3px;padding:14px 0}.mbok{color:var(--health);font-weight:700}.mbno{font-weight:600}
+.mbpriv summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.mbpriv h4{margin:14px 0 4px}.mbl{padding-left:18px;margin:0}.mbl li{margin:3px 0}
 .spbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;gap:2px}.spbar span{min-width:3px}
 .spleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;color:var(--mute)}.spleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .sprow{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:6px;align-items:center;margin-bottom:6px}.sprow .btn{min-height:40px;padding:0 8px}
@@ -1622,6 +1625,63 @@ document.addEventListener('change',e=>{if(tab!=='house')return;const t=e.target,
 GL.cnt=(g,k)=>((GL.st().prog[k||GL.key(g.per)]||{})[g.id]||0);
 GL.pct=(per,k)=>{const L=GL.st().list.filter(g=>g.per===per);if(!L.length)return 0;return Math.round(L.reduce((a,g)=>a+Math.min(1,GL.cnt(g,k||GL.key(per))/g.target),0)/L.length*100)};
 GL.lbl={w:['📅 This week','Weekly'],m:['🗓️ This month','Monthly'],y:['🏆 This year','Yearly']};
+/* ================= MIND & BODY: memory techniques + private stamina guide ================= */
+const MB={};
+MB.st=()=>{const G=GL.st();if(!G.mind)G.mind={best:0,log:{},kg:{}};return G.mind};
+MB.TECH=[
+ ['🔁','Spaced repetition','Review new things after 1 day, 3 days, 1 week, 2 weeks, 1 month. Each review just before you forget makes the memory much stronger. Use flashcards (paper or an app like Anki) for your electrical regs and hacking terms.'],
+ ['🧪','Active recall – test, don’t re-read','Close the book and write or say everything you remember, then check. Re-reading feels easy but sticks badly; testing yourself is one of the best-proven study methods. Your Electrical Quiz app does exactly this.'],
+ ['🏛️','Memory palace (method of loci)','Picture a place you know well – your flat. Put each item you must remember in a spot along a route (door, hallway, kitchen…), making it big, funny or strange. To recall, walk the route in your mind. Used since ancient Greece and by memory champions.'],
+ ['🧩','Chunking','Group information into small blocks: 07700900461 becomes 07700 900 461. Most people hold about 4 chunks in working memory at once, so fewer, bigger chunks win.'],
+ ['🔗','Story and link method','Join items into a crazy story: to remember “RCD, Zs, R1+R2” imagine a Red Cat Dancing on a Zebra… Images and emotion stick better than plain words.'],
+ ['👨‍🏫','Teach it (Feynman technique)','Explain the topic in simple words as if to a 12-year-old. Where you get stuck is exactly what you don’t really understand yet – go back and fill that gap.'],
+ ['📝','Handwrite key notes and mind maps','Writing by hand forces you to summarise. A one-page mind map per topic gives a picture you can “see” in the exam.'],
+ ['🔀','Mix topics (interleaving)','Instead of 2 hours on one topic, mix 3 topics in one session. It feels harder but improves long-term memory and exam performance.'],
+];
+MB.LIFE=[['sleep','😴 Slept 7–9 hours (memory is saved during sleep)'],['move','🏃 30 min exercise or brisk walk'],['learn','📚 15 min active recall / flashcards'],['phone','📵 One focused hour, phone in another room'],['water','💧 Drank enough water, little alcohol']];
+MB.KEY=()=>today();
+function rMind(){const M=MB.st(),k=MB.KEY(),L=M.log[k]||{},done=MB.LIFE.filter(x=>L[x[0]]).length;
+ const last7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d.toISOString().slice(0,10)}),kgDays=last7.filter(d=>(M.kg[d]||0)>=3).length;
+ let h=`<section class="card"><h2>🧠 Train your memory</h2><p class="sub">Memory is a skill, not a fixed gift. These methods are backed by research – pick two and use them every day for your course and exams.</p>
+ ${MB.TECH.map(([ic,t,d])=>`<details class="mbt"><summary><span>${ic}</span> ${esc(t)}</summary><p class="sub">${esc(d)}</p></details>`).join('')}</section>
+ <section class="card"><h3>🔢 Daily memory workout</h3><p class="sub">Digits appear for a few seconds – remember them, then type them back. Each success adds a digit. Best: <b>${M.best||0}</b> digits (most adults manage about 7).</p>
+ <div id="mbGame"><button type="button" class="btn pri wide" data-mb="go">Start</button></div></section>
+ <section class="card"><h3>✅ Today’s brain habits <span class="sub">${done}/${MB.LIFE.length}</span></h3>
+ ${MB.LIFE.map(([id,t])=>`<label class="fchk"><input type="checkbox" data-mbh="${id}" ${L[id]?'checked':''}> <span>${t}</span></label>`).join('')}
+ <p class="sub">Sleep, exercise and less stress help memory more than any supplement. If you notice real memory problems getting worse – forgetting recent conversations, getting lost, repeating yourself – speak to your GP.</p></section>
+ <section class="card mbpriv"><details><summary><b>🔒 Private – tap to open</b><span class="sub"> · men’s health</span></summary>
+ <h3 style="margin-top:12px">Last longer in bed – natural methods</h3>
+ <p class="sub">Coming too quickly (premature ejaculation) is the most common sexual problem in men – up to 1 in 3 have it at some point. On average, sex lasts about 5 minutes from penetration, so many men who worry are already normal. These methods are proven and need no pills, but they take a few weeks of practice.</p>
+ <h4>1 · Pelvic floor (Kegel) training – the strongest natural method</h4>
+ <p class="sub">Find the muscle: the one you squeeze to stop peeing midstream (don’t practise on the toilet regularly). Squeeze for 3 seconds, relax for 3 seconds, 10 times = 1 set. Do 3 sets a day, building up to 10-second holds. Studies found 12 weeks of pelvic floor training gave many men much better control. Learning to <b>relax</b> these muscles when aroused matters just as much.</p>
+ <div class="row sp"><span class="sub">Sets today: <b>${M.kg[k]||0}</b>/3 · days with 3 sets this week: <b>${kgDays}</b>/7</span><button type="button" class="btn sm pri" data-mb="kg">+1 set</button></div>
+ <h4>2 · The stop–start method</h4>
+ <p class="sub">Practise first on your own, then with your partner. Get close to the point of no return, then <b>stop completely</b> until the urge fades (30–60 seconds), then start again. Repeat 3 times before finishing. Over weeks you learn to recognise the moment before it is too late.</p>
+ <h4>3 · The squeeze method</h4>
+ <p class="sub">When you feel close, you or your partner firmly squeeze the head of the penis where it joins the shaft for 10–20 seconds until the urge passes, then continue.</p>
+ <h4>4 · Arousal scale and breathing</h4>
+ <p class="sub">Rate your excitement 1–10. Aim to stay around 6–7: when you reach 8, slow down, change rhythm or position. Breathe slowly and deeply into your belly – fast, shallow breathing and tense thighs or buttocks speed things up.</p>
+ <h4>5 · Practical tips</h4>
+ <ul class="sub mbl"><li>Longer foreplay – there’s less pressure when your partner is already close.</li><li>Positions where you are less in control of the rhythm (partner on top) or slower, deeper movements instead of fast strokes.</li><li>Pause and switch to kissing, touching or oral, then return.</li><li>Masturbating 1–2 hours before can help some men.</li><li>Thicker “extended pleasure” condoms reduce sensation.</li><li>Talk to your partner – teamwork removes the anxiety that makes it worse.</li><li>Stay fit, sleep well, limit alcohol and don’t smoke; stress and anxiety are big causes.</li></ul>
+ <h4>When to see a GP or pharmacist</h4>
+ <p class="sub">If it has always happened, causes you real distress or comes with erection problems, see your GP – it is common and treatable. A pharmacist can advise on numbing sprays, and a GP can prescribe tablets if needed. Avoid “herbal” sex pills sold online: the MHRA has found many contain hidden prescription drugs that can be dangerous.</p>
+ </details></section>`;
+ $('view').innerHTML=h}
+MB.game=null;
+function mbRound(){const n=Math.max(3,MB.game.n),d=[...Array(n)].map(()=>Math.floor(Math.random()*10)).join('');MB.game.d=d;const box=$('mbGame');if(!box)return;
+ box.innerHTML=`<div class="mbdig">${d.replace(/(\d{3})(?=\d)/g,'$1 ')}</div><p class="sub" style="text-align:center">Remember… (${n} digits)</p>`;
+ setTimeout(()=>{if(!$('mbGame')||MB.game.d!==d)return;$('mbGame').innerHTML=`<input class="in" id="mbIn" inputmode="numeric" autocomplete="off" placeholder="Type the digits"><button type="button" class="btn pri wide" data-mb="chk" style="margin-top:8px">Check</button>`;$('mbIn').focus()},1000+n*700)}
+document.addEventListener('click',e=>{if(tab!=='house'||GL.view!=='mind')return;const b=e.target.closest('[data-mb]');if(!b)return;const a=b.dataset.mb,M=MB.st();
+ if(a==='go'){MB.game={n:4};mbRound();return}
+ if(a==='chk'){const v=($('mbIn').value||'').replace(/\D/g,''),ok=v===MB.game.d;
+  if(ok){if(MB.game.n>(M.best||0)){M.best=MB.game.n;save()}MB.game.n++;$('mbGame').innerHTML=`<p class="mbok">✅ Correct! Next: ${MB.game.n} digits</p><button type="button" class="btn pri wide" data-mb="next">Next</button>`}
+  else $('mbGame').innerHTML=`<p class="mbno">It was <b>${MB.game.d}</b>. You reached ${MB.game.n-1} digits.</p><p class="sub">Tip: chunk them – say them in groups of three.</p><button type="button" class="btn pri wide" data-mb="go">Try again</button>`;
+  return}
+ if(a==='next'){mbRound();return}
+ if(a==='kg'){const k=MB.KEY();M.kg[k]=(M.kg[k]||0)+1;save();toast(M.kg[k]>=3?'3 sets done today 💪':'Set logged');const y=scrollY;const op=!!document.querySelector('.mbpriv details[open]');rGoalsTab();if(op){const dd=document.querySelector('.mbpriv details');if(dd)dd.open=true}scrollTo(0,y)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mbIn'){const b=document.querySelector('[data-mb="chk"]');if(b)b.click()}});
+document.addEventListener('change',e=>{if(tab!=='house'||!e.target.dataset.mbh)return;const M=MB.st(),k=MB.KEY();M.log[k]=M.log[k]||{};M.log[k][e.target.dataset.mbh]=e.target.checked;save();const y=scrollY;rGoalsTab();scrollTo(0,y)});
+
 function rGoals(){const G=GL.st();
  if(GL.edit||GL.add){const g=GL.edit?G.list.find(x=>x.id===GL.edit):{per:GL.add,ic:'⭐',t:'',target:1};
   $('view').innerHTML=`<section class="card"><h2>${GL.edit?'Edit goal':'New goal'}</h2>
@@ -1639,7 +1699,7 @@ function rGoals(){const G=GL.st();
   ${p!=='y'?`<p class="sub" style="margin-top:8px">Last ${p==='w'?'4 weeks':'3 months'}: ${[1,2,3,4].slice(0,p==='w'?4:3).map(n=>GL.pct(p,GL.prevKey(p,n))+'%').join(' · ')}</p>`:''}</section>`});
  h+=revCard();h+=`<section class="card"><p class="sub">Want the suggested goals back? This keeps your history.</p><button type="button" class="btn" data-gl="reset">Restore suggested goals</button></section>`;
  $('view').innerHTML=h}
-function rGoalsTab(){if(GL.view==='house')rHouse();else if(GL.view==='family')rFamily();else if(GL.view==='dates')rDates();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='family'?'pri':''}" data-gl="v-family">❤️ Family</button><button type="button" class="btn ${GL.view==='dates'?'pri':''}" data-gl="v-dates">📅 Dates</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
+function rGoalsTab(){if(GL.view==='mind')rMind();else if(GL.view==='house')rHouse();else if(GL.view==='family')rFamily();else if(GL.view==='dates')rDates();else rGoals();const seg=`<div class="seg2 glseg"><button type="button" class="btn ${GL.view==='goals'?'pri':''}" data-gl="v-goals">🎯 Goals</button><button type="button" class="btn ${GL.view==='family'?'pri':''}" data-gl="v-family">❤️ Family</button><button type="button" class="btn ${GL.view==='dates'?'pri':''}" data-gl="v-dates">📅 Dates</button><button type="button" class="btn ${GL.view==='house'?'pri':''}" data-gl="v-house">🏠 House</button><button type="button" class="btn ${GL.view==='mind'?'pri':''}" data-gl="v-mind">🧠 Mind</button></div>`;$('view').insertAdjacentHTML('afterbegin',seg)}
 document.addEventListener('click',e=>{if(tab!=='house')return;const b=e.target.closest('[data-gl]');if(!b)return;const a=b.dataset.gl,G=GL.st();
  if(a.startsWith('v-')){GL.view=a.slice(2);GL.edit=GL.add=null;KD.edit=null;render();scrollTo(0,0);return}
  if(a.startsWith('p-')||a.startsWith('m-')){const g=G.list.find(x=>x.id===a.slice(2)),k=GL.key(g.per);G.prog[k]=G.prog[k]||{};const v=(G.prog[k][g.id]||0)+(a[0]==='p'?1:-1);G.prog[k][g.id]=Math.max(0,v);save();if(a[0]==='p'&&v===g.target)toast('Goal done! 🎉');const y=scrollY;rGoalsTab();scrollTo(0,y);return}
