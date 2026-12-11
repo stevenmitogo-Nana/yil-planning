@@ -55,13 +55,15 @@ function render(){const now=new Date(),h=now.getHours();
   if(P.goals){const pc=(per,k)=>{const L=P.goals.list.filter(g=>g.per===per);if(!L.length)return null;const pr=P.goals.prog[k]||{};return Math.round(L.reduce((a,g)=>a+Math.min(1,(pr[g.id]||0)/g.target),0)/L.length*100)};gw=pc('w',week());gm=pc('m',T.slice(0,7))}}
  const gymN=G&&G.sessions?G.sessions.filter(s=>s.d>=mon()&&s.d<=T).length:null,gymT=G?(G.days||3):3;
  const hd=H&&H.days&&H.days[T]||{},hg=H&&H.goals||{water:8};
+ const bp=H&&H.bp&&H.bp.length?H.bp[H.bp.length-1]:null,IT=get('yil-itc-v1');
  html+=`<section class="card"><h2>Today at a glance</h2><div class="stats">
  <div class="stat"><b>${tasks?tasks.n+'/'+tasks.of:'–'}</b><span>tasks done</span>${tasks&&tasks.of?`<div class="bar"><i style="width:${tasks.n/tasks.of*100}%"></i></div>`:''}</div>
  <div class="stat"><b>${gymN!=null?gymN+'/'+gymT:'–'}</b><span>gym this week</span></div>
  <div class="stat"><b>${H?(hd.water||0)+'/'+hg.water:'–'}</b><span>💧 glasses</span></div>
  <div class="stat"><b>${gw!=null?gw+'%':'–'}</b><span>week goals</span>${gw!=null?`<div class="bar"><i style="width:${gw}%"></i></div>`:''}</div>
  <div class="stat"><b>${gm!=null?gm+'%':'–'}</b><span>month goals</span>${gm!=null?`<div class="bar"><i style="width:${gm}%"></i></div>`:''}</div>
- <div class="stat"><b>${Q&&Q.streak?'🔥'+Q.streak.n:'–'}</b><span>quiz streak</span></div></div>
+ <div class="stat"><b>${Q&&Q.streak?'🔥'+Q.streak.n:'–'}</b><span>quiz streak</span></div>
+ <div class="stat"><b>${bp?bp.s+'/'+bp.di:'–'}</b><span>last BP${bp?' · '+(bp.d===T?'today':Math.abs(days(bp.d))+'d ago'):''}</span></div></div>
  ${tasks&&tasks.next?`<p class="mute" style="margin:10px 0 0">Next: <b>${esc(tasks.next.time)} ${esc(tasks.next.title)}</b></p>`:''}</section>`;
  // Coming up
  if(P){const items=[];(P.dates&&P.dates.list||[]).forEach(x=>{const n=days(x.d);if(n<=14)items.push([n,x.ic||'📅',x.t])});
@@ -72,15 +74,33 @@ function render(){const now=new Date(),h=now.getHours();
   // shopping
   if(P.meal){const k=week(),pl=P.meal.plan&&P.meal.plan[k];const td=pl?pl[((now.getDay()+6)%7)+'d']:null;if(td)html+=`<section class="card"><h2>Dinner tonight</h2><p style="margin:0">🍽️ <b>${esc(({d1:'Chicken & veg fried rice',d2:'Spaghetti bolognese',d3:'Chilli con carne & rice',d4:'Chicken curry & rice',d5:'Groundnut chicken stew',d6:'Lentejas',d7:'Spanish tortilla & salad',d8:'Salmon, potatoes & broccoli',d9:'Turkey mince wraps',d10:'Fish, chips & peas',d11:'Chicken pasta bake',d12:'Chickpea & spinach curry',d13:'Jacket potatoes & tuna',d14:'Plantain, eggs & tomato stew',d15:'Roast chicken thighs'})[td]||'Planned')}</b></p><a class="btn" href="https://stevenmitogo-nana.github.io/yil-planning/#food">Meal plan & shopping list</a></section>`}}
  // Learning
- if(Q||O||EJ){html+=`<section class="card"><h2>Learning & work</h2>
+ if(Q||O||EJ||IT){html+=`<section class="card"><h2>Learning & work</h2>
  ${Q?`<div class="row"><span class="e">📝</span><div class="t">Electrical Quiz<small>${(Q.hist||[]).length} quizzes done${Q.hist&&Q.hist[0]?' · last '+Math.round(Q.hist[0].right/Q.hist[0].n*100)+'%':''}${Q.lastBak?'':' · <span class="soon">no backup yet</span>'}</small></div></div>`:''}
  ${O?`<div class="row"><span class="e">📚</span><div class="t">YIL Origins<small>${Object.keys(O.read||{}).length} lessons read${O.streak&&O.streak.n?' · 🔥 '+O.streak.n+' day streak':''}</small></div></div>`:''}
+ ${IT&&IT.learned?`<div class="row"><span class="e">💻</span><div class="t">IT Courses<small>${Object.keys(IT.learned).length} lessons learned</small></div></div>`:''}
  ${EJ?`<div class="row"><span class="e">⚡</span><div class="t">YIL Electrical<small>${EJ.length} saved inspection job${EJ.length===1?'':'s'}</small></div></div>`:''}</section>`}
  if(!P&&!G&&!H&&!Q)html+=`<section class="card"><h2>Your numbers</h2><p class="mute">Your apps' numbers show here when the hub can see them. In Chrome on Android they share data. On iPhone each home-screen app keeps its own data, so open the hub in Safari to see the numbers – the app buttons work everywhere.</p></section>`;
  html+=`<p class="mute" style="text-align:center">Everything stays on this phone – no login, no cloud.</p>`;
- $('m').innerHTML=html}
+  html+=`<section class="card" id="bkall"><h2>💾 Back up all apps</h2><p class="mute" style="margin:0 0 10px">One file with everything your apps have saved on this phone – Planning, Gym, Health, Quiz, Electrical jobs, Origins, IT Courses and Sasha. Keep it somewhere safe (Google Drive, email it to yourself). If you change or lose your phone, restore it here.</p>
+ <button class="btn" data-bk="save">💾 Save backup of everything</button> <button class="btn" data-bk="load">📥 Restore from a backup</button><input type="file" id="bkfile" accept=".json,application/json" hidden>
+ <p class="mute" style="font-size:13px;margin:10px 0 0">${(()=>{let t=0;try{t=+localStorage.getItem('hub-lastbk')||0}catch(e){}return t?'Last full backup: '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No full backup yet.'})()} Photos (Electrical defect photos, Gym progress photos) are kept separately – back those up inside each app.</p></section>`;
+$('m').innerHTML=html}
 render();setInterval(render,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+// ===== Back up / restore every app (same website = same storage) =====
+const APPKEYS=[['dailyplan','YIL Planning'],['goalgym','Nana Gym'],['nana-gym','Nana Gym settings'],['nana-health','Nana Health'],['yil-quiz','Electrical Quiz'],['elec-','YIL Electrical'],['yil-origins','YIL Origins'],['yil-itc','IT Courses'],['yil-hacker','IT Courses'],['sasha','Sasha'],['bkr-','Backup reminders'],['awake-','Screen settings']];
+function bkAll(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==='yil-ai-key')continue;data[k]=localStorage.getItem(k)}
+ const out={app:'yil-hub-backup',v:1,at:new Date().toISOString(),data};const name='YIL-all-apps-backup-'+T+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
+ const done=()=>{try{localStorage.setItem('hub-lastbk',Date.now())}catch(e){}render()};
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'YIL apps backup'}).then(done).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();done()}}
+function bkLoad(f){const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){alert('That file isn’t a YIL backup.');return}
+ if(!o||o.app!=='yil-hub-backup'||!o.data){alert('That file isn’t a full YIL backup. (Single-app backups are restored inside that app.)');return}
+ const keys=Object.keys(o.data),names=[...new Set(keys.map(k=>(APPKEYS.find(a=>k.startsWith(a[0]))||[0,null])[1]).filter(Boolean))];
+ if(!confirm('Restore the backup from '+new Date(o.at).toLocaleDateString('en-GB')+'?\n\nApps: '+names.join(', ')+'\n\nThis replaces what those apps have saved on this phone now.'))return;
+ keys.forEach(k=>{try{localStorage.setItem(k,o.data[k])}catch(e){}});alert('Restored ✔ – open each app to see your data.');render()};r.readAsText(f)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='save')bkAll();else $('bkfile').click()});
+document.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){bkLoad(e.target.files[0]);e.target.value=''}});
 </script>
 </body>
 </html>
