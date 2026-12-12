@@ -577,9 +577,9 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const ALLTABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts'],['more','More']];
+const ALLTABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts'],['grow','Habits'],['more','More']];
 const TABS=[['today','📅','Today'],['work','✅','Lists'],['money','💷','Money'],['house','🎯','Goals'],['more','☰','More']],NAVT=TABS.map(t=>t[0]);
-const HUB=[['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
+const HUB=[['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🌱','Habits','grow'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
 let prevTab='today';
 function hubGrid(list,cls){return`<div class="hubg ${cls||''}">${list.map(([i,l,t,v])=>`<button type="button" class="hubt" data-hub="${t}|${v||''}"><span>${i}</span>${l}</button>`).join('')}</div>`}
 function rMore(){$('view').innerHTML=`<section class="card"><h2 style="margin:0 0 12px">Where to?</h2>${hubGrid(HUB)}</section>`}
@@ -772,7 +772,7 @@ document.addEventListener('click',e=>{if(tab!=='split')return;const b=e.target.c
  if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';return}st.money.split=SP.DEF()}
  save();rSplit();scrollTo(0,y)});
 
-function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,split:rSplit,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,setup:rSetup,more:rMore}[tab])();if(tab==='today')$('view').insertAdjacentHTML('afterbegin',`<section class="card qk"><h3 style="margin:0 0 8px">Go to</h3>${hubGrid(HUB.filter(h=>!['today','work','money'].includes(h[2])&&h[3]!=='goals'),'sm')}</section>`);try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,split:rSplit,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,grow:rGrow,setup:rSetup,more:rMore}[tab])();if(tab==='today')$('view').insertAdjacentHTML('afterbegin',`<section class="card qk"><h3 style="margin:0 0 8px">Go to</h3>${hubGrid(HUB.filter(h=>!['today','work','money'].includes(h[2])&&h[3]!=='goals'),'sm')}</section>`);try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){if(!NAVT.includes(t)&&NAVT.includes(tab))prevTab=tab;else if(NAVT.includes(t))prevTab=t;tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -781,7 +781,7 @@ function rToday(){const L=todays(),k=today(),dn=st.done[k]||{},now=new Date(),nm
  const n=L.filter(t=>dn[t.id]).length,pct=L.length?Math.round(n/L.length*100):0;const next=L.find(t=>!dn[t.id]&&mins(t.time)>=nm);
  const todos=st.todos.filter(x=>!x.done&&(!x.due||x.due<=k));
  let h=`<section class="card"><div class="row sp"><h2>Today</h2><span class="sub">${streak()} day streak</span></div><p class="sub">${n} of ${L.length} done${next?` · next: <b>${esc(next.time)} ${esc(next.title)}</b>`:''}</p><div class="prog"><i style="width:${pct}%"></i></div></section>`;
- h+=`<a class="btn wide hubbtn" href="https://stevenmitogo-nana.github.io/yil-planning/hub/">🏠 YIL Hub – all your apps on one screen</a>`;h+=bfCard();
+ h+=`<a class="btn wide hubbtn" href="https://stevenmitogo-nana.github.io/yil-planning/hub/">🏠 YIL Hub – all your apps on one screen</a>`;h+=bfCard()+grToday();
  h+=`<section class="card"><ul class="tl">`;let nowShown=false;
  L.forEach(t=>{if(!nowShown&&mins(t.time)>nm){h+=`<li class="now">Now ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</li>`;nowShown=true}
   const d=!!dn[t.id],past=mins(t.time)<nm;h+=`<li class="it ${d?'done':''} ${past?'past':''}"><span class="t">${esc(t.time)}</span><span class="c" style="background:${CATS[t.cat][1]}"></span><div class="x"><b>${esc(t.title)}</b><span>${tagH(t.cat)}${esc(t.note)}</span></div><button type="button" class="tk" data-act="tick" data-id="${t.id}" aria-pressed="${d}" aria-label="Done: ${esc(t.title)}">✓</button></li>`});
@@ -1780,6 +1780,105 @@ document.addEventListener('change',e=>{if(tab!=='house')return;const el=e.target
  if(k.startsWith('t-'))h.ticks[k.slice(2)]=el.checked;else if(el.type==='checkbox')h[k]=el.checked;else h[k]=el.value;save();const y=scrollY;rHouse();scrollTo(0,y)});
 
 
+
+/* ---------- GROW: habits, evening prep, office lunch, dad time, no-spend days ---------- */
+const GR={view:'habits',idea:0};
+GR.H={
+ sleep:{i:'😴',n:'Bed by 22:30',w:[['Phone on charge across the room from 23:00',5],['In bed by 23:00',5],['In bed by 22:45 – screens off 30 min before',5],['In bed by 22:30 – 7½ hours before your 06:00 alarm',6]]},
+ phone:{i:'📵',n:'Less phone at night',w:[['First 30 min in bed with no phone – read or talk instead',5],['Bedtime / grayscale mode on at 21:30',5],['No social media after 21:00',5],['Phone-free hour before bed',6]]},
+ read:{i:'📖',n:'Read 10 minutes a day',w:[['2 pages a day – keep the book by the bed',5],['5 minutes a day',5],['10 minutes a day',5],['10 minutes + write one idea you learned',6]]},
+ take:{i:'🥡',n:'Fewer takeaways',w:[['Just notice – tick every day you had NO takeaway',4],['Max 2 takeaways this week',5],['Max 1 takeaway – cook a “fakeaway” instead (e.g. chicken wraps)',6],['Takeaway only as a planned treat – save the money',6]]},
+ water:{i:'💧',n:'Drink more water',w:[['A glass of water with every meal',5],['1.5 litres a day – bottle on your desk',5],['2 litres a day',5],['2 litres a day and no fizzy drinks',6]]},
+ walk:{i:'🚶',n:'Walk at lunch',w:[['10-minute walk at lunch, 3 days',3],['15 minutes, 4 days',4],['20 minutes, 5 days',5],['20 minutes + stand up and move every hour at your desk',5]]}};
+GR.L={
+ chick:['🍗','Chicken & rice bowl',1.8,40,'Cook 5 portions on Sunday. Add peppers and sweetcorn.',['Chicken thighs','Rice','Peppers','Sweetcorn']],
+ tuna:['🐟','Tuna pasta salad',1.2,30,'Wholemeal pasta, tuna, sweetcorn, a spoon of yoghurt instead of mayo.',['Tuna (tin)','Pasta','Sweetcorn','Greek yoghurt']],
+ wrap:['🌯','Chicken wraps',1.7,32,'Leftover chicken, lettuce, tomato and a little cheese. Wrap in foil.',['Chicken breast','Tortilla wraps','Lettuce','Tomatoes','Cheddar']],
+ egg:['🥚','Egg & avocado wrap',1.5,22,'2 boiled eggs (from your Sunday batch), avocado, spinach.',['Eggs','Avocado','Tortilla wraps','Spinach']],
+ soup:['🥣','Lentil & veg soup + bread',0.9,18,'Big pot on Sunday, freeze portions. Heat in the office microwave.',['Red lentils','Carrots','Onions','Bread (wholemeal)']],
+ jacket:['🥔','Jacket potato, beans & cheese',1.0,20,'Microwave the potato at work (8–10 min).',['Potatoes','Baked beans','Cheddar']],
+ left:['🍲','Leftovers from dinner',1.5,30,'Cook 1 extra portion at dinner and box it straight away.',[]],
+ salmon:['🐠','Salmon, potatoes & greens',2.6,30,'Bake 2 fillets at once on the night before.',['Salmon fillets','Potatoes','Green beans']],
+ chickp:['🥗','Chickpea & feta salad',1.3,18,'Chickpeas, cucumber, tomato, feta, olive oil and lemon.',['Chickpeas (tin)','Cucumber','Tomatoes','Feta']],
+ yog:['🍓','Greek yoghurt, fruit & nuts (light day)',1.2,20,'Good on busy days or after a big breakfast.',['Greek yoghurt','Berries','Nuts']]};
+GR.DAD=['Football or a kick-about in the park','Make pancakes together','Library visit – let him choose 3 books','Build a den or a Lego model together','Bike or scooter ride','Cook his favourite dinner together','Free museum day – e.g. Christchurch Mansion in Ipswich','Swimming together','Board game or card game night','Drawing or painting together','Nature walk – collect leaves and stones','Teach him 5 Spanish words this week','Tell him a story about where your family comes from – find Equatorial Guinea and Spain on a map','Plant seeds or herbs in a pot','Wash the car together','Picnic in the park (or on the living room floor)','Watch a Barça match together','Make a photo book of your best days','Easy science: baking soda volcano','Fly a kite','Day at the beach – Felixstowe','Visit a farm or petting zoo','Camp out in the living room with torches','Write a letter or card to grandma together'];
+GR.st=()=>{if(!st.grow)st.grow={habits:{},nsd:{},nsAvg:10,nsMoved:{},dad:[],lunch:{plan:{},out:7},prep:{}};const g=st.grow;
+ if(!g.mig){g.mig=1;st.tasks.push(T('20:45','Get ready for tomorrow','other',ALL,0,'Clothes, lunch, laptop and badge, phone charging, gym bag on gym days. Tick the checklist on Today.'));
+  st.tasks.push(T('10:00','Dad time with Elijah','family',[5],0,'This week’s idea is in YIL Planning → Habits → Dad time.'));
+  st.tasks.push(T('18:00','Plan this week’s office lunches','health',[6],0,'YIL Planning → Habits → Office lunch. Then shop and prep.'));save()}return g};
+GR.ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+GR.addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return GR.ymd(d)};
+GR.week=h=>Math.max(0,Math.floor((new Date(today()+'T12:00')-new Date(h.start+'T12:00'))/864e5/7));
+GR.dots=(start,w,done)=>{const k=today();return[...Array(7)].map((_,i)=>{const x=GR.addD(start,w*7+i);return`<span title="${x}" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;border:2px solid #ccc;${done[x]?'background:#2e9d5b;border-color:#2e9d5b':''}${x===k?';outline:2px solid #888;outline-offset:1px':''}"></span>`}).join('')};
+GR.cnt=(start,w,done)=>[...Array(7)].filter((_,i)=>done[GR.addD(start,w*7+i)]).length;
+GR.gbp=v=>'£'+(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,'');
+function grHabits(){const g=GR.st(),k=today();let h=`<section class="card"><h3 style="margin:0 0 4px">🌱 Habits, one small step a week</h3><p class="sub">Pick one or two at a time. Each habit has 4 weekly steps. Tick the days you did it. Missing a day is fine – carry on tomorrow.</p><p class="sub">🥣 Your Breakfast swap is on the Today screen.</p></section>`;
+ const on=Object.keys(GR.H).filter(id=>g.habits[id]&&!g.habits[id].off),off=Object.keys(GR.H).filter(id=>!on.includes(id));
+ on.forEach(id=>{const H=GR.H[id],x=g.habits[id],w=GR.week(x);
+  if(w>3){h+=`<section class="card"><div class="row sp"><h3 style="margin:0">${H.i} ${esc(H.n)}</h3><span class="sub">New habit ✓</span></div><p class="sub">All 4 steps done – keep it going. ${GR.cnt(x.start,w,x.done)} days this week.</p>${GR.dots(x.start,w,x.done)}<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓ Done today':'Tick today'}</button><button type="button" class="btn" data-gr="hrestart" data-id="${id}">Start again</button><button type="button" class="btn" data-gr="hstop" data-id="${id}">Stop</button></div></section>`;return}
+  const S=H.w[w],n=GR.cnt(x.start,w,x.done);
+  h+=`<section class="card"><div class="row sp"><h3 style="margin:0">${H.i} ${esc(H.n)} · week ${w+1} of 4</h3><span class="sub">${n}/${S[1]}</span></div><p style="margin:6px 0"><b>${esc(S[0])}</b></p><p class="sub" style="margin:0 0 6px">Goal: ${S[1]} days this week.</p>${GR.dots(x.start,w,x.done)}
+  <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓ Done today':'Tick today'}</button>${w>0?`<button type="button" class="btn" data-gr="hback" data-id="${id}">◀</button>`:''}${w<3?`<button type="button" class="btn" data-gr="hnext" data-id="${id}">Next step ▶</button>`:''}<button type="button" class="btn" data-gr="hstop" data-id="${id}">Stop</button></div></section>`});
+ if(off.length)h+=`<section class="card"><h3 style="margin:0 0 8px">Start a new habit</h3>${off.map(id=>`<button type="button" class="btn wide" style="margin-bottom:6px;text-align:left" data-gr="hstart" data-id="${id}">${GR.H[id].i} ${esc(GR.H[id].n)} <span class="sub">– week 1: ${esc(GR.H[id].w[0][0])}</span></button>`).join('')}</section>`;
+ return h}
+function grPrepItems(){const t=new Date();t.setDate(t.getDate()+1);const gymT=GYM.includes(dow(t));return[['clothes','👔 Clothes for tomorrow out'],['lunch','🥪 Lunch packed or ready in the fridge'],['bag','💼 Laptop, badge, keys and wallet in the bag'],['charge','🔋 Phone and laptop charging'],...(gymT?[['gym','🎒 Gym bag ready – tomorrow is a gym day']]:[]),['bfast','🥣 Breakfast ready (eggs or overnight oats)'],['look','📅 Quick look at tomorrow in Today']]}
+function grPrepCard(force){const g=GR.st(),k=today(),hr=new Date().getHours();if(!force&&hr<19)return'';const P=g.prep[k]||{},L=grPrepItems(),n=L.filter(x=>P[x[0]]).length;
+ return`<section class="card"><div class="row sp"><h3 style="margin:0">🌙 Ready for tomorrow</h3><span class="sub">${n}/${L.length}</span></div>${L.map(([id,t])=>`<label class="row" style="gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" data-grp="${id}" ${P[id]?'checked':''} style="width:20px;height:20px"><span ${P[id]?'style="text-decoration:line-through;opacity:.6"':''}>${t}</span></label>`).join('')}
+ <div class="row sp" style="margin-top:8px;border-top:1px solid #eee;padding-top:8px"><span>💷 No-spend day today?</span><button type="button" class="btn ${g.nsd[k]?'pri':''}" data-gr="nstoday">${g.nsd[k]?'✓ Yes':'Tick'}</button></div></section>`}
+function grLunch(){const g=GR.st(),P=g.lunch.plan,D=['Mon','Tue','Wed','Thu','Fri'],ids=D.map(d=>P[d]).filter(Boolean),cost=ids.reduce((a,id)=>a+(GR.L[id]?GR.L[id][2]:0),0),prot=ids.length?Math.round(ids.reduce((a,id)=>a+(GR.L[id]?GR.L[id][3]:0),0)/ids.length):0,out=+g.lunch.out||7;
+ const opt=sel=>`<option value="">– choose –</option>`+Object.entries(GR.L).map(([id,x])=>`<option value="${id}" ${id===sel?'selected':''}>${x[0]} ${x[1]} · ~${GR.gbp(x[2])}</option>`).join('');
+ const ing=[...new Set(ids.flatMap(id=>GR.L[id]?GR.L[id][5]:[]))];
+ return`<section class="card"><h3 style="margin:0 0 4px">🥪 Office lunch planner</h3><p class="sub">Cheap, high-protein lunches you take to the office. Prices are rough estimates per portion.</p>
+ ${D.map(d=>`<label class="row sp" style="margin:6px 0;gap:8px"><b style="width:40px">${d}</b><select class="in" style="flex:1" data-grl="${d}">${opt(P[d])}</select></label>`).join('')}
+ <div class="stats" style="margin-top:8px"><div><b>${GR.gbp(cost)}</b><span class="sub">this week</span></div><div><b>${ids.length?GR.gbp(Math.max(0,out*ids.length-cost)):'–'}</b><span class="sub">saved vs buying</span></div><div><b>${prot?prot+' g':'–'}</b><span class="sub">protein / lunch</span></div></div>
+ <label class="sub" style="display:block;margin-top:8px">A bought lunch near your office costs about £ <input class="in" type="number" inputmode="decimal" style="width:80px;display:inline-block" data-grl="out" value="${out}"></label>
+ <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn" data-gr="lauto">✨ Fill the week for me</button>${ing.length?'<button type="button" class="btn" data-gr="lcopy">📋 Copy shopping list</button>':''}</div></section>
+ ${ids.length?`<section class="card"><h3 style="margin:0 0 6px">How to prep</h3>${[...new Set(ids)].map(id=>`<p style="margin:6px 0"><b>${GR.L[id][0]} ${GR.L[id][1]}</b> – ${GR.L[id][3]} g protein<br><span class="sub">${GR.L[id][4]}</span></p>`).join('')}${ing.length?`<p class="sub" style="margin-top:8px">You need: ${ing.join(', ')}</p>`:''}</section>`:''}
+ <section class="card"><p class="sub">Tips: cook on Sunday and keep lunches in the fridge for up to 3 days (freeze the rest). Use a leak-proof box, and take fruit for the afternoon instead of the vending machine.</p></section>`}
+function grDad(){const g=GR.st(),wk=Math.floor((Date.now()/864e5+3)/7),idea=GR.DAD[(wk+GR.idea)%GR.DAD.length],mon=today().slice(0,7),L=g.dad.slice().reverse();
+ return`<section class="card"><h3 style="margin:0 0 4px">👨‍👦 Dad time with Elijah</h3><p class="sub">One special thing together each week – it doesn’t need to cost money. ${g.dad.filter(x=>x.d.slice(0,7)===mon).length} this month.</p>
+ <p style="font-size:1.1em;margin:10px 0"><b>💡 ${esc(idea)}</b></p>
+ <div class="row" style="gap:6px"><button type="button" class="btn" data-gr="dnext">Another idea</button></div>
+ <label class="sub" style="display:block;margin-top:10px">What did you do? (optional note)<input class="in" id="grdn" placeholder="e.g. Park + ice cream, he scored 3 goals"></label>
+ <button type="button" class="btn pri wide" style="margin-top:6px" data-gr="ddone" data-t="${esc(idea)}">✓ We did it</button></section>
+ ${L.length?`<section class="card"><h3 style="margin:0 0 6px">Our days together</h3>${L.slice(0,10).map((x,i)=>`<div class="row sp" style="margin:6px 0;gap:8px"><span><b>${esc(x.d.split('-').reverse().join('/'))}</b> · ${esc(x.n||x.t)}</span><button type="button" class="del" data-gr="ddel" data-i="${g.dad.length-1-i}" aria-label="Delete">✕</button></div>`).join('')}</section>`:''}`}
+function grNsd(){const g=GR.st(),k=today(),m=k.slice(0,7),y=+m.slice(0,4),mo=+m.slice(5),dim=new Date(y,mo,0).getDate(),first=(new Date(y,mo-1,1).getDay()+6)%7;
+ const days=[...Array(dim)].map((_,i)=>m+'-'+String(i+1).padStart(2,'0')),n=days.filter(d=>g.nsd[d]).length,avg=+g.nsAvg||10,saved=n*avg,moved=+(g.nsMoved[m]||0),left=Math.max(0,saved-moved);
+ let cal='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">'+['M','T','W','T','F','S','S'].map(x=>`<span class="sub">${x}</span>`).join('')+'<span></span>'.repeat(first);
+ days.forEach(d=>{const fut=d>k,on=g.nsd[d];cal+=`<button type="button" ${fut?'disabled':''} data-gr="nsday" data-d="${d}" style="padding:8px 0;border-radius:8px;border:1px solid #ddd;${on?'background:#2e9d5b;color:#fff;border-color:#2e9d5b':'background:transparent'};${fut?'opacity:.35':''};${d===k?'outline:2px solid #888':''}">${+d.slice(8)}</button>`});cal+='</div>';
+ return`<section class="card"><h3 style="margin:0 0 4px">💷 No-spend days</h3><p class="sub">Tick a day when you spent nothing extra – only bills, travel and food you already had. Coffee, snacks, takeaways and impulse buys break it.</p>
+ <div class="stats" style="margin:8px 0"><div><b>${n}</b><span class="sub">days this month</span></div><div><b>${GR.gbp(saved)}</b><span class="sub">kept (estimate)</span></div><div><b>${GR.gbp(moved)}</b><span class="sub">moved to deposit</span></div></div>${cal}
+ <label class="sub" style="display:block;margin-top:10px">On a normal day I spend about £ <input class="in" type="number" inputmode="decimal" style="width:80px;display:inline-block" data-grn="avg" value="${avg}"> on extras</label>
+ ${left>=1?`<button type="button" class="btn pri wide" style="margin-top:8px" data-gr="nsmove" data-v="${left}">🏠 Move ${GR.gbp(left)} to my house deposit pot</button><p class="sub">Do the real transfer in your bank too – this only records it in the Goals tab.</p>`:''}</section>`}
+function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
+ $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+'<section class="card"><p class="sub">This checklist also appears on the Today screen from 19:00, and the 20:45 reminder tells you when to do it.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd}[GR.view])()}
+function grToday(){try{const g=GR.st(),k=today();let h=grPrepCard(false);
+ const on=Object.keys(GR.H).filter(id=>g.habits[id]&&!g.habits[id].off);
+ if(on.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🌱 Today’s habits</h3><button type="button" class="btn sm" data-tab="grow">Open</button></div>${on.map(id=>{const H=GR.H[id],x=g.habits[id],w=Math.min(3,GR.week(x));return`<div class="row sp" style="margin:6px 0;gap:8px"><span>${H.i} ${esc(GR.week(x)>3?H.n:H.w[w][0])}</span><button type="button" class="btn sm ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓':'Tick'}</button></div>`}).join('')}</section>`;
+ const wk=GR.addD(k,-dow());if(dow()>=4&&!g.dad.some(x=>x.d>=wk))h+=`<section class="card"><div class="row sp"><span>👨‍👦 No dad time logged this week yet</span><button type="button" class="btn sm" data-gr="godad">See idea</button></div></section>`;
+ return h}catch(e){return''}}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-grv]');if(v){GR.view=v.dataset.grv;rGrow();scrollTo(0,0);return}
+ const b=e.target.closest('[data-gr]');if(!b)return;const a=b.dataset.gr,g=GR.st(),k=today(),id=b.dataset.id,x=id&&g.habits[id];
+ const re=()=>{const y=scrollY;tab==='grow'?rGrow():rToday();scrollTo(0,y)};
+ if(a==='godad'){GR.view='dad';go('grow');return}
+ if(a==='hstart'){g.habits[id]={start:k,done:{}};toast(GR.H[id].n+' started – week 1');}
+ else if(a==='htick'&&x){if(x.done[k])delete x.done[k];else{x.done[k]=1;toast('Nice one ✓')}}
+ else if(a==='hnext'&&x)x.start=GR.addD(x.start,-7);
+ else if(a==='hback'&&x)x.start=GR.addD(x.start,7);
+ else if(a==='hrestart'&&x){x.start=k;x.done={}}
+ else if(a==='hstop'&&x){x.off=1;delete g.habits[id];toast('Habit stopped')}
+ else if(a==='nstoday'||a==='nsday'){const d=b.dataset.d||k;if(g.nsd[d])delete g.nsd[d];else{g.nsd[d]=1;toast('No-spend day ✓')}}
+ else if(a==='nsmove'){const v=+b.dataset.v,m=k.slice(0,7);if(typeof HS!=='undefined'){const h=HS.st();h.saved=Math.round((HS.n(h.saved)+v)*100)/100;(h.log=h.log||[]).push({d:k,a:v})}g.nsMoved[m]=Math.round(((+g.nsMoved[m]||0)+v)*100)/100;toast(GR.gbp(v)+' added to your deposit pot')}
+ else if(a==='dnext')GR.idea++;
+ else if(a==='ddone'){const n=($('grdn')||{}).value||'';g.dad.push({d:k,t:b.dataset.t,n:n.trim()});GR.idea=0;toast('Great dad time logged ❤️')}
+ else if(a==='ddel')g.dad.splice(+b.dataset.i,1);
+ else if(a==='lauto'){const P=g.lunch.plan,ids=Object.keys(GR.L).filter(i=>i!=='left');['Mon','Tue','Wed','Thu','Fri'].forEach((d,i)=>{if(!P[d])P[d]=i===2?'left':ids[(Math.floor(Date.now()/864e5/7)*3+i)%ids.length]});toast('Week filled – change any day you like')}
+ else if(a==='lcopy'){const P=g.lunch.plan,ids=['Mon','Tue','Wed','Thu','Fri'].map(d=>P[d]).filter(Boolean),ing=[...new Set(ids.flatMap(i=>GR.L[i]?GR.L[i][5]:[]))];const t='Office lunches shopping list\n'+ing.map(i=>'☐ '+i).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('List copied'),()=>prompt('Copy:',t));return}
+ else return;save();re()});
+document.addEventListener('change',e=>{const t=e.target,g=st.grow;if(!g)return;
+ if(t.dataset.grp){const k=today();g.prep[k]=g.prep[k]||{};g.prep[k][t.dataset.grp]=t.checked;Object.keys(g.prep).forEach(d=>{if(d<GR.addD(k,-14))delete g.prep[d]});save();const y=scrollY;tab==='grow'?rGrow():rToday();scrollTo(0,y);return}
+ if(t.dataset.grl){if(t.dataset.grl==='out')g.lunch.out=+t.value||7;else{if(t.value)g.lunch.plan[t.dataset.grl]=t.value;else delete g.lunch.plan[t.dataset.grl]}save();const y=scrollY;rGrow();scrollTo(0,y);return}
+ if(t.dataset.grn==='avg'){g.nsAvg=+t.value||10;save();const y=scrollY;rGrow();scrollTo(0,y)}});
 /* ---------- BF_SWAP: breakfast swap, step by step ---------- */
 const BF=[
  {t:'Add, don’t take away',goal:7,d:'Keep your coffee, but max 2 cookies – and add one real food next to them.',ideas:['🍌 Banana','🍎 Apple','🥜 Handful of nuts']},
