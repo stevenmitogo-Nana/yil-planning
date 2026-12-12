@@ -579,9 +579,9 @@ const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(
 
 const ALLTABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts'],['grow','Habits'],['more','More']];
 const TABS=[['today','📅','Today'],['work','✅','Lists'],['money','💷','Money'],['house','🎯','Goals'],['more','☰','More']],NAVT=TABS.map(t=>t[0]);
-const HUB=[['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🌱','Habits','grow'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
+const HUB=[['🏠','YIL Hub – all apps','https://stevenmitogo-nana.github.io/yil-planning/hub/'],['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🌱','Habits','grow'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
 let prevTab='today';
-function hubGrid(list,cls){return`<div class="hubg ${cls||''}">${list.map(([i,l,t,v])=>`<button type="button" class="hubt" data-hub="${t}|${v||''}"><span>${i}</span>${l}</button>`).join('')}</div>`}
+function hubGrid(list,cls){return`<div class="hubg ${cls||''}">${list.map(([i,l,t,v])=>t.startsWith('http')?`<a class="hubt" href="${t}" style="text-decoration:none;color:inherit"><span>${i}</span>${l}</a>`:`<button type="button" class="hubt" data-hub="${t}|${v||''}"><span>${i}</span>${l}</button>`).join('')}</div>`}
 function rMore(){$('view').innerHTML=`<section class="card"><h2 style="margin:0 0 12px">Where to?</h2>${hubGrid(HUB)}</section>`}
 let tab=(location.hash||'').slice(1);if(!ALLTABS.some(t=>t[0]===tab))tab='today';
 function nav(){const cur=NAVT.includes(tab)?tab:(prevTab==='more'?'more':tab==='house'?'house':'more');const bk=$('backb');if(bk)bk.hidden=NAVT.includes(tab);$('nav').innerHTML=TABS.map(([k,i,l])=>`<button type="button" data-tab="${k}" class="${k===cur?'on':''}" aria-current="${k===cur?'page':'false'}"><span class="ni">${i}</span>${l}</button>`).join('')}
