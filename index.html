@@ -818,7 +818,7 @@ function rWork(){const F=x=>listF==='all'||(x.list||'work')===listF;
   $('view').innerHTML=h;return}
  const defL=listF==='all'?'work':listF;
  h+=`<section class="card"><h3>Add a task</h3><span class="lab">List</span><div class="seg3" role="group" aria-label="List">${Object.entries(LISTS).map(([k,v])=>`<button type="button" data-act="tlist" data-v="${k}" class="${k===defL?'on':''}" aria-pressed="${k===defL}">${v[0]} ${v[1]}</button>`).join('')}</div>
- <label class="lab" for="tt">Task</label><input class="in" id="tt" placeholder="${defL==='work'?'e.g. Call Magnet about unpaid invoice':defL==='family'?'e.g. School pick-up at 3:15':'e.g. Book dentist, pay council tax'}">
+ <label class="lab" for="tt">Task</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input class="in" id="tt" style="flex:1" placeholder="${defL==='work'?'e.g. Call Magnet about unpaid invoice':defL==='family'?'e.g. School pick-up at 3:15':'e.g. Book dentist, pay council tax'}"><button type="button" class="btn" id="vmic" aria-label="Speak the task" title="Speak the task" style="font-size:20px;padding:0 14px">🎤</button></div><p class="sub" style="margin:4px 0 0">Say or type “call mum Sunday at 6 pm” – the date and time fill in by themselves.</p>
  <div class="row" style="margin-top:4px;flex-wrap:nowrap"><div style="flex:1"><label class="lab" for="td">Date</label><input class="in" type="date" id="td" value="${today()}"></div><div style="flex:1"><label class="lab" for="ttm">Time (optional)</label><input class="in" type="time" id="ttm"></div></div>
  <label class="lab" for="tal">Alarm</label><select class="in" id="tal">${ALERTS.map(([m,l])=>`<option value="${m}" ${m===15?'selected':''}>${l}</option>`).join('')}</select>
  <label class="lab" for="tn">Note (optional)</label><input class="in" id="tn" placeholder="Address, phone number, what to bring…">
@@ -1116,6 +1116,8 @@ function makeICS(){const now=new Date(),L=['BEGIN:VCALENDAR','VERSION:2.0','PROD
  {const T=st.todos.filter(x=>!x.done&&x.due&&x.due>=today());if(T.length){const tx=taskICS(T).split('\r\n');L.push(...tx.slice(tx.indexOf('BEGIN:VEVENT'),tx.lastIndexOf('END:VCALENDAR')))}}
  st.money.bills.filter(b=>b.on!==false).forEach(b=>{const d=new Date();d.setHours(0,0,0,0);if(d.getDate()>b.day)d.setMonth(d.getMonth()+1);d.setDate(b.day);
   L.push('BEGIN:VEVENT','UID:'+b.id+'-bill@steven','DTSTAMP:'+stamp(now),'DTSTART;TZID=Europe/London:'+local(d,'09:00'),'DURATION:PT15M','RRULE:FREQ=MONTHLY;BYMONTHDAY='+b.day,'SUMMARY:'+icsEsc('Pay: '+b.name+' '+gbp(b.amt)),'DESCRIPTION:'+icsEsc('Bill due today. Mark it Paid in YIL Planning → Money.'),'CATEGORIES:Money',...alarm(0,'Pay '+b.name+' '+gbp(b.amt)),'END:VEVENT')});
+ try{(KD.st().list||[]).filter(x=>x.d&&!x.done).forEach(x=>{const dd=x.d.replace(/-/g,''),nx=new Date(x.d+'T12:00');nx.setDate(nx.getDate()+1);
+  L.push('BEGIN:VEVENT','UID:'+x.id+'-date@steven','DTSTAMP:'+stamp(now),'DTSTART;VALUE=DATE:'+dd,'DTEND;VALUE=DATE:'+iso(nx).replace(/-/g,''),...(x.rep==='y'?['RRULE:FREQ=YEARLY']:x.rep==='m'?['RRULE:FREQ=MONTHLY']:[]),'SUMMARY:'+icsEsc((x.ic||'📅')+' '+x.t),'DESCRIPTION:'+icsEsc((x.note?x.note+'\n\n':'')+'YIL Planning → Goals → Dates: https://stevenmitogo-nana.github.io/yil-planning/'),'CATEGORIES:Dates',...(/birthday|anniversary/i.test(x.t)?[]:alarm(43200,x.t+' – in 30 days')),...alarm(10080,x.t+' – in 7 days'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(x.t+' – today'),'TRIGGER:PT9H','END:VALARM','END:VEVENT')})}catch(e){}
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
 let DL=null;
 async function saveFile(name,txt,type,msg,share){
@@ -1516,7 +1518,7 @@ KD.st=()=>{if(!st.dates)st.dates={list:[
 KD.days=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
 KD.addM=(d,m,dd)=>{const x=new Date(d+'T12:00'),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));if(dd)x.setDate(x.getDate()+dd);return iso(x)};
 KD.when=n=>n<0?`<b class="kdbad">${-n} day${n===-1?'':'s'} overdue</b>`:n===0?'<b class="kdbad">Today</b>':n===1?'<b class="kdsoon">Tomorrow</b>':n<=30?`<b class="kdsoon">in ${n} days</b>`:`in ${n} days`;
-KD.TPL=[['🏢','SATA – confirmation statement (Companies House, every year)','y'],['🏢','SATA – annual accounts to Companies House','y'],['🏢','SATA – pay Corporation Tax','y'],['🏢','SATA – Company Tax Return (CT600)','y'],['🛡️','SATA – public liability insurance renewal','y'],['🚐','Van/car MOT','y'],['🚐','Van/car insurance renewal – get quotes 3 weeks before','y'],['🚐','Vehicle tax (VED)','y'],['🚐','Breakdown cover renewal','y'],['🏠','Tenancy renewal / rent review','y'],['🏠','Contents insurance renewal','y'],['📺','TV licence','y'],['📱','Phone contract ends – switch to SIM-only to save','n'],['🌐','Broadband contract ends – haggle or switch','n'],['⚡','Energy fixed deal ends','n'],['🪪','CSCS / ECS card expires','n'],['🎓','Course / certificate renewal (first aid, SMSTS, etc.)','n'],['🛂','Passport expires (renew 6 months before)','n'],['🚗','Driving licence photocard expires (every 10 years)','n'],['🎂','Birthday','y'],['💍','Wedding anniversary','y']];
+KD.TPL=[['🏢','SATA – confirmation statement (Companies House, every year)','y'],['🏢','SATA – annual accounts to Companies House','y'],['🏢','SATA – pay Corporation Tax','y'],['🏢','SATA – Company Tax Return (CT600)','y'],['🛡️','SATA – public liability insurance renewal','y'],['🚐','Van/car MOT','y'],['🚐','Van/car insurance renewal – get quotes 3 weeks before','y'],['🚐','Vehicle tax (VED)','y'],['🚐','Breakdown cover renewal','y'],['🏠','Tenancy renewal / rent review','y'],['🏠','Contents insurance renewal','y'],['📺','TV licence','y'],['📱','Phone contract ends – switch to SIM-only to save','n'],['🌐','Broadband contract ends – haggle or switch','n'],['⚡','Energy fixed deal ends','n'],['🪪','CSCS / ECS card expires','n'],['🎓','Course / certificate renewal (first aid, SMSTS, etc.)','n'],['🛂','Passport expires (renew 6 months before)','n'],['🚗','Driving licence photocard expires (every 10 years)','n'],['🛂','Elijah’s passport expires (child passports last 5 years)','n'],['🏋️','Gym membership renewal / price rise','y'],['🔥','Boiler service','y'],['👁️','Eye test (every 2 years)','n'],['🦷','Dentist check-up','n'],['💳','Bank card expires','n'],['🎓','Electrical course / exam date','n'],['🎂','Birthday','y'],['💍','Wedding anniversary','y']];
 // ---------- Annual leave planner (bank holidays England & Wales, gov.uk) ----------
 const LV={BH:{'2026-12-25':'Christmas Day','2026-12-28':'Boxing Day (substitute)','2027-01-01':'New Year\'s Day','2027-03-26':'Good Friday','2027-03-29':'Easter Monday','2027-05-03':'Early May bank holiday','2027-05-31':'Spring bank holiday','2027-08-30':'Summer bank holiday','2027-12-27':'Christmas Day (substitute)','2027-12-28':'Boxing Day (substitute)','2028-01-03':'New Year\'s Day (substitute)','2028-04-14':'Good Friday','2028-04-17':'Easter Monday','2028-05-01':'Early May bank holiday','2028-05-29':'Spring bank holiday','2028-08-28':'Summer bank holiday','2028-12-25':'Christmas Day','2028-12-26':'Boxing Day'}};
 LV.st=()=>{if(!st.leave)st.leave={allow:25,ys:1,wd:[1,2,3,4,5],booked:[]};return st.leave};
@@ -1567,7 +1569,7 @@ function rDates(){const K=KD.st();
   <label class="sub">Note<input class="in" id="kdn" value="${esc(x.note||'')}" placeholder="Policy number, who to call, etc."></label>
   <div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn pri" data-kd="save">Save</button><button type="button" class="btn" data-kd="cancel">Cancel</button>${KD.edit!=='new'?'<button type="button" class="btn" data-kd="del">🗑️ Delete</button>':''}</div></section>`;return}
  const L=K.list.slice().sort((a,b)=>a.d<b.d?-1:1);
- let h=`<section class="card"><h2>📅 Key dates</h2><p class="sub">Tax deadlines, renewals and birthdays in one place. Anything due in the next 30 days shows on Today. Tap ✓ when done – repeating dates move on by themselves.</p>
+ let h=`<section class="card"><h2>📅 Key dates</h2><p class="sub">Tax deadlines, renewals and birthdays in one place. Anything due in the next 30 days shows on Today. Tap ✓ when done – repeating dates move on by themselves.</p><button type="button" class="btn wide" style="margin:8px 0" data-act="ics">🔔 Put these on my phone calendar (reminds you 30 days, 7 days and on the day)</button>
  ${L.map(x=>{const n=KD.days(x.d);return`<div class="kdrow"><span class="glic">${esc(x.ic)}</span><button type="button" class="kdx" data-kd="e-${x.id}"><b>${esc(x.t)}</b><span class="sub">${x.d.split('-').reverse().join('/')} · ${KD.when(n)}${x.rep==='y'?' · yearly':x.rep==='m'?' · monthly':''}</span>${x.note?`<span class="sub">📝 ${esc(x.note)}</span>`:''}</button><button type="button" class="btn sm pri" data-kd="d-${x.id}" aria-label="done">✓</button></div>`}).join('')||'<p class="sub">No dates yet.</p>'}
  <button type="button" class="btn wide" data-kd="new">+ Add a date</button></section>
  <section class="card"><h3>🏢 SATA company dates calculator</h3><p class="sub">Put in the company's financial year end (on Companies House or your last accounts). It adds the 3 deadlines for you.</p>
@@ -1850,8 +1852,8 @@ function grNsd(){const g=GR.st(),k=today(),m=k.slice(0,7),y=+m.slice(0,4),mo=+m.
  <div class="stats" style="margin:8px 0"><div><b>${n}</b><span class="sub">days this month</span></div><div><b>${GR.gbp(saved)}</b><span class="sub">kept (estimate)</span></div><div><b>${GR.gbp(moved)}</b><span class="sub">moved to deposit</span></div></div>${cal}
  <label class="sub" style="display:block;margin-top:10px">On a normal day I spend about £ <input class="in" type="number" inputmode="decimal" style="width:80px;display:inline-block" data-grn="avg" value="${avg}"> on extras</label>
  ${left>=1?`<button type="button" class="btn pri wide" style="margin-top:8px" data-gr="nsmove" data-v="${left}">🏠 Move ${GR.gbp(left)} to my house deposit pot</button><p class="sub">Do the real transfer in your bank too – this only records it in the Goals tab.</p>`:''}</section>`}
-function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
- $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+'<section class="card"><p class="sub">This checklist also appears on the Today screen from 19:00, and the 20:45 reminder tells you when to do it.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd}[GR.view])()}
+function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['study','⏱️ Study'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
+ $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+'<section class="card"><p class="sub">This checklist also appears on the Today screen from 19:00, and the 20:45 reminder tells you when to do it.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd,study:grStudy}[GR.view])()}
 function grToday(){try{const g=GR.st(),k=today();let h=grPrepCard(false);
  const on=Object.keys(GR.H).filter(id=>g.habits[id]&&!g.habits[id].off);
  if(on.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🌱 Today’s habits</h3><button type="button" class="btn sm" data-tab="grow">Open</button></div>${on.map(id=>{const H=GR.H[id],x=g.habits[id],w=Math.min(3,GR.week(x));return`<div class="row sp" style="margin:6px 0;gap:8px"><span>${H.i} ${esc(GR.week(x)>3?H.n:H.w[w][0])}</span><button type="button" class="btn sm ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓':'Tick'}</button></div>`}).join('')}</section>`;
@@ -1879,6 +1881,87 @@ document.addEventListener('change',e=>{const t=e.target,g=st.grow;if(!g)return;
  if(t.dataset.grp){const k=today();g.prep[k]=g.prep[k]||{};g.prep[k][t.dataset.grp]=t.checked;Object.keys(g.prep).forEach(d=>{if(d<GR.addD(k,-14))delete g.prep[d]});save();const y=scrollY;tab==='grow'?rGrow():rToday();scrollTo(0,y);return}
  if(t.dataset.grl){if(t.dataset.grl==='out')g.lunch.out=+t.value||7;else{if(t.value)g.lunch.plan[t.dataset.grl]=t.value;else delete g.lunch.plan[t.dataset.grl]}save();const y=scrollY;rGrow();scrollTo(0,y);return}
  if(t.dataset.grn==='avg'){g.nsAvg=+t.value||10;save();const y=scrollY;rGrow();scrollTo(0,y)}});
+
+/* ---------- VOICE: speak or type a task, date and time fill in ---------- */
+const VX={};
+VX.WD=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+VX.MO=['january','february','march','april','may','june','july','august','september','october','november','december'];
+VX.NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+VX.parse=raw=>{let t=' '+String(raw||'').trim()+' ',low=t.toLowerCase(),due=null,time=null;const base=new Date();base.setHours(12,0,0,0);
+ const cut=re=>{const m=low.match(re);if(!m)return null;const i=m.index;t=t.slice(0,i)+' '+t.slice(i+m[0].length);low=t.toLowerCase();return m};
+ Object.entries(VX.NUM).forEach(([w,n])=>{t=t.replace(new RegExp('\\b'+w+'\\b','gi'),String(n))});low=t.toLowerCase();
+ let m;
+ // time
+ if((m=cut(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)(?=\W)/)))
+  {let h=+m[1]%12;if(/p/.test(m[3]))h+=12;time=String(h).padStart(2,'0')+':'+(m[2]||'00')}
+ else if((m=cut(/\b(?:at\s+)?half\s+past\s+(\d{1,2})\b/))){let h=+m[1];if(h<8)h+=12;time=String(h).padStart(2,'0')+':30'}
+ else if((m=cut(/\bat\s+(\d{1,2})[:.](\d{2})\b/))||(m=cut(/\b(\d{1,2}):(\d{2})\b/))){time=String(+m[1]).padStart(2,'0')+':'+m[2]}
+ else if((m=cut(/\bat\s+(\d{1,2})(?:\s*o'?\s*clock)?\b/))){let h=+m[1];if(h<8)h+=12;time=String(h).padStart(2,'0')+':00'}
+ else if(cut(/\b(?:at\s+)?(?:noon|midday)\b/))time='12:00';
+ // date
+ const set=d=>{due=iso(d)};
+ if(cut(/\b(?:the\s+)?day\s+after\s+tomorrow\b/)){const d=new Date(base);d.setDate(d.getDate()+2);set(d)}
+ else if(cut(/\btomorrow\b/)){const d=new Date(base);d.setDate(d.getDate()+1);set(d)}
+ else if(cut(/\btonight\b/)){set(base);if(!time)time='19:00'}
+ else if(cut(/\btoday\b/))set(base);
+ else if((m=cut(/\bin\s+(\d{1,2})\s+(day|days|week|weeks)\b/))){const d=new Date(base);d.setDate(d.getDate()+ +m[1]*(/week/.test(m[2])?7:1));set(d)}
+ else if(cut(/\bnext\s+week\b/)){const d=new Date(base);d.setDate(d.getDate()+(7-dow(d)));set(d)}
+ else if((m=cut(new RegExp('\\b(?:on\\s+)?(next\\s+)?('+VX.WD.join('|')+')\\b')))){const w=VX.WD.indexOf(m[2]),d=new Date(base);let n=(w-dow(d)+7)%7;if(n===0)n=7;if(m[1]&&dow(d)+n<=6)n+=7;d.setDate(d.getDate()+n);set(d)}
+ if(!due){const mr=VX.MO.join('|');
+  if((m=cut(new RegExp('\\b(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?('+mr+')\\b')))||(m=cut(new RegExp('\\b(?:on\\s+)?('+mr+')\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\b')))){
+   let day,mo;if(/\d/.test(m[1])){day=+m[1];mo=VX.MO.indexOf(m[2])}else{mo=VX.MO.indexOf(m[1]);day=+m[2]}
+   const d=new Date(base.getFullYear(),mo,day,12);if(d<new Date(base.getFullYear(),base.getMonth(),base.getDate(),0))d.setFullYear(d.getFullYear()+1);set(d)}
+  else if((m=cut(/\bon\s+the\s+(\d{1,2})(?:st|nd|rd|th)?\b/))){const d=new Date(base);if(+m[1]<d.getDate())d.setMonth(d.getMonth()+1);d.setDate(+m[1]);set(d)}}
+ if(!time){if(cut(/\b(?:in\s+the\s+)?morning\b/))time='09:00';else if(cut(/\b(?:in\s+the\s+)?afternoon\b/))time='14:00';else if(cut(/\b(?:in\s+the\s+)?evening\b/))time='18:00'}
+ let title=t.replace(/^\s*(?:please\s+)?(?:remind\s+me\s+(?:to\s+)?|i\s+(?:need|have|must)\s+to\s+|don'?t\s+forget\s+(?:to\s+)?|add\s+(?:a\s+)?(?:task\s+)?(?:to\s+)?)/i,'').replace(/\s+/g,' ').replace(/\s+(?:on|at|by|for|the)\s*$/i,'').replace(/^\s*(?:to|on|at)\s+/i,'').trim();
+ title=title.charAt(0).toUpperCase()+title.slice(1);return{title,due,time}};
+VX.apply=(raw,quiet)=>{const r=VX.parse(raw),tt=$('tt');if(!tt)return;if(r.title)tt.value=r.title;if(r.due&&$('td'))$('td').value=r.due;if(r.time&&$('ttm'))$('ttm').value=r.time;
+ if(!quiet&&(r.due||r.time))toast('Got it: '+(r.due?new Date(r.due+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'')+(r.time?' · '+r.time:''))};
+document.addEventListener('click',e=>{if(!e.target.closest('#vmic'))return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Voice not available here – tap the 🎤 on your keyboard and speak instead');$('tt')&&$('tt').focus();return}
+ const r=new SR(),b=$('vmic');r.lang='en-GB';r.interimResults=false;r.maxAlternatives=1;b.textContent='🔴';b.disabled=true;
+ r.onresult=ev=>{const txt=ev.results[0][0].transcript;VX.apply(txt)};r.onerror=ev=>{toast(ev.error==='not-allowed'?'Allow the microphone for this app in your phone settings':'Didn’t catch that – try again')};
+ r.onend=()=>{b.textContent='🎤';b.disabled=false};try{r.start();toast('Listening… say e.g. “call mum Sunday at 6 pm”')}catch(err){b.textContent='🎤';b.disabled=false}});
+document.addEventListener('change',e=>{if(e.target.id==='tt'&&e.target.value.trim())VX.apply(e.target.value,false)});
+
+/* ---------- STUDY: focus timer ---------- */
+const SDY={SUB:{elec:['⚡','Electrical course','https://stevenmitogo-nana.github.io/yil-electrical-quiz/','Do your review questions in the Electrical Quiz'],it:['💻','IT Courses','https://stevenmitogo-nana.github.io/yil-hacker-lab/','Do a quick quiz in IT Courses'],other:['📚','Other study','','']},iv:null,lock:null};
+SDY.st=()=>{const g=GR.st();if(!g.study)g.study={log:[],subj:'elec',len:25,goal:5,tm:null};return g.study};
+SDY.mins=(from,to)=>SDY.st().log.filter(x=>x.d>=from&&x.d<=to).reduce((a,x)=>a+x.m,0);
+SDY.wk=()=>{const k=today();return GR.addD(k,-dow())};
+SDY.beep=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.25,A.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+t+.3);o.start(A.currentTime+t);o.stop(A.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}};
+SDY.notify=(t,b)=>{try{if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png',tag:'yil-study'})).catch(()=>{})}catch(e){}};
+SDY.wake=on=>{try{if(on&&navigator.wakeLock&&!SDY.lock)navigator.wakeLock.request('screen').then(l=>{SDY.lock=l;l.addEventListener('release',()=>{SDY.lock=null})}).catch(()=>{});if(!on&&SDY.lock){SDY.lock.release();SDY.lock=null}}catch(e){}};
+SDY.check=()=>{const S=SDY.st(),T=S.tm;if(!T)return;const left=T.end-Date.now();
+ if(left<=0){if(T.mode==='focus'){S.log.push({d:today(),m:T.len,s:T.subj});const I=SDY.SUB[T.subj];S.tm=null;S.done={subj:T.subj,at:Date.now()};save();SDY.beep();SDY.notify('✅ Focus done – '+T.len+' min','Take a 5-minute break.'+(I[3]?' Then: '+I[3]:''))}
+  else{S.tm=null;save();SDY.beep();SDY.notify('Break over','Ready for another focus block?')}
+  SDY.wake(false);if(tab==='grow'&&GR.view==='study')rGrow();return}
+ const el=$('sdyclock');if(el){const s=Math.ceil(left/1000);el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}};
+setInterval(SDY.check,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){SDY.check();if(SDY.st().tm)SDY.wake(true)}});
+function grStudy(){const S=SDY.st(),T=S.tm,k=today(),w0=SDY.wk(),wm=SDY.mins(w0,GR.addD(w0,6)),gm=S.goal*60,pct=Math.min(100,Math.round(wm/gm*100));
+ let h='';
+ if(T){const s=Math.max(0,Math.ceil((T.end-Date.now())/1000)),I=SDY.SUB[T.subj]||SDY.SUB.other;
+  h+=`<section class="card" style="text-align:center"><p class="sub" style="margin:0">${T.mode==='focus'?I[0]+' '+esc(I[1])+' – focus':'☕ Break'}</p><div id="sdyclock" style="font-size:64px;font-weight:800;letter-spacing:2px;margin:6px 0">${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</div><p class="sub">${T.mode==='focus'?'Phone face down. One thing only.':'Stand up, drink water, look out of the window.'}</p><button type="button" class="btn wide" data-sd="stop">■ Stop</button></section>`}
+ else{if(S.done&&Date.now()-S.done.at<30*60000){const I=SDY.SUB[S.done.subj]||SDY.SUB.other;h+=`<section class="card"><h3 style="margin:0 0 6px">✅ Focus block done!</h3><p class="sub">Take a 5-minute break${I[3]?', then '+I[3].toLowerCase()+' – testing yourself is what makes it stick.':'.'}</p><div class="row" style="gap:6px">${I[2]?`<a class="btn pri" href="${I[2]}" style="text-decoration:none">Open ${esc(I[1].replace(' course',' Quiz'))} ↗</a>`:''}<button type="button" class="btn" data-sd="break">☕ 5-min break</button></div></section>`}
+  h+=`<section class="card"><h3 style="margin:0 0 4px">⏱️ Study focus timer</h3><p class="sub">Work in short focus blocks with a break between. Keep the app open – the screen stays on while the timer runs.</p>
+  <span class="lab">What are you studying?</span><div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(SDY.SUB).map(([id,x])=>`<button type="button" class="btn sm ${S.subj===id?'pri':''}" data-sd="subj" data-v="${id}">${x[0]} ${esc(x[1])}</button>`).join('')}</div>
+  <span class="lab">How long?</span><div class="row" style="gap:6px">${[15,25,45].map(n=>`<button type="button" class="btn sm ${S.len===n?'pri':''}" data-sd="len" data-v="${n}">${n} min</button>`).join('')}</div>
+  <button type="button" class="btn pri wide" style="margin-top:12px;font-size:18px" data-sd="go">▶ Start ${S.len} min focus</button></section>`}
+ const days=[...Array(7)].map((_,i)=>{const d=GR.addD(w0,i);return[d,SDY.mins(d,d)]}),mx=Math.max(30,...days.map(x=>x[1]));
+ h+=`<section class="card"><div class="row sp"><h3 style="margin:0">This week</h3><span class="sub">${Math.floor(wm/60)}h ${wm%60}m of ${S.goal}h</span></div><div class="prog" style="margin:8px 0"><i style="width:${pct}%"></i></div>
+ <div style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:6px">${days.map(([d,m],i)=>`<div style="flex:1;text-align:center"><div title="${m} min" style="height:${Math.round(m/mx*70)}px;min-height:2px;background:${d===k?'#2e9d5b':'#9bc9ab'};border-radius:4px 4px 0 0"></div><span class="sub" style="font-size:11px">${['M','T','W','T','F','S','S'][i]}</span></div>`).join('')}</div>
+ <label class="sub" style="display:block;margin-top:8px">Weekly goal <select class="in" style="width:auto;display:inline-block" data-sdg="1">${[2,3,4,5,6,8,10].map(n=>`<option ${S.goal===n?'selected':''} value="${n}">${n} hours</option>`).join('')}</select></label>
+ <p class="sub">Total this month: ${Math.round(SDY.mins(k.slice(0,8)+'01',k)/6)/10} hours · all time: ${Math.round(S.log.reduce((a,x)=>a+x.m,0)/6)/10} hours</p></section>`;
+ if(!('Notification'in window)||Notification.permission==='default')h+=`<section class="card"><button type="button" class="btn wide" data-sd="notif">🔔 Let the timer notify me when it ends</button></section>`;
+ return h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(!b)return;const S=SDY.st(),a=b.dataset.sd;
+ if(a==='subj')S.subj=b.dataset.v;else if(a==='len')S.len=+b.dataset.v;
+ else if(a==='go'){S.tm={mode:'focus',subj:S.subj,len:S.len,end:Date.now()+S.len*60000};S.done=null;SDY.wake(true);toast('Focus started – '+S.len+' min')}
+ else if(a==='break'){S.tm={mode:'break',subj:S.subj,len:5,end:Date.now()+5*60000};S.done=null;SDY.wake(true)}
+ else if(a==='stop'){const T=S.tm;if(T&&T.mode==='focus'){const m=Math.floor((Date.now()-(T.end-T.len*60000))/60000);if(m>=5){S.log.push({d:today(),m,s:T.subj});toast(m+' min logged')}}S.tm=null;SDY.wake(false)}
+ else if(a==='notif'){try{Notification.requestPermission().then(()=>{const y=scrollY;rGrow();scrollTo(0,y)})}catch(err){}return}
+ save();const y=scrollY;rGrow();scrollTo(0,y)});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.sdg){SDY.st().goal=+e.target.value;save();const y=scrollY;rGrow();scrollTo(0,y)}});
 /* ---------- BF_SWAP: breakfast swap, step by step ---------- */
 const BF=[
  {t:'Add, don’t take away',goal:7,d:'Keep your coffee, but max 2 cookies – and add one real food next to them.',ideas:['🍌 Banana','🍎 Apple','🥜 Handful of nuts']},
