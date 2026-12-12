@@ -577,9 +577,9 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const todays=(d=new Date())=>st.tasks.filter(t=>t.on&&t.days.includes(dow(d))).sort((a,b)=>mins(a.time)-mins(b.time));
 const daysTxt=ds=>ds.length===7?'Every day':JSON.stringify(ds)===JSON.stringify(WD)?'Mon–Fri':ds.map(i=>DN[i]).join(', ');
 
-const ALLTABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts'],['grow','Habits'],['more','More']];
+const ALLTABS=[['today','Today'],['week','Week'],['work','Lists'],['food','Food'],['money','Money'],['split','Split'],['debts','Debts'],['house','Goals'],['setup','Alerts'],['grow','Habits'],['sos','SOS'],['more','More']];
 const TABS=[['today','📅','Today'],['work','✅','Lists'],['money','💷','Money'],['house','🎯','Goals'],['more','☰','More']],NAVT=TABS.map(t=>t[0]);
-const HUB=[['🏠','YIL Hub – all apps','https://stevenmitogo-nana.github.io/yil-planning/hub/'],['🎉','Your year (Wrapped)','https://stevenmitogo-nana.github.io/yil-planning/hub/wrapped.html'],['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🌱','Habits','grow'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
+const HUB=[['🏠','YIL Hub – all apps','https://stevenmitogo-nana.github.io/yil-planning/hub/'],['🎉','Your year (Wrapped)','https://stevenmitogo-nana.github.io/yil-planning/hub/wrapped.html'],['📅','Today','today'],['🗓️','Week','week'],['✅','Lists','work'],['🍲','Food','food'],['💷','Money','money'],['🪙','Split pots','split'],['💳','Debts','debts'],['🌱','Habits','grow'],['🆘','Emergency info','sos'],['🎯','Goals','house','goals'],['❤️','Family','house','family'],['📆','Dates','house','dates'],['🏠','House','house','house'],['🧠','Mind','house','mind'],['🔔','Alerts','setup']];
 let prevTab='today';
 function hubGrid(list,cls){return`<div class="hubg ${cls||''}">${list.map(([i,l,t,v])=>t.startsWith('http')?`<a class="hubt" href="${t}" style="text-decoration:none;color:inherit"><span>${i}</span>${l}</a>`:`<button type="button" class="hubt" data-hub="${t}|${v||''}"><span>${i}</span>${l}</button>`).join('')}</div>`}
 function rMore(){$('view').innerHTML=`<section class="card"><h2 style="margin:0 0 12px">Where to?</h2>${hubGrid(HUB)}</section>`}
@@ -772,7 +772,7 @@ document.addEventListener('click',e=>{if(tab!=='split')return;const b=e.target.c
  if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';return}st.money.split=SP.DEF()}
  save();rSplit();scrollTo(0,y)});
 
-function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,split:rSplit,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,grow:rGrow,setup:rSetup,more:rMore}[tab])();if(tab==='today')$('view').insertAdjacentHTML('afterbegin',`<section class="card qk"><h3 style="margin:0 0 8px">Go to</h3>${hubGrid(HUB.filter(h=>!['today','work','money'].includes(h[2])&&h[3]!=='goals'),'sm')}</section>`);try{history.replaceState(null,'','#'+tab)}catch(e){}}
+function render(){nav();header();({food:rFoodTab,today:rToday,week:rWeek,work:rWorkTab,money:rMoney,split:rSplit,debts:()=>{DT.snap();rDebts()},house:rGoalsTab,grow:rGrow,sos:rSos,setup:rSetup,more:rMore}[tab])();if(tab==='today')$('view').insertAdjacentHTML('afterbegin',`<section class="card qk"><h3 style="margin:0 0 8px">Go to</h3>${hubGrid(HUB.filter(h=>!['today','work','money'].includes(h[2])&&h[3]!=='goals'),'sm')}</section>`);try{history.replaceState(null,'','#'+tab)}catch(e){}}
 function go(t){if(!NAVT.includes(t)&&NAVT.includes(tab))prevTab=tab;else if(NAVT.includes(t))prevTab=t;tab=t;render();window.scrollTo(0,0)}
 const tagH=c=>`<span class="tag" style="background:${CATS[c][1]}">${CATS[c][0]}</span>`;
 
@@ -1329,7 +1329,8 @@ MP.budget=()=>{let m=300;try{const b=st.money&&st.money.budgets;if(b&&+b.food)m=
 MP.need=()=>{const M=MP.st(),P=MP.pw(),q={};const add=(r,serv)=>{r[7].forEach(([n,v])=>{q[n]=(q[n]||0)+v*serv/r[4]})};
  MP.DN.forEach((d,i)=>MP.ML.forEach(([m])=>{const id=P[i+m];if(!id)return;const r=MP.r(id);if(!r)return;let serv=M.ppl;
   if(m==='d'&&P[((i+1)%7)+'l']==='left'&&i<6)serv+=M.ppl;add(r,serv)}));return q};
-MP.list=()=>{const M=MP.st(),q=MP.need();return Object.keys(q).map(n=>{const g=MP.I(n),packs=Math.max(1,Math.ceil(q[n]/g[1]-0.05));return{n,qty:q[n],u:g[0],packs,cost:M.have[n]?0:packs*MP.price(n),aisle:g[3],have:!!M.have[n]}}).sort((a,b)=>a.aisle<b.aisle?-1:a.aisle>b.aisle?1:a.n<b.n?-1:1)};
+MP.list=()=>{const M=MP.st(),q=MP.need();return Object.keys(q).map(n=>{const g=MP.I(n),packs=Math.max(1,Math.ceil(q[n]/g[1]-0.05));return{n,qty:q[n],u:g[0],packs,cost:MP.hv(n)?0:packs*MP.price(n),aisle:g[3],have:MP.hv(n)}}).sort((a,b)=>a.aisle<b.aisle?-1:a.aisle>b.aisle?1:a.n<b.n?-1:1)};
+MP.hv=n=>{const h=MP.st().have[n];return h===false?false:!!(h||(typeof FR!=='undefined'&&FR.has(n)))};
 MP.cost=()=>MP.list().reduce((t,x)=>t+x.cost,0);
 MP.fq=(x)=>{const v=x.qty;return x.u==='g'?(v>=1000?(Math.round(v/100)/10)+' kg':Math.round(v)+' g'):x.u==='ml'?(v>=1000?(Math.round(v/100)/10)+' L':Math.round(v)+' ml'):(Math.round(v*10)/10)+' '+x.u+(v>1.05&&!/s$/.test(x.u)?'s':'')};
 MP.auto=()=>{const M=MP.st(),k=MP.wk(),bud=MP.budget(),D=MP.R.filter(r=>r[1]==='d').map(r=>r[0]),B=MP.R.filter(r=>r[1]==='b').map(r=>r[0]),L=['l2','l3','l4','l5','lc1','lc2','lc3','lc4','lc5','lc6'];let best=null;
@@ -1439,10 +1440,10 @@ function rMeal(){const M=MP.st(),P=MP.pw(),L=MP.list(),cost=MP.cost(),bud=MP.bud
  <details class="mprec" style="margin-top:10px"><summary>🌿 How to buy real food, not synthetic</summary><ul class="sub" style="padding-left:18px;margin:6px 0"><li><b>Read the ingredients, not the front.</b> Short list of things you know = good. Long lists with sweeteners, flavourings, "modified starch", preservatives or E-numbers = ultra-processed.</li><li><b>Tins:</b> pick ones in water or their own juice, with no added sugar or salt.</li><li><b>Meat:</b> plain cuts (thighs, mince, breast) – not marinated or ready-made. Organic or free-range when you can. Processed meats like chorizo, bacon and ham usually have nitrites – choose "no added nitrites" or use them as a small flavour only.</li><li><b>Organic on a budget:</b> spend the organic money on meat, milk and eggs, and on veg you eat with the skin (potatoes, carrots, spinach, apples). Thick-skinned fruit like bananas and onions matter less.</li><li><b>Cook from scratch:</b> stock from chicken bones, sauces from tinned tomatoes and spices – every recipe here is made from whole foods.</li><li>Look for the <b>Soil Association</b> or <b>Organic Food Federation</b> logo for real organic.</li></ul></details>
  <p class="sub" style="margin-top:8px">Money tips: buy own-brand, frozen veg is as healthy as fresh, cook once and eat twice (leftover lunches), check the yellow-sticker shelf, and keep cupboard basics (oil, spices, soy sauce, stock) topped up.</p></section>`;
  $('view').innerHTML=h}
-function rFoodTab(){if(MP.view==='plan')rMeal();else FD.render();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 mpseg"><button type="button" class="btn ${MP.view!=='plan'?'pri':''}" data-mpv="log">🍽️ Food log</button><button type="button" class="btn ${MP.view==='plan'?'pri':''}" data-mpv="plan">🛒 Meal plan & shop</button></div>`)}
+function rFoodTab(){if(MP.view==='plan')rMeal();else if(MP.view==='fridge')rFridge();else FD.render();$('view').insertAdjacentHTML('afterbegin',`<div class="seg2 mpseg" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn ${MP.view!=='plan'&&MP.view!=='fridge'?'pri':''}" data-mpv="log">🍽️ Log</button><button type="button" class="btn ${MP.view==='plan'?'pri':''}" data-mpv="plan">🛒 Plan & shop</button><button type="button" class="btn ${MP.view==='fridge'?'pri':''}" data-mpv="fridge">🧊 Fridge</button></div>`)}
 document.addEventListener('click',e=>{if(tab!=='food')return;const v=e.target.closest('[data-mpv]');if(v){MP.view=v.dataset.mpv;rFoodTab();scrollTo(0,0);return}
  if(MP.view!=='plan')return;const b=e.target.closest('[data-mpb],[data-mph]');if(!b)return;const M=MP.st(),re=()=>{const y=scrollY;rFoodTab();scrollTo(0,y)};
- if(b.dataset.mph){const n=b.dataset.mph;M.have[n]=!M.have[n];save();re();return}
+ if(b.dataset.mph){const n=b.dataset.mph;M.have[n]=!MP.hv(n);save();re();return}
  const a=b.dataset.mpb;
  if(a==='auto'){MP.auto();toast('Week planned – £'+MP.cost().toFixed(2));re();return}
  if(a==='clear'){if(b.dataset.sure){M.plan[MP.wk()]={};M.got={};save();re()}else{b.dataset.sure=1;b.textContent='Tap again'}return}
@@ -1919,11 +1920,12 @@ function grNsd(){const g=GR.st(),k=today(),m=k.slice(0,7),y=+m.slice(0,4),mo=+m.
  <div class="stats" style="margin:8px 0"><div><b>${n}</b><span class="sub">days this month</span></div><div><b>${GR.gbp(saved)}</b><span class="sub">kept (estimate)</span></div><div><b>${GR.gbp(moved)}</b><span class="sub">moved to deposit</span></div></div>${cal}
  <label class="sub" style="display:block;margin-top:10px">On a normal day I spend about £ <input class="in" type="number" inputmode="decimal" style="width:80px;display:inline-block" data-grn="avg" value="${avg}"> on extras</label>
  ${left>=1?`<button type="button" class="btn pri wide" style="margin-top:8px" data-gr="nsmove" data-v="${left}">🏠 Move ${GR.gbp(left)} to my house deposit pot</button><p class="sub">Do the real transfer in your bank too – this only records it in the Goals tab.</p>`:''}</section>`}
-function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['study','⏱️ Study'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
- $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+'<section class="card"><p class="sub">This checklist also appears on the Today screen from 19:00, and the 20:45 reminder tells you when to do it.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd,study:grStudy}[GR.view])()}
+function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['study','⏱️ Study'],['report','📊 Week'],['kids','⭐ Elijah'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
+ $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+'<section class="card"><p class="sub">This checklist also appears on the Today screen from 19:00, and the 20:45 reminder tells you when to do it.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd,study:grStudy,report:grReport,kids:grKids}[GR.view])()}
 function grToday(){try{const g=GR.st(),k=today();let h=grPrepCard(false);
  const on=Object.keys(GR.H).filter(id=>g.habits[id]&&!g.habits[id].off);
  if(on.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🌱 Today’s habits</h3><button type="button" class="btn sm" data-tab="grow">Open</button></div>${on.map(id=>{const H=GR.H[id],x=g.habits[id],w=Math.min(3,GR.week(x));return`<div class="row sp" style="margin:6px 0;gap:8px"><span>${H.i} ${esc(GR.week(x)>3?H.n:H.w[w][0])}</span><button type="button" class="btn sm ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓':'Tick'}</button></div>`}).join('')}</section>`;
+ if(dow()===6||dow()===0)h+=`<section class="card"><div class="row sp"><span>📊 ${dow()===6?'Your week report is ready':'Last week’s report'}</span><button type="button" class="btn sm" data-gr="goreport">Open</button></div></section>`;
  const wk=GR.addD(k,-dow());if(dow()>=4&&!g.dad.some(x=>x.d>=wk))h+=`<section class="card"><div class="row sp"><span>👨‍👦 No dad time logged this week yet</span><button type="button" class="btn sm" data-gr="godad">See idea</button></div></section>`;
  return h}catch(e){return''}}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-grv]');if(v){GR.view=v.dataset.grv;rGrow();scrollTo(0,0);return}
@@ -1938,6 +1940,9 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-grv]');if(
  else if(a==='hstop'&&x){x.off=1;delete g.habits[id];toast('Habit stopped')}
  else if(a==='nstoday'||a==='nsday'){const d=b.dataset.d||k;if(g.nsd[d])delete g.nsd[d];else{g.nsd[d]=1;toast('No-spend day ✓')}}
  else if(a==='nsmove'){const v=+b.dataset.v,m=k.slice(0,7);if(typeof HS!=='undefined'){const h=HS.st();h.saved=Math.round((HS.n(h.saved)+v)*100)/100;(h.log=h.log||[]).push({d:k,a:v})}g.nsMoved[m]=Math.round(((+g.nsMoved[m]||0)+v)*100)/100;toast(GR.gbp(v)+' added to your deposit pot')}
+ else if(a==='rprev')GR.rep=(GR.rep||0)+1;else if(a==='rnext')GR.rep=Math.max(0,(GR.rep||0)-1);
+ else if(a==='rshare'){const r=WR.calc(GR.rep||0);const t=`My week (${r.w0.split('-').reverse().join('/')}):\n🏋️ ${r.gym}/${r.gymT} gym · ⏱️ ${Math.round(r.study/6)/10}h study · 📝 ${r.quiz} quiz questions\n🌱 ${r.habit} habit days · 💷 ${r.nsd} no-spend days · 👨‍👦 ${r.dad} dad time\n🎯 Next week: ${r.tip}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied'),()=>prompt('Copy:',t));return}
+ else if(a==='goreport'){GR.view='report';GR.rep=dow()===6?0:1;go('grow');return}
  else if(a==='dnext')GR.idea++;
  else if(a==='ddone'){const n=($('grdn')||{}).value||'';g.dad.push({d:k,t:b.dataset.t,n:n.trim()});GR.idea=0;toast('Great dad time logged ❤️')}
  else if(a==='ddel')g.dad.splice(+b.dataset.i,1);
@@ -2029,6 +2034,106 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(!
  else if(a==='notif'){try{Notification.requestPermission().then(()=>{const y=scrollY;rGrow();scrollTo(0,y)})}catch(err){}return}
  save();const y=scrollY;rGrow();scrollTo(0,y)});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.sdg){SDY.st().goal=+e.target.value;save();const y=scrollY;rGrow();scrollTo(0,y)}});
+
+/* ---------- FRIDGE: what you have, use first, cook from it ---------- */
+const FR={};
+FR.st=()=>{if(!st.fridge)st.fridge={items:[]};return st.fridge};
+FR.has=n=>FR.st().items.some(x=>x.n===n);
+FR.days=d=>d?Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
+FR.QUICK=['Eggs','Milk','Chicken thighs','Chicken breast','Beef mince (5%)','Greek yoghurt','Cheddar','Spinach','Peppers','Onions','Potatoes','Carrots','Broccoli','Rice','Pasta','Porridge oats','Bread (sliced)','Tortilla wraps','Tuna (tin)','Chopped tomatoes (tin)','Chickpeas (tin)','Bananas','Salmon fillets','Avocados','Frozen mixed veg','Peanut butter'];
+FR.match=()=>{const have=new Set(FR.st().items.map(x=>x.n));return MP.R.filter(r=>r[0]!=='left'&&r[7].length).map(r=>{const need=r[7].map(x=>x[0]),got=need.filter(n=>have.has(n)),soon=got.filter(n=>{const it=FR.st().items.find(x=>x.n===n);const d=it&&FR.days(it.d);return d!=null&&d<=3});return{r,got,miss:need.filter(n=>!have.has(n)),score:got.length/need.length+soon.length*0.25}}).filter(x=>x.got.length).sort((a,b)=>b.score-a.score).slice(0,6)};
+function rFridge(){const F=FR.st(),L=F.items.slice().sort((a,b)=>(a.d||'9999')<(b.d||'9999')?-1:1),M=FR.match();
+ const tag=d=>{const n=FR.days(d);if(n==null)return'';return n<0?`<b style="color:#c0392b">out of date ${-n}d</b>`:n===0?'<b style="color:#c0392b">use today</b>':n<=2?`<b style="color:#d35400">use in ${n}d</b>`:`<span class="sub">use by ${d.split('-').reverse().slice(0,2).join('/')}</span>`};
+ let h=`<section class="card"><h2>🧊 Fridge & cupboard</h2><p class="sub">Add what you have. Food that runs out soon goes to the top, the app suggests meals you can make, and these items are marked 🏠 have on the shopping list – tap 🏠 there if you still need to buy more.</p>
+ <div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" id="frn" list="frl" placeholder="e.g. Chicken thighs" style="flex:2"><input class="in" id="frd" type="date" style="flex:1.3" aria-label="Use by"></div><datalist id="frl">${Object.keys(MP.ING).sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <button type="button" class="btn pri wide" style="margin-top:8px" data-fr="add">+ Add</button>
+ <details class="mprec"><summary>Quick add</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${FR.QUICK.filter(n=>!FR.has(n)).map(n=>`<button type="button" class="btn sm" data-fr="q" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div></details></section>`;
+ if(M.length)h+=`<section class="card"><h3 style="margin:0 0 6px">👨‍🍳 You can make</h3>${M.map(x=>`<button type="button" class="btn wide" style="text-align:left;margin:4px 0" data-rcp="${x.r[0]}" data-s="${x.r[1]==='d'?Math.max(1,Math.ceil(MP.st().ppl)):1}">${x.r[2]} ${esc(x.r[3])}<span class="sub" style="display:block">${x.miss.length?'Need: '+esc(x.miss.join(', ')):'✅ You have everything'}</span></button>`).join('')}</section>`;
+ h+=`<section class="card"><h3 style="margin:0 0 6px">In your kitchen (${L.length})</h3>${L.map(x=>`<div class="row sp" style="gap:8px;margin:6px 0;flex-wrap:nowrap"><span>${esc(x.n)} ${tag(x.d)}</span><button type="button" class="btn sm" data-fr="del" data-id="${x.id}">Used up</button></div>`).join('')||'<p class="sub">Nothing added yet.</p>'}</section>`;
+ $('view').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;const F=FR.st(),a=b.dataset.fr;
+ if(a==='add'){const n=($('frn').value||'').trim();if(!n){toast('Type the food');return}const k=Object.keys(MP.ING).find(x=>x.toLowerCase()===n.toLowerCase())||n;F.items.push({id:'f'+Date.now().toString(36),n:k,d:$('frd').value||null});toast(k+' added')}
+ else if(a==='q'){F.items.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:b.dataset.n,d:null});toast(b.dataset.n+' added')}
+ else if(a==='del')F.items=F.items.filter(x=>x.id!==b.dataset.id);
+ save();const y=scrollY;rFoodTab();scrollTo(0,y)});
+
+/* ---------- WEEK REPORT ---------- */
+const WR={};
+WR.get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+WR.calc=off=>{const k=today(),w0=GR.addD(k,-dow()-7*(off||0)),w1=GR.addD(w0,6),inW=d=>typeof d==='string'&&d.slice(0,10)>=w0&&d.slice(0,10)<=w1;
+ const G=WR.get('goalgym-v1'),Q=WR.get('yil-quiz-v1'),g=GR.st(),r={w0,w1};
+ r.gym=(G.sessions||[]).filter(s=>inW(s.d)).length;r.gymT=G.days||3;r.vol=(G.sessions||[]).filter(s=>inW(s.d)).reduce((a,s)=>a+(+s.vol||0),0);r.cardio=(G.cardio||[]).filter(c=>inW(c.d)).length;
+ r.study=((g.study||{}).log||[]).filter(x=>inW(x.d)).reduce((a,x)=>a+x.m,0);r.studyG=((g.study||{}).goal||5)*60;
+ r.quiz=(Q.hist||[]).filter(h=>inW(h.d)).reduce((a,h)=>a+(+h.n||0),0);
+ let ok=0,all=0;for(let i=0;i<7;i++){const d=GR.addD(w0,i);if(d>k)break;const dd=new Date(d+'T12:00'),L=(st.tasks||[]).filter(t=>t.on!==false&&t.days.includes(dow(dd))),dn=st.done[d]||{};all+=L.length;ok+=L.filter(t=>dn[t.id]).length}r.tasks=all?Math.round(ok/all*100):0;
+ r.habit=Object.values(g.habits||{}).reduce((a,h)=>a+Object.keys(h.done||{}).filter(inW).length,0);r.bfast=Object.keys((st.bfs||{}).done||{}).filter(inW).length;
+ r.nsd=Object.keys(g.nsd||{}).filter(inW).length;r.dad=(g.dad||[]).filter(x=>inW(x.d)).length;
+ r.pot=((st.house||{}).log||[]).filter(x=>inW(x.d)).reduce((a,x)=>a+(+x.a||0),0);
+ r.stars=Object.entries((st.kids||{}).done||{}).filter(([d])=>inW(d)).reduce((a,[,o])=>a+Object.values(o).filter(Boolean).length,0);
+ const tips=[];if(r.gym<r.gymT)tips.push(`🏋️ You did ${r.gym} of ${r.gymT} gym sessions. Next week, book them in your calendar like meetings – Tue, Thu, Sat.`);
+ if(r.study<r.studyG)tips.push(`⏱️ ${Math.round(r.study/60*10)/10} of ${r.studyG/60} study hours. Try one 25-minute focus block straight after work, before the sofa.`);
+ if(!r.dad)tips.push('👨‍👦 No dad time logged – pick this week’s idea in Habits → Dad time and put it in the diary for Saturday.');
+ if(r.tasks<60)tips.push(`📅 ${r.tasks}% of routine tasks ticked. Turn off the reminders you don’t really use, so the important ones stand out.`);
+ if(r.nsd<2)tips.push('💷 Aim for 2–3 no-spend days next week – take lunch and a drink from home.');
+ if(r.bfast<3)tips.push('🥣 Breakfast swap: boil 6 eggs on Sunday so a good breakfast takes 1 minute.');
+ r.tip=tips[0]||'🌟 Strong week across the board. Keep the same plan – consistency beats intensity.';r.more=tips.slice(1,3);return r};
+function grReport(){const off=GR.rep||0,r=WR.calc(off),f=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ const row=(i,l,v,ok)=>`<div class="row sp" style="margin:7px 0;gap:8px"><span>${i} ${l}</span><b style="color:${ok?'#2e9d5b':'inherit'}">${v}</b></div>`;
+ return`<section class="card"><div class="row sp"><h3 style="margin:0">📊 Your week</h3><div class="row" style="gap:4px"><button type="button" class="btn sm" data-gr="rprev">◀</button>${off?'<button type="button" class="btn sm" data-gr="rnext">▶</button>':''}</div></div><p class="sub">${f(r.w0)} – ${f(r.w1)}${off?'':' (this week so far)'}</p>
+ ${row('🏋️','Gym sessions',r.gym+' / '+r.gymT,r.gym>=r.gymT)}${r.vol?row('💪','Weight lifted',Math.round(r.vol).toLocaleString('en-GB')+' kg'):''}${row('🏃','Cardio',r.cardio)}
+ ${row('⏱️','Study',Math.floor(r.study/60)+'h '+r.study%60+'m / '+r.studyG/60+'h',r.study>=r.studyG)}${row('📝','Quiz questions',r.quiz)}
+ ${row('📅','Routine tasks ticked',r.tasks+'%',r.tasks>=80)}${row('🌱','Habit days',r.habit)}${row('🥣','Good breakfasts',r.bfast)}
+ ${row('💷','No-spend days',r.nsd,r.nsd>=2)}${row('🏠','Added to house pot','£'+r.pot.toFixed(0),r.pot>0)}${row('👨‍👦','Dad time',r.dad,r.dad>0)}${row('⭐','Elijah’s stars',r.stars)}</section>
+ <section class="card"><h3 style="margin:0 0 6px">🎯 One thing for next week</h3><p style="margin:0">${esc(r.tip)}</p>${r.more.length?`<details class="mprec"><summary>More ideas</summary>${r.more.map(t=>`<p class="sub">${esc(t)}</p>`).join('')}</details>`:''}</section>
+ <section class="card"><button type="button" class="btn wide" data-gr="rshare">📤 Share my week</button></section>`}
+
+/* ---------- ELIJAH'S STAR CHART ---------- */
+const KS={};
+KS.st=()=>{if(!st.kids)st.kids={tasks:[['🦷','Brush teeth – morning'],['🦷','Brush teeth – bedtime'],['📖','Read a book'],['🧸','Tidy up toys'],['👕','Get dressed by myself'],['🤝','Help at home']],done:{},reward:{t:'Trip to the park café',n:30},spent:0,edit:false};return st.kids};
+KS.total=()=>{const K=KS.st();return Object.values(K.done).reduce((a,o)=>a+Object.values(o).filter(Boolean).length,0)};
+function grKids(){const K=KS.st(),k=today(),D=K.done[k]||{},tot=KS.total(),have=tot-K.spent,need=+K.reward.n||30,pct=Math.min(100,Math.round(have/need*100));
+ let h=`<section class="card" style="text-align:center"><h3 style="margin:0">⭐ Elijah’s star chart</h3><div style="font-size:54px;font-weight:900;margin:6px 0">⭐ ${have}</div><p class="sub" style="margin:0">stars to spend · ${tot} earned in total</p>
+ <p style="margin:10px 0 4px"><b>🎁 ${esc(K.reward.t)}</b> – ${need} stars</p><div class="prog"><i style="width:${pct}%;background:#e0a100"></i></div>
+ ${have>=need?`<button type="button" class="btn pri wide" style="margin-top:10px" data-ks="claim">🎉 Reward earned – give it!</button>`:`<p class="sub">${need-have} more stars to go</p>`}</section>
+ <section class="card"><h3 style="margin:0 0 6px">Today</h3>${K.tasks.map((t,i)=>`<button type="button" data-ks="t" data-i="${i}" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:6px 0;border-radius:14px;border:2px solid ${D[i]?'#e0a100':'#ddd'};background:${D[i]?'#fff4cc':'transparent'};font:inherit;font-size:18px;text-align:left;color:inherit;cursor:pointer"><span style="font-size:28px">${t[0]}</span><span style="flex:1">${esc(t[1])}</span><span style="font-size:30px">${D[i]?'⭐':'☆'}</span></button>`).join('')}</section>`;
+ const wk=[...Array(7)].map((_,i)=>{const d=GR.addD(k,i-6);return[d,Object.values(K.done[d]||{}).filter(Boolean).length]});
+ h+=`<section class="card"><h3 style="margin:0 0 6px">Last 7 days</h3><div style="display:flex;justify-content:space-between;text-align:center">${wk.map(([d,n])=>`<div><div style="font-size:20px;font-weight:800">${n}</div><span class="sub">${['M','T','W','T','F','S','S'][dow(new Date(d+'T12:00'))]}</span></div>`).join('')}</div></section>`;
+ h+=`<section class="card"><button type="button" class="btn wide" data-ks="edit">${K.edit?'✓ Done editing':'✏️ Change jobs & reward'}</button>${K.edit?`<label class="sub" style="display:block;margin-top:8px">Reward<input class="in" id="ksr" value="${esc(K.reward.t)}"></label><label class="sub">Stars needed<input class="in" id="ksn" type="number" inputmode="numeric" value="${need}"></label>
+ <p class="sub" style="margin-top:8px">Jobs (one per line, emoji first if you like)</p><textarea class="in" id="kst" rows="7">${esc(K.tasks.map(t=>t[0]+' '+t[1]).join('\n'))}</textarea><button type="button" class="btn pri wide" style="margin-top:8px" data-ks="save">Save</button><p class="sub">Tip: praise the effort straight away when he gets a star – that’s what builds the habit.</p>`:''}</section>`;
+ return h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(!b)return;const K=KS.st(),a=b.dataset.ks,k=today();
+ if(a==='t'){const i=b.dataset.i;K.done[k]=K.done[k]||{};K.done[k][i]=!K.done[k][i];if(K.done[k][i]){toast('⭐ Star earned! Well done Elijah!');try{navigator.vibrate&&navigator.vibrate(60)}catch(err){}}}
+ else if(a==='claim'){K.spent+= +K.reward.n||30;toast('🎉 Enjoy the reward!')}
+ else if(a==='edit')K.edit=!K.edit;
+ else if(a==='save'){const L=($('kst').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>{const m=x.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);return m?[m[1],m[2]||m[1]]:['⭐',x]});if(L.length)K.tasks=L;K.reward={t:($('ksr').value||'').trim()||'A treat',n:Math.max(1,+$('ksn').value||30)};K.edit=false;toast('Saved')}
+ save();const y=scrollY;rGrow();scrollTo(0,y)});
+
+/* ---------- EMERGENCY INFO ---------- */
+const SOS={};
+SOS.st=()=>{if(!st.sos)st.sos={contacts:[],gp:'',gpTel:'',addr:'',med:'',edit:false};return st.sos};
+SOS.tel=t=>String(t||'').replace(/[^\d+]/g,'');
+function rSos(){const S=SOS.st();
+ let h=`<section class="card"><h2>🆘 Emergency info</h2><p class="sub">Everything you need fast, saved only on this phone.</p>
+ <div class="hs2"><a class="btn pri" style="text-align:center;text-decoration:none;background:#c0392b;border-color:#c0392b;font-size:20px" href="tel:999">📞 999</a><a class="btn" style="text-align:center;text-decoration:none;font-size:20px" href="tel:111">📞 NHS 111</a></div>
+ <p class="sub" style="margin-top:6px">999 for life-threatening emergencies. 111 when you need medical help fast but it’s not an emergency.</p></section>
+ <section class="card"><h3 style="margin:0 0 6px">👨‍👩‍👦 Family & contacts</h3>${S.contacts.map((c,i)=>`<div class="row sp" style="margin:8px 0;gap:8px;flex-wrap:nowrap"><span><b>${esc(c.n)}</b>${c.r?` <span class="sub">· ${esc(c.r)}</span>`:''}</span><span class="row" style="gap:4px;flex-wrap:nowrap">${c.t?`<a class="btn sm" style="text-decoration:none" href="tel:${SOS.tel(c.t)}">📞 Call</a>`:''}${S.edit?`<button type="button" class="btn sm" data-sos="cdel" data-i="${i}">✕</button>`:''}</span></div>`).join('')||'<p class="sub">Add your partner, family and a neighbour.</p>'}
+ ${S.edit?`<div class="hs2" style="margin-top:8px"><input class="in" id="scn" placeholder="Name"><input class="in" id="scr" placeholder="e.g. Partner, Mum"></div><input class="in" id="sct" type="tel" placeholder="Phone number" style="margin-top:6px"><button type="button" class="btn wide" style="margin-top:6px" data-sos="cadd">+ Add contact</button>`:''}</section>
+ <section class="card"><h3 style="margin:0 0 6px">🏥 Doctor & home</h3>${S.edit?`<label class="sub">GP surgery<input class="in" id="sgp" value="${esc(S.gp)}"></label><label class="sub">GP phone<input class="in" id="sgt" type="tel" value="${esc(S.gpTel)}"></label><label class="sub">Home address (to read out to 999)<textarea class="in" id="sad" rows="2">${esc(S.addr)}</textarea></label><label class="sub">Medical notes – allergies, medicines, blood group (yours and family)<textarea class="in" id="smd" rows="3">${esc(S.med)}</textarea></label>`:`
+ <p style="margin:4px 0"><b>GP:</b> ${esc(S.gp)||'<span class="sub">not added</span>'} ${S.gpTel?`<a class="btn sm" style="text-decoration:none" href="tel:${SOS.tel(S.gpTel)}">📞</a>`:''}</p><p style="margin:4px 0;white-space:pre-wrap"><b>Address:</b> ${esc(S.addr)||'<span class="sub">not added</span>'}</p><p style="margin:4px 0;white-space:pre-wrap"><b>Medical notes:</b> ${esc(S.med)||'<span class="sub">none</span>'}</p>`}
+ <button type="button" class="btn ${S.edit?'pri':''} wide" style="margin-top:8px" data-sos="edit">${S.edit?'✓ Save':'✏️ Edit'}</button></section>
+ <section class="card"><h3 style="margin:0 0 6px">⚠️ What to do</h3>
+ <details class="mprec"><summary>🔥 Fire</summary><p class="sub">Get everyone out, close doors behind you, don’t stop for belongings. Call 999 from outside. Never go back in.</p></details>
+ <details class="mprec"><summary>💨 Gas smell</summary><p class="sub">No switches, flames or phones near it. Open windows, turn off gas at the meter if safe, go outside and call the National Gas emergency line: <a href="tel:08001119999">0800 111 999</a>.</p></details>
+ <details class="mprec"><summary>⚡ Power cut</summary><p class="sub">Call <a href="tel:105">105</a> (free) to report it or check when it’s back. Keep a torch and charged power bank at home.</p></details>
+ <details class="mprec"><summary>💧 Water leak or burst pipe</summary><p class="sub">Turn off the stopcock (often under the kitchen sink), switch off electrics near the water, and call your landlord or a plumber.</p></details>
+ <details class="mprec"><summary>🩺 Someone collapses</summary><p class="sub">Call 999 and put it on speaker – the call handler will talk you through CPR. If not breathing: push hard and fast in the centre of the chest, 2 per second. Ask for a defibrillator.</p></details>
+ <details class="mprec"><summary>🚗 Car accident</summary><p class="sub">Stop, hazard lights on, get people safe behind the barrier. Call 999 if anyone is hurt or the road is blocked. Swap names, addresses, insurance and registration. Take photos.</p></details></section>`;
+ $('view').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sos]');if(!b)return;const S=SOS.st(),a=b.dataset.sos;
+ if(a==='edit'){if(S.edit){S.gp=$('sgp').value.trim();S.gpTel=$('sgt').value.trim();S.addr=$('sad').value.trim();S.med=$('smd').value.trim();toast('Saved on this phone')}S.edit=!S.edit}
+ else if(a==='cadd'){const n=$('scn').value.trim(),t=$('sct').value.trim();if(!n||!t){toast('Add a name and phone number');return}S.contacts.push({n,r:$('scr').value.trim(),t})}
+ else if(a==='cdel')S.contacts.splice(+b.dataset.i,1);
+ save();const y=scrollY;rSos();scrollTo(0,y)});
 /* ---------- BF_SWAP: breakfast swap, step by step ---------- */
 const BF=[
  {t:'Add, don’t take away',goal:7,d:'Keep your coffee, but max 2 cookies – and add one real food next to them.',ideas:['🍌 Banana','🍎 Apple','🥜 Handful of nuts']},
