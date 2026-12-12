@@ -102,5 +102,6 @@ function bkLoad(f){const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;if(b.dataset.bk==='save')bkAll();else $('bkfile').click()});
 document.addEventListener('change',e=>{if(e.target.id==='bkfile'&&e.target.files[0]){bkLoad(e.target.files[0]);e.target.value=''}});
 </script>
+<script id="autoupd">if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});const up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});addEventListener('load',()=>setTimeout(up,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}</script>
 </body>
 </html>
