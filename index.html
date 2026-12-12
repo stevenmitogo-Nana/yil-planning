@@ -1920,8 +1920,8 @@ function grNsd(){const g=GR.st(),k=today(),m=k.slice(0,7),y=+m.slice(0,4),mo=+m.
  <div class="stats" style="margin:8px 0"><div><b>${n}</b><span class="sub">days this month</span></div><div><b>${GR.gbp(saved)}</b><span class="sub">kept (estimate)</span></div><div><b>${GR.gbp(moved)}</b><span class="sub">moved to deposit</span></div></div>${cal}
  <label class="sub" style="display:block;margin-top:10px">On a normal day I spend about £ <input class="in" type="number" inputmode="decimal" style="width:80px;display:inline-block" data-grn="avg" value="${avg}"> on extras</label>
  ${left>=1?`<button type="button" class="btn pri wide" style="margin-top:8px" data-gr="nsmove" data-v="${left}">🏠 Move ${GR.gbp(left)} to my house deposit pot</button><p class="sub">Do the real transfer in your bank too – this only records it in the Goals tab.</p>`:''}</section>`}
-function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['study','⏱️ Study'],['report','📊 Week'],['kids','⭐ Elijah'],['es','🇪🇸 Spanish'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
- $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+grReviewCard(true)+grReviewHist()+'<section class="card"><p class="sub">The checklist and review also appear on the Today screen from 19:00, and the 20:45 reminder tells you when to do them.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd,study:grStudy,report:grReport,kids:grKids,es:grSpanish}[GR.view])()}
+function rGrow(){GR.st();const V=[['habits','🌱 Habits'],['study','⏱️ Study'],['report','📊 Week'],['kids','⭐ Elijah'],['es','🇬🇶 Fang'],['prep','🌙 Evening'],['lunch','🥪 Lunch'],['dad','👨‍👦 Dad time'],['nsd','💷 No-spend']];
+ $('view').innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${V.map(([v,l])=>`<button type="button" class="btn sm ${GR.view===v?'pri':''}" data-grv="${v}">${l}</button>`).join('')}</div>`+({habits:grHabits,prep:()=>grPrepCard(true)+grReviewCard(true)+grReviewHist()+'<section class="card"><p class="sub">The checklist appears on the Today screen from 19:00 and the evening review from 20:00. The 20:45 reminder tells you when to do them.</p></section>',lunch:grLunch,dad:grDad,nsd:grNsd,study:grStudy,report:grReport,kids:grKids,es:grFang}[GR.view])()}
 function grToday(){try{const g=GR.st(),k=today();let h=grFirstCard()+grPrepCard(false)+grReviewCard(false);
  const on=Object.keys(GR.H).filter(id=>g.habits[id]&&!g.habits[id].off);
  if(on.length)h+=`<section class="card"><div class="row sp"><h3 style="margin:0">🌱 Today’s habits</h3><button type="button" class="btn sm" data-tab="grow">Open</button></div>${on.map(id=>{const H=GR.H[id],x=g.habits[id],w=Math.min(3,GR.week(x));return`<div class="row sp" style="margin:6px 0;gap:8px"><span>${H.i} ${esc(GR.week(x)>3?H.n:H.w[w][0])}</span><button type="button" class="btn sm ${x.done[k]?'pri':''}" data-gr="htick" data-id="${id}">${x.done[k]?'✓':'Tick'}</button></div>`}).join('')}</section>`;
@@ -2139,7 +2139,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sos]');if(
 const RV={};
 RV.st=()=>{if(!st.review)st.review={};return st.review};
 RV.MOODS=['😞','😕','😐','🙂','😄'];
-function grReviewCard(force){const k=today(),hr=new Date().getHours();if(!force&&hr<19)return'';const R=RV.st()[k]||{},L=todays(),dn=st.done[k]||{},n=L.filter(t=>dn[t.id]).length;
+function grReviewCard(force){const k=today(),hr=new Date().getHours();if(!force&&hr<20)return'';const R=RV.st()[k]||{},L=todays(),dn=st.done[k]||{},n=L.filter(t=>dn[t.id]).length;
  const todo=(st.todos||[]).filter(x=>x.done&&x.doneAt===k).length;
  return`<section class="card"><div class="row sp"><h3 style="margin:0">📝 Evening review</h3>${R.saved?'<span class="sub">✓ saved</span>':''}</div>
  <p class="sub" style="margin:4px 0 8px">Today: ${n} of ${L.length} routine tasks done${(GR.st().nsd||{})[k]?' · 💷 no-spend day':''}${Object.values(GR.st().habits||{}).some(h=>h.done&&h.done[k])?' · 🌱 habit ticked':''}</p>
@@ -2157,49 +2157,62 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!
  else if(b.dataset.rv==='save'){keep();R[k].saved=1;toast(R[k].first?'Saved – you’ll see “'+R[k].first.slice(0,30)+'” first thing tomorrow':'Day saved 🌙')}
  save();const y=scrollY;tab==='grow'?rGrow():rToday();scrollTo(0,y)});
 
-/* ---------- SPANISH FOR ELIJAH ---------- */
-const ESP={view:'learn',cat:'colours',q:null,score:0};
-ESP.W={colours:['🎨 Colours',[['🔴','rojo','red'],['🔵','azul','blue'],['🟢','verde','green'],['🟡','amarillo','yellow'],['🟠','naranja','orange'],['🟣','morado','purple'],['🩷','rosa','pink'],['⚫','negro','black'],['⚪','blanco','white'],['🟤','marrón','brown']]],
- animals:['🐶 Animals',[['🐶','el perro','dog'],['🐱','el gato','cat'],['🐮','la vaca','cow'],['🐴','el caballo','horse'],['🐷','el cerdo','pig'],['🦆','el pato','duck'],['🦁','el león','lion'],['🐘','el elefante','elephant'],['🐵','el mono','monkey'],['🐟','el pez','fish'],['🐦','el pájaro','bird'],['🐑','la oveja','sheep']]],
- food:['🍎 Food',[['🍎','la manzana','apple'],['🍌','el plátano','banana'],['🍞','el pan','bread'],['🥛','la leche','milk'],['💧','el agua','water'],['🥚','el huevo','egg'],['🧀','el queso','cheese'],['🍓','la fresa','strawberry'],['🍚','el arroz','rice'],['🍗','el pollo','chicken'],['🍪','la galleta','biscuit'],['🍊','la naranja','orange']]],
- family:['👨‍👩‍👦 Family',[['👩','mamá','mummy'],['👨','papá','daddy'],['👵','la abuela','grandma'],['👴','el abuelo','grandad'],['👦','el hermano','brother'],['👧','la hermana','sister'],['👶','el bebé','baby'],['👩‍🦱','la tía','aunt'],['👨‍🦱','el tío','uncle'],['🧒','el primo','cousin']]],
- numbers:['🔢 Numbers',[['1️⃣','uno','one'],['2️⃣','dos','two'],['3️⃣','tres','three'],['4️⃣','cuatro','four'],['5️⃣','cinco','five'],['6️⃣','seis','six'],['7️⃣','siete','seven'],['8️⃣','ocho','eight'],['9️⃣','nueve','nine'],['🔟','diez','ten']]],
- body:['🖐️ Body',[['🙂','la cabeza','head'],['✋','la mano','hand'],['🦶','el pie','foot'],['👀','los ojos','eyes'],['👃','la nariz','nose'],['👄','la boca','mouth'],['👂','las orejas','ears'],['💇','el pelo','hair']]],
- hello:['👋 Hello & please',[['👋','hola','hello'],['🙋','adiós','goodbye'],['🙏','por favor','please'],['😊','gracias','thank you'],['🌞','buenos días','good morning'],['🌙','buenas noches','good night'],['❤️','te quiero','I love you'],['🤗','¿cómo estás?','how are you?']]]};
-ESP.st=()=>{const K=KS.st();if(!K.es)K.es={best:0,mine:[['👋','Mbolo','hello (Fang)'],['😊','Akiba','thank you (Fang)']]};return K.es};
-ESP.say=(t,lang)=>{try{const s=window.speechSynthesis;if(!s){toast('No voice on this phone');return}s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/^¿|\?$/g,''));u.lang=lang||'es-ES';u.rate=.85;const v=s.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith((lang||'es-ES').slice(0,2)));if(v)u.voice=v;s.speak(u)}catch(e){}};
-ESP.newQ=()=>{const all=ESP.W[ESP.cat][1],a=all[Math.floor(Math.random()*all.length)],opts=[a];while(opts.length<4&&opts.length<all.length){const o=all[Math.floor(Math.random()*all.length)];if(!opts.includes(o))opts.push(o)}opts.sort(()=>Math.random()-.5);ESP.q={a,opts,done:false};setTimeout(()=>ESP.say(a[1]),250)};
-function grSpanish(){const E=ESP.st(),C=ESP.W[ESP.cat]||ESP.W.colours;
- let h=`<section class="card"><h3 style="margin:0 0 4px">🇪🇸 Spanish for Elijah</h3><p class="sub">Tap a picture to hear the word. Then play the game together – he listens and taps the right picture.</p>
- <div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(ESP.W).map(([k,v])=>`<button type="button" class="btn sm ${ESP.cat===k?'pri':''}" data-es="cat" data-v="${k}">${v[0]}</button>`).join('')}<button type="button" class="btn sm ${ESP.cat==='mine'?'pri':''}" data-es="cat" data-v="mine">🇬🇶 Our words</button></div>
- <div class="row" style="gap:6px;margin-top:10px"><button type="button" class="btn ${ESP.view==='learn'?'pri':''}" data-es="view" data-v="learn">👀 Learn</button>${ESP.cat!=='mine'?`<button type="button" class="btn ${ESP.view==='play'?'pri':''}" data-es="view" data-v="play">🎮 Play</button>`:''}</div></section>`;
- if(ESP.cat==='mine'){h+=`<section class="card"><p class="sub">Words from home – Fang, Bubi or family words. Tap to see them (the phone can’t speak Fang, so say them yourself!).</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${E.mine.map((w,i)=>`<div style="border:1px solid #ddd;border-radius:14px;padding:12px;text-align:center"><div style="font-size:34px">${esc(w[0])}</div><b style="font-size:19px">${esc(w[1])}</b><div class="sub">${esc(w[2])}</div><button type="button" class="del" data-es="mdel" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}</div>
- <div class="hs2" style="margin-top:10px"><input class="in" id="esw" placeholder="Word, e.g. Mbolo"><input class="in" id="esm" placeholder="Meaning"></div><input class="in" id="ese" placeholder="Emoji (optional)" maxlength="4" style="margin-top:6px"><button type="button" class="btn wide" style="margin-top:6px" data-es="madd">+ Add a word</button></section>`;return h}
- if(ESP.view==='learn'){h+=`<section class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${C[1].map((w,i)=>`<button type="button" data-es="say" data-i="${i}" style="border:1px solid #ddd;border-radius:16px;padding:14px 8px;background:transparent;color:inherit;font:inherit;cursor:pointer"><div style="font-size:44px;line-height:1.1">${w[0]}</div><b style="font-size:20px;display:block;margin-top:4px">${esc(w[1])}</b><span class="sub">${esc(w[2])}</span></button>`).join('')}</div></section>`;return h}
- if(!ESP.q)ESP.newQ();const Q=ESP.q;
- h+=`<section class="card" style="text-align:center"><p class="sub" style="margin:0">Score ${ESP.score} · best ${E.best}</p><button type="button" class="btn pri" style="font-size:22px;margin:10px 0" data-es="again">🔊 Listen</button>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${Q.opts.map((o,i)=>`<button type="button" data-es="pick" data-i="${i}" style="font-size:54px;padding:16px 0;border-radius:18px;border:3px solid ${Q.done&&o===Q.a?'#2e9d5b':'#ddd'};background:${Q.done&&o===Q.a?'#e6f6ec':'transparent'};cursor:pointer">${o[0]}</button>`).join('')}</div>
- ${Q.done?`<p style="font-size:20px;margin:10px 0 4px"><b>${esc(Q.a[1])}</b> = ${esc(Q.a[2])}</p><button type="button" class="btn wide" data-es="next">Next ▶</button>`:''}</section>`;return h}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-es]');if(!b)return;const a=b.dataset.es,E=ESP.st();
- if(a==='cat'){ESP.cat=b.dataset.v;ESP.q=null;if(ESP.cat==='mine')ESP.view='learn'}
- else if(a==='view'){ESP.view=b.dataset.v;ESP.q=null}
- else if(a==='say'){const w=ESP.W[ESP.cat][1][+b.dataset.i];ESP.say(w[1]);return}
- else if(a==='again'){ESP.say(ESP.q.a[1]);return}
- else if(a==='pick'){const Q=ESP.q;if(Q.done)return;const o=Q.opts[+b.dataset.i];if(o===Q.a){Q.done=true;ESP.score++;if(ESP.score>E.best){E.best=ESP.score;save()}ESP.say('¡Muy bien!');toast('⭐ ¡Muy bien!')}else{ESP.say('No, otra vez');try{navigator.vibrate&&navigator.vibrate(80)}catch(err){}b.style.opacity='.3';return}}
- else if(a==='next')ESP.newQ();
- else if(a==='madd'){const w=$('esw').value.trim(),m=$('esm').value.trim();if(!w){toast('Type the word');return}E.mine.push([$('ese').value.trim()||'💬',w,m]);save()}
- else if(a==='mdel'){E.mine.splice(+b.dataset.i,1);save()}
+/* ---------- FANG FOR ELIJAH (dad's own words + voice) ---------- */
+const FG={view:'learn',cat:'hello',edit:false,q:null,score:0,rec:null,urls:{}};
+FG.C={hello:['👋 Hello & please',[['👋','hello'],['🙋','goodbye'],['🙏','please'],['😊','thank you'],['🌞','good morning'],['🌙','good night'],['❤️','I love you'],['🤗','how are you?']]],
+ family:['👨‍👩‍👦 Family',[['👩','mummy'],['👨','daddy'],['👵','grandma'],['👴','grandad'],['👦','brother'],['👧','sister'],['👶','baby'],['👩‍🦱','aunt'],['👨‍🦱','uncle'],['🧒','cousin']]],
+ animals:['🐶 Animals',[['🐶','dog'],['🐱','cat'],['🐔','chicken'],['🐐','goat'],['🐘','elephant'],['🐒','monkey'],['🐟','fish'],['🐦','bird'],['🐍','snake'],['🐊','crocodile']]],
+ food:['🍌 Food',[['🍌','banana / plantain'],['🥜','groundnut'],['🍠','cassava'],['🍚','rice'],['🐟','fish (to eat)'],['🍗','chicken (to eat)'],['💧','water'],['🥛','milk'],['🍞','bread'],['🥚','egg']]],
+ body:['🖐️ Body',[['🙂','head'],['✋','hand'],['🦶','foot'],['👀','eyes'],['👃','nose'],['👄','mouth'],['👂','ears'],['🦷','teeth']]],
+ numbers:['🔢 Numbers',[['1️⃣','one'],['2️⃣','two'],['3️⃣','three'],['4️⃣','four'],['5️⃣','five'],['6️⃣','six'],['7️⃣','seven'],['8️⃣','eight'],['9️⃣','nine'],['🔟','ten']]],
+ home:['🏠 Home & everyday',[['🏠','house'],['🚪','door'],['🛏️','bed / sleep'],['🍽️','eat'],['🥤','drink'],['🚶','come here'],['🪑','sit down'],['👏','well done!']]]};
+FG.st=()=>{const K=KS.st();if(!K.fang)K.fang={w:{'hello:hello':'Mbolo','hello:thank you':'Akiba'},a:{},best:0};return K.fang};
+FG.k=(c,i)=>c+':'+FG.C[c][1][i][1];
+FG.db=()=>new Promise((ok,no)=>{const r=indexedDB.open('yil-fang-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+FG.put=(k,blob)=>FG.db().then(d=>new Promise(ok=>{const t=d.transaction('a','readwrite');t.objectStore('a').put(blob,k);t.oncomplete=ok}));
+FG.getA=k=>FG.db().then(d=>new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}));
+FG.delA=k=>FG.db().then(d=>new Promise(ok=>{const t=d.transaction('a','readwrite');t.objectStore('a').delete(k);t.oncomplete=ok}));
+FG.play=async k=>{const F=FG.st();if(!F.a[k]){const w=F.w[k];toast(w?'Say it: '+w+' – tap ✏️ to record your voice':'No word yet – tap ✏️ Add words');return}try{let u=FG.urls[k];if(!u){const b=await FG.getA(k);if(!b){toast('Recording not found – record it again');return}u=FG.urls[k]=URL.createObjectURL(b)}new Audio(u).play().catch(()=>{})}catch(e){}};
+FG.record=async(k,btn)=>{if(FG.rec){FG.rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording isn’t available on this phone');return}
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Allow the microphone for this app to record');return}
+ const r=new MediaRecorder(s),ch=[];FG.rec=r;btn.textContent='⏹️ Stop';btn.classList.add('pri');
+ r.ondataavailable=e=>ch.push(e.data);r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());FG.rec=null;const b=new Blob(ch,{type:r.mimeType||'audio/webm'});if(b.size<500){toast('Too short – try again');rGrow();return}await FG.put(k,b);if(FG.urls[k]){URL.revokeObjectURL(FG.urls[k]);delete FG.urls[k]}FG.st().a[k]=1;save();toast('Recorded 🎙️');const y=scrollY;rGrow();scrollTo(0,y)};
+ r.start();setTimeout(()=>{if(r.state==='recording')r.stop()},5000)};
+FG.ready=c=>FG.C[c][1].map((x,i)=>i).filter(i=>{const F=FG.st(),k=FG.k(c,i);return F.a[k]||F.w[k]});
+FG.newQ=()=>{const R=FG.ready(FG.cat);if(R.length<4){FG.q=null;return}const a=R[Math.floor(Math.random()*R.length)],o=[a];while(o.length<4){const x=R[Math.floor(Math.random()*R.length)];if(!o.includes(x))o.push(x)}o.sort(()=>Math.random()-.5);FG.q={a,o,done:false};setTimeout(()=>FG.play(FG.k(FG.cat,a)),250)};
+function grFang(){const F=FG.st(),C=FG.C[FG.cat],c=FG.cat;
+ let h=`<section class="card"><h3 style="margin:0 0 4px">🇬🇶 Fang for Elijah</h3><p class="sub">Teach him Fang in your own voice. Tap ✏️, type the Fang word under each picture and record yourself saying it. Then he taps a picture to hear you – or plays the game.</p>
+ <div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(FG.C).map(([k,v])=>`<button type="button" class="btn sm ${c===k?'pri':''}" data-fg="cat" data-v="${k}">${v[0]}</button>`).join('')}</div>
+ <div class="row" style="gap:6px;margin-top:10px"><button type="button" class="btn ${FG.view==='learn'&&!FG.edit?'pri':''}" data-fg="view" data-v="learn">👀 Learn</button><button type="button" class="btn ${FG.view==='play'?'pri':''}" data-fg="view" data-v="play">🎮 Play</button><button type="button" class="btn ${FG.edit?'pri':''}" data-fg="edit">✏️ Add words</button></div></section>`;
+ if(FG.edit){h+=`<section class="card"><p class="sub">Type the word, then tap 🎙️ and say it (up to 5 seconds). Saved only on this phone.</p>${C[1].map((w,i)=>{const k=FG.k(c,i);return`<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><span style="font-size:30px;width:40px;text-align:center">${w[0]}</span><div style="flex:1"><span class="sub">${esc(w[1])}</span><input class="in" data-fgw="${esc(k)}" value="${esc(F.w[k]||'')}" placeholder="Fang word"></div><button type="button" class="btn sm ${F.a[k]?'':''}" data-fg="rec" data-k="${esc(k)}">${F.a[k]?'🎙️ Redo':'🎙️ Record'}</button>${F.a[k]?`<button type="button" class="btn sm" data-fg="hear" data-k="${esc(k)}" aria-label="Play">▶</button>`:''}</div>`}).join('')}<p class="sub">${c==='hello'?'Mbolo and Akiba are filled in to start – change them if your family says them differently.':''}</p></section>`;return h}
+ if(FG.view==='learn'){h+=`<section class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${C[1].map((w,i)=>{const k=FG.k(c,i);return`<button type="button" data-fg="say" data-k="${esc(k)}" style="border:1px solid #ddd;border-radius:16px;padding:14px 8px;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:${F.w[k]||F.a[k]?1:.45}"><div style="font-size:44px;line-height:1.1">${w[0]}</div><b style="font-size:20px;display:block;margin-top:4px">${esc(F.w[k]||'…')}</b><span class="sub">${esc(w[1])}${F.a[k]?' 🔊':''}</span></button>`}).join('')}</div></section>`;return h}
+ if(!FG.q)FG.newQ();const Q=FG.q;
+ if(!Q){h+=`<section class="card"><p>Add at least 4 words in ${esc(C[0])} first – tap ✏️ Add words. With your recordings, he hears your voice in the game.</p></section>`;return h}
+ const aw=C[1][Q.a],ak=FG.k(c,Q.a);
+ h+=`<section class="card" style="text-align:center"><p class="sub" style="margin:0">Score ${FG.score} · best ${F.best}</p><button type="button" class="btn pri" style="font-size:22px;margin:10px 0" data-fg="again">${F.a[ak]?'🔊 Listen':'🗣️ Dad, say: '+esc(F.w[ak]||'')}</button>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${Q.o.map((x,i)=>{const w=C[1][x];return`<button type="button" data-fg="pick" data-i="${i}" style="font-size:54px;padding:16px 0;border-radius:18px;border:3px solid ${Q.done&&x===Q.a?'#2e9d5b':'#ddd'};background:${Q.done&&x===Q.a?'#e6f6ec':'transparent'};cursor:pointer">${w[0]}</button>`}).join('')}</div>
+ ${Q.done?`<p style="font-size:20px;margin:10px 0 4px"><b>${esc(F.w[ak]||'')}</b> = ${esc(aw[1])}</p><button type="button" class="btn wide" data-fg="next">Next ▶</button>`:''}</section>`;return h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;const a=b.dataset.fg,F=FG.st();
+ if(a==='cat'){FG.cat=b.dataset.v;FG.q=null}
+ else if(a==='view'){FG.view=b.dataset.v;FG.edit=false;FG.q=null}
+ else if(a==='edit'){FG.edit=!FG.edit;FG.q=null}
+ else if(a==='say'||a==='hear'){FG.play(b.dataset.k);return}
+ else if(a==='rec'){FG.record(b.dataset.k,b);return}
+ else if(a==='again'){FG.play(FG.k(FG.cat,FG.q.a));return}
+ else if(a==='pick'){const Q=FG.q;if(Q.done)return;const x=Q.o[+b.dataset.i];if(x===Q.a){Q.done=true;FG.score++;if(FG.score>F.best){F.best=FG.score;save()}toast('⭐ Well done!');try{navigator.vibrate&&navigator.vibrate(60)}catch(err){}}else{b.style.opacity='.3';try{navigator.vibrate&&navigator.vibrate(80)}catch(err){}return}}
+ else if(a==='next')FG.newQ();
  const y=scrollY;rGrow();scrollTo(0,y)});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fgw;if(!k)return;const F=FG.st(),v=e.target.value.trim();if(v)F.w[k]=v;else delete F.w[k];save()});
 
 /* ---------- CUSTOMISE TODAY ---------- */
-const TC={K:[['go','🧭 Go to – app shortcuts'],['progress','📊 Today progress & streak'],['hub','🏠 YIL Hub button'],['first','🌅 First thing today'],['bf','🥣 Breakfast swap'],['prep','🌙 Ready for tomorrow (from 19:00)'],['review','📝 Evening review (from 19:00)'],['habits','🌱 Today’s habits'],['report','📊 Weekly report (Sun & Mon)'],['dad','👨‍👦 Dad time reminder'],['timeline','⏰ Today’s routine'],['todo','✅ To do today'],['coming','📅 Coming up'],['backup','💾 Backup reminder'],['goals','🎯 My goals'],['popup','🔔 Pop-up reminders']]};
+const TC={K:[['first','🌅 First thing today (mornings)'],['progress','📊 Today progress & streak'],['prep','🌙 Ready for tomorrow (from 19:00)'],['review','📝 Evening review (from 20:00)'],['todo','✅ To do today'],['timeline','⏰ Today’s routine'],['bf','🥣 Breakfast swap'],['habits','🌱 Today’s habits'],['dad','👨‍👦 Dad time reminder'],['report','📊 Weekly report (Sun & Mon)'],['coming','📅 Coming up'],['goals','🎯 My goals'],['go','🧭 Go to – app shortcuts'],['hub','🏠 YIL Hub button'],['backup','💾 Backup reminder'],['popup','🔔 Pop-up reminders']]};
 TC.st=()=>{if(!st.todayCfg)st.todayCfg={hide:{},order:null};return st.todayCfg};
 TC.key=el=>{if(el.classList.contains('qk'))return'go';if(el.classList.contains('hubbtn'))return'hub';if(el.classList.contains('kdbak'))return'backup';if(el.querySelector('.tl'))return'timeline';if(el.querySelector('[data-gr=goreport]'))return'report';if(el.querySelector('#rvb'))return'review';if(el.id==='tcbtn')return'tcbtn';
  const t=(el.textContent||'').trim();const M=[['First thing today','first'],['Breakfast swap','bf'],['Ready for tomorrow','prep'],['Today’s habits','habits'],['No dad time','dad'],['To do today','todo'],['Coming up','coming'],['My goals','goals'],['Pop-up reminders','popup']];
  for(const[s,k]of M)if(t.includes(s))return k;const h=el.querySelector('h2,h3');if(h&&/^Today/.test(h.textContent.trim()))return'progress';return null};
 TC.apply=()=>{const v=$('view');if(!v||tab!=='today')return;const C=TC.st(),ord=C.order||TC.K.map(x=>x[0]);const kids=[...v.children].map((el,i)=>({el,i,k:TC.key(el)}));
  kids.forEach(x=>{if(x.k&&C.hide[x.k])x.el.style.display='none'});
- if(C.order){kids.sort((a,b)=>{const ia=a.k?ord.indexOf(a.k):-1,ib=b.k?ord.indexOf(b.k):-1;return(ia<0?1000+a.i:ia)-(ib<0?1000+b.i:ib)});kids.forEach(x=>v.appendChild(x.el))}
+ {kids.sort((a,b)=>{const ia=a.k?ord.indexOf(a.k):-1,ib=b.k?ord.indexOf(b.k):-1;return(ia<0?1000+a.i:ia)-(ib<0?1000+b.i:ib)});kids.forEach(x=>v.appendChild(x.el))}
  if(!$('tcbtn'))v.insertAdjacentHTML('beforeend','<button type="button" class="btn wide" id="tcbtn" data-tc="open" style="margin:4px 0 12px">⚙️ Customise Today</button>')};
 TC.modal=()=>{const C=TC.st(),ord=C.order||TC.K.map(x=>x[0]),L=ord.map(k=>TC.K.find(x=>x[0]===k)).filter(Boolean);TC.K.forEach(x=>{if(!L.includes(x))L.push(x)});
  modal(`<h2 style="text-transform:uppercase;font-size:22px">Customise Today</h2><p class="sub">Switch cards on or off and move them up or down. Cards only show when they have something to say.</p>
