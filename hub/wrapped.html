@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Year – YIL Wrapped</title><meta name="theme-color" content="#141515"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.stripe{height:5px;background:linear-gradient(90deg,#e23b3b 0 25%,#2e9e4a 25% 50%,#2563c9 50% 75%,#e0a100 75%)}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 4px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#bbb;text-decoration:none;font-size:15px}h1{margin:0;font-size:24px;letter-spacing:.03em}
+main{max-width:560px;margin:0 auto;padding:8px 14px}
+.yr{display:flex;gap:6px;margin:6px 0 12px}.yr button{flex:1;padding:10px;border-radius:12px;border:1px solid #333;background:#1b1b1b;color:#fff;font:inherit;font-weight:700}.yr button.on{background:#fff;color:#111}
+.c{border-radius:22px;padding:22px 20px;margin:12px 0;position:relative;overflow:hidden}
+.c h2{margin:0 0 4px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.big{font-size:56px;font-weight:900;line-height:1;margin:8px 0 2px;letter-spacing:-.02em}.lbl{font-size:17px;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.grid b{display:block;font-size:30px;font-weight:900;line-height:1.05}.grid span{font-size:14px;opacity:.85}
+.c ol{margin:10px 0 0;padding-left:22px;font-size:17px}.c ol li{margin:4px 0}
+.emj{position:absolute;right:14px;top:10px;font-size:46px;opacity:.9}
+.hero{background:linear-gradient(135deg,#e23b3b,#e0a100)}.gym{background:linear-gradient(135deg,#b31d2b,#5b0d14)}.learn{background:linear-gradient(135deg,#2563c9,#0f2f6b)}
+.life{background:linear-gradient(135deg,#2e9e4a,#0d4a22)}.fam{background:linear-gradient(135deg,#d9467a,#6b1238)}.money{background:linear-gradient(135deg,#0e9aa7,#07434a)}.health{background:linear-gradient(135deg,#d6345c,#541024)}.end{background:linear-gradient(135deg,#1b2230,#000)}
+.note{color:#aaa;font-size:14px;text-align:center;margin:10px 6px}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:17px;margin:8px 0;cursor:pointer}
+.empty{opacity:.75;font-size:15px;margin-top:8px}
+</style></head><body>
+<div class="stripe"></div>
+<header><h1>🎉 YOUR YEAR</h1><a href="./">← YIL Hub</a></header>
+<main id="m"></main>
+<script>
+const EXN={"bsquat": "Barbell back squat", "gsquat": "Goblet squat (dumbbell)", "dbsquat": "Dumbbell squat", "legpress": "Leg press machine", "rdl": "Romanian deadlift (barbell)", "dbrdl": "Romanian deadlift (dumbbells)", "legcurl": "Seated leg curl machine", "legext": "Leg extension machine", "lunge": "Walking lunge (dumbbells)", "bwlunge": "Walking lunge (bodyweight)", "revlunge": "Reverse lunge", "stepup": "Step-up", "pistol": "Pistol squat (assisted)", "airsquat": "Air squat", "jumpsquat": "Jump squat", "hipthrust": "Barbell hip thrust", "glutebr": "Single-leg glute bridge", "bridge": "Glute bridge", "trapdl": "Trap-bar deadlift", "dbdl": "Dumbbell deadlift", "bench": "Bench press", "chestpress": "Chest press machine", "dbfloor": "Dumbbell floor press", "cablefly": "Cable fly", "pushup": "Push-up", "inclinepu": "Incline push-up", "pikepu": "Pike push-up", "hspu": "Wall handstand push-up (advanced)", "ohp": "Dumbbell shoulder press", "pushpress": "Push press (barbell)", "dbpushpress": "Dumbbell push press", "dips": "Parallel bar dips", "benchdip": "Bench / chair dips", "tricep": "Triceps pushdown (cable)", "pullup": "Pull-up (assisted if needed)", "chinup": "Chin-up", "latpull": "Lat pulldown", "invrow": "Inverted row", "cablerow": "Seated cable row", "dbrow": "One-arm dumbbell row", "facepull": "Cable face pull", "bandpa": "Band pull-apart", "curl": "Dumbbell biceps curl", "plank": "Plank", "sideplank": "Side plank", "deadbug": "Dead bug", "hollow": "Hollow hold", "hkr": "Hanging knee raise", "lyingleg": "Lying leg raise", "revcrunch": "Reverse crunch", "situp": "Sit-up", "flutter": "Flutter kicks", "superman": "Superman", "kbswing": "Kettlebell swing", "dbswing": "Dumbbell swing", "kbclean": "Kettlebell clean", "thruster": "Dumbbell thruster", "mbslam": "Ball slam", "burpee": "Burpee", "boxjump": "Box jump", "tuckjump": "Tuck jump", "mtc": "Mountain climbers", "jj": "Jumping jacks / star jumps", "rope": "Skipping rope", "run": "Run", "walk": "Incline treadmill walk", "row": "Rower", "bike": "Exercise bike / air bike", "stair": "Stair climber", "armcirc": "Arm circles", "birddog": "Bird dog", "curlup": "McGill curl-up", "pelvictilt": "Pelvic tilt", "kneechest": "Knee-to-chest stretch", "catcow": "Cat-cow", "inchworm": "Inchworm", "legswing": "Leg swings / hip circles", "hipflex": "Kneeling hip flexor stretch", "hamst": "Hamstring stretch", "fig4": "Figure-4 glute stretch", "chest": "Doorway chest stretch", "xshoulder": "Cross-body shoulder stretch", "tristretch": "Overhead triceps stretch", "mv": "kbswing", "mvh": "dbswing", "full": "legs", "upper": "push", "lower": "legs", "cardio": "cardio", "core": "core", "meat": "🍗", "fish": "🐟", "fruit": "🍎", "veg": "🥦", "drink": "🥤", "p": "💪", "c": "⚡", "f": "🫒", "m": "🔀", "search": "temu"};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const fmt=n=>Math.round(n).toLocaleString('en-GB'),gbp=v=>'£'+fmt(v);
+let Y=new Date().getFullYear();if(new Date().getMonth()===0&&new Date().getDate()<=31&&!location.hash)Y--;if(/^#\d{4}$/.test(location.hash))Y=+location.hash.slice(1);
+const inY=d=>typeof d==='string'&&d.slice(0,4)===String(Y);
+function calc(){const P=get('dailyplan-v1')||{},G=get('goalgym-v1')||{},H=get('nana-health-v1')||{},Q=get('yil-quiz-v1')||{},O=get('yil-origins-v1')||{},IS=get('yil-itc-v1')||{};const r={};
+ // gym
+ const S=(G.sessions||[]).filter(s=>inY(s.d));r.gym=S.length;r.gymMin=S.reduce((a,s)=>a+(+s.dur||0),0);r.vol=S.reduce((a,s)=>a+(+s.vol||0),0);r.sauna=S.filter(s=>s.sauna).length;
+ const C=(G.cardio||[]).filter(c=>inY(c.d));r.cardio=C.length;r.cardioMin=C.reduce((a,c)=>a+(+c.min||0),0);r.km=C.reduce((a,c)=>a+(+c.km||0),0);
+ const best=[];Object.entries(G.log||{}).forEach(([id,L])=>{let m=0;(L||[]).filter(x=>inY(x.d)).forEach(x=>(x.sets||[]).forEach(z=>{if(+z.kg>m&&+z.reps>0)m=+z.kg}));if(m>0)best.push([EXN[id]||id,m])});best.sort((a,b)=>b[1]-a[1]);r.best=best.slice(0,3);
+ const months={};S.forEach(s=>{const m=s.d.slice(5,7);months[m]=(months[m]||0)+1});const bm=Object.entries(months).sort((a,b)=>b[1]-a[1])[0];r.bestMonth=bm?new Date(Y,+bm[0]-1,1).toLocaleDateString('en-GB',{month:'long'})+' ('+bm[1]+')':null;
+ // learning
+ r.quiz=(Q.hist||[]).filter(h=>inY(h.d));r.qN=r.quiz.reduce((a,h)=>a+(+h.n||0),0);r.qR=r.quiz.reduce((a,h)=>a+(+h.right||0),0);r.seen=Object.keys(Q.seen||{}).length;
+ r.orig=Object.keys(O.read||{}).length;r.origStreak=(O.streak||{}).n||0;
+ r.itL=Object.keys(IS.learned||{}).length;r.itP=Object.values(IS.passed||{}).reduce((a,o)=>a+Object.keys(o||{}).length,0);
+ const sd=((P.grow||{}).study||{}).log||[];r.study=sd.filter(x=>inY(x.d)).reduce((a,x)=>a+x.m,0);
+ // planning & life
+ let ticks=0,daysActive=0;Object.entries(P.done||{}).forEach(([d,o])=>{if(!inY(d))return;const n=Object.values(o||{}).filter(Boolean).length;ticks+=n;if(n)daysActive++});r.ticks=ticks;r.daysActive=daysActive;
+ r.todos=(P.todos||[]).filter(x=>x.done&&(!x.due||inY(x.due))).length;
+ const g=P.grow||{};r.habit=Object.values(g.habits||{}).reduce((a,h)=>a+Object.keys(h.done||{}).filter(inY).length,0)+Object.keys((P.bfs||{}).done||{}).filter(inY).length;
+ r.bfast=Object.keys((P.bfs||{}).done||{}).filter(inY).length;
+ r.nsd=Object.keys(g.nsd||{}).filter(inY).length;r.nsGbp=r.nsd*(+g.nsAvg||10);
+ r.dad=(g.dad||[]).filter(x=>inY(x.d));
+ const h=P.house||{};r.pot=(h.log||[]).filter(x=>inY(x.d)).reduce((a,x)=>a+(+x.a||0),0);r.potTot=+h.saved||0;
+ const D=(P.money&&P.money.debts)||[];r.debtPaid=D.reduce((a,d)=>a+Math.max(0,(+d.start||0)-(+d.bal||0)),0);r.debtClear=D.filter(d=>(+d.start||0)>0&&(+d.bal||0)<=0.005).length;
+ // health
+ const HD=Object.entries(H.days||{}).filter(([d])=>inY(d)),wg=(H.goals||{}).water||8;r.hDays=HD.length;r.water=HD.filter(([,d])=>(+d.water||0)>=wg).length;
+ const sl=HD.map(([,d])=>+d.sleep).filter(x=>x>0);r.sleep=sl.length?Math.round(sl.reduce((a,b)=>a+b,0)/sl.length*10)/10:null;r.bp=(H.bp||[]).filter(x=>inY(x.d||x.date)).length;
+ return r}
+function card(cls,emj,title,inner){return`<section class="c ${cls}"><span class="emj">${emj}</span><h2>${title}</h2>${inner}</section>`}
+function render(){const r=calc(),Yn=new Date().getFullYear();let h=`<div class="yr">${[Yn-1,Yn].map(y=>`<button type="button" data-y="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div>`;
+ const total=r.gym+r.cardio+r.quiz.length+r.ticks+r.habit+r.dad.length;
+ h+=card('hero','✨',`Steven’s ${Y}`,`<div class="big">${fmt(r.daysActive)}</div><div class="lbl">days you showed up for your plan</div><div class="grid"><div><b>${fmt(r.ticks)}</b><span>routine tasks ticked</span></div><div><b>${fmt(r.todos)}</b><span>to-dos done</span></div></div>`);
+ h+=card('gym','🏋️','In the gym',r.gym||r.cardio?`<div class="big">${fmt(r.gym)}</div><div class="lbl">workouts in Nana Gym${r.bestMonth?' · best month: '+esc(r.bestMonth):''}</div><div class="grid"><div><b>${r.vol>=1000?fmt(r.vol/1000)+' t':fmt(r.vol)+' kg'}</b><span>total weight lifted</span></div><div><b>${fmt(r.gymMin/60)} h</b><span>training</span></div><div><b>${fmt(r.cardio)}</b><span>cardio sessions${r.km?' · '+fmt(r.km)+' km':''}</span></div><div><b>${fmt(r.sauna)}</b><span>sauna visits</span></div></div>${r.best.length?`<ol>${r.best.map(([n,k])=>`<li><b>${k} kg</b> – ${esc(n)}</li>`).join('')}</ol>`:''}`:'<p class="empty">No workouts logged this year on this phone.</p>');
+ h+=card('learn','🧠','Learning',`<div class="big">${fmt(r.qN)}</div><div class="lbl">electrical quiz questions answered${r.qN?' · '+Math.round(r.qR/r.qN*100)+'% right':''}</div><div class="grid"><div><b>${fmt(r.orig)}</b><span>YIL Origins lessons read</span></div><div><b>${fmt(r.itL)}</b><span>IT Courses lessons · ${fmt(r.itP)} levels passed</span></div><div><b>${fmt(r.study/60)} h</b><span>focused study</span></div><div><b>${fmt(r.seen)}</b><span>different exam questions seen</span></div></div>`);
+ h+=card('life','🌱','Habits',`<div class="big">${fmt(r.habit)}</div><div class="lbl">habit days ticked</div><div class="grid"><div><b>${fmt(r.bfast)}</b><span>good breakfasts</span></div><div><b>${fmt(r.nsd)}</b><span>no-spend days (~${gbp(r.nsGbp)} kept)</span></div></div>`);
+ h+=card('fam','👨‍👦','Dad time with Elijah',r.dad.length?`<div class="big">${r.dad.length}</div><div class="lbl">special days together</div><ol>${r.dad.slice(-3).reverse().map(x=>`<li>${esc(x.n||x.t)}</li>`).join('')}</ol>`:'<p class="empty">Log your days together in YIL Planning → Habits → Dad time – they’ll show here.</p>');
+ h+=card('money','🏠','Money & the house',`<div class="big">${gbp(r.pot)}</div><div class="lbl">added to your house deposit pot (${gbp(r.potTot)} saved in total)</div><div class="grid"><div><b>${gbp(r.debtPaid)}</b><span>debt paid off</span></div><div><b>${fmt(r.debtClear)}</b><span>debts cleared</span></div></div>`);
+ h+=card('health','❤️','Health',r.hDays?`<div class="big">${fmt(r.water)}</div><div class="lbl">days you hit your water goal</div><div class="grid"><div><b>${fmt(r.hDays)}</b><span>days logged in Nana Health</span></div><div><b>${r.sleep?r.sleep+' h':'–'}</b><span>average sleep</span></div><div><b>${fmt(r.bp)}</b><span>blood pressure checks</span></div></div>`:'<p class="empty">Log water, sleep and blood pressure in Nana Health to see your year here.</p>');
+ h+=card('end','🚀',`Next: ${Y+1}`,`<p style="font-size:18px;margin:8px 0">${total?'Small steps, every day – that’s how this year added up. Keep going.':'Your year starts now – every tick from today counts.'}</p>`);
+ h+=`<button type="button" class="btn" id="share">📤 Share my year</button><p class="note">Made from the data on this phone only – nothing leaves it unless you share.</p>`;
+ $('m').innerHTML=h}
+function shareText(){const r=calc();return`My ${Y} in numbers 🎉\n🏋️ ${r.gym} workouts · ${r.vol>=1000?fmt(r.vol/1000)+' tonnes':fmt(r.vol)+' kg'} lifted\n🧠 ${fmt(r.qN)} exam questions · ${fmt(r.orig+r.itL)} lessons · ${fmt(r.study/60)} h study\n🌱 ${fmt(r.habit)} habit days · ${fmt(r.nsd)} no-spend days\n👨‍👦 ${r.dad.length} dad day${r.dad.length===1?'':'s'} with Elijah\n🏠 ${gbp(r.pot)} saved for the house`}
+document.addEventListener('click',e=>{const y=e.target.closest('[data-y]');if(y){Y=+y.dataset.y;history.replaceState(null,'','#'+Y);render();scrollTo(0,0);return}
+ if(e.target.id==='share'){const t=shareText();if(navigator.share)navigator.share({text:t}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copied – paste it in WhatsApp'),()=>prompt('Copy:',t))}});
+render();
+</script></body></html>
