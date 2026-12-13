@@ -2150,7 +2150,19 @@ function grReviewCard(force){const k=today(),hr=new Date().getHours();if(!force&
 function grFirstCard(){const hr=new Date().getHours();if(hr>=12)return'';const y=GR.addD(today(),-1),R=RV.st()[y];if(!R||!R.first)return'';
  return`<section class="card" style="border-left:5px solid #e0a100"><p class="sub" style="margin:0">🌅 First thing today (from last night)</p><p style="margin:4px 0 0;font-size:18px"><b>${esc(R.first)}</b></p></section>`}
 function grReviewHist(){const E=Object.entries(RV.st()).filter(([,r])=>r.best).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,14);if(!E.length)return'';
+
  return`<section class="card"><h3 style="margin:0 0 6px">✨ Best moments</h3>${E.map(([d,r])=>`<p style="margin:6px 0"><span class="sub">${d.split('-').reverse().slice(0,2).join('/')} ${r.mood?RV.MOODS[r.mood-1]:''}</span> ${esc(r.best)}</p>`).join('')}</section>`}
+/* mood trend + insight */
+function rvMoodCard(){const R=RV.st(),days=[];for(let i=29;i>=0;i--){const k=GR.addD(today(),-i);days.push([k,(R[k]||{}).mood||0,Object.values(st.done[k]||{}).filter(Boolean).length])}
+ const m=days.filter(d=>d[1]);if(m.length<3)return'';const avg=m.reduce((a,d)=>a+d[1],0)/m.length;
+ const med=m.reduce((a,d)=>a+d[2],0)/m.length,hi=m.filter(d=>d[2]>med),lo=m.filter(d=>d[2]<=med);
+ const av=a=>a.length?a.reduce((x,d)=>x+d[1],0)/a.length:0;let tip='';
+ if(hi.length>=2&&lo.length>=2){const dh=av(hi)-av(lo);tip=dh>=0.4?`💡 You feel better on days you finish more of your routine (${RV.MOODS[Math.round(av(hi))-1]} vs ${RV.MOODS[Math.round(av(lo))-1]}). Keep the routine going!`:dh<=-0.4?'💡 Busy days are leaving you drained – try fewer tasks and one proper break.':'💡 Your mood is steady whatever the workload – nice balance.'}
+ const c=['#dc2626','#f97316','#eab308','#84cc16','#16a34a'];
+ return`<section class="card"><h3 style="margin:0 0 6px">📈 My mood – last 30 days</h3><p class="sub" style="margin:0 0 8px">Average: ${RV.MOODS[Math.round(avg)-1]} ${avg.toFixed(1)} / 5 from ${m.length} days</p>
+ <div style="display:flex;align-items:flex-end;gap:2px;height:60px">${days.map(d=>`<i title="${d[0]}" style="flex:1;border-radius:3px;height:${d[1]?d[1]*20:4}%;background:${d[1]?c[d[1]-1]:'#8883'}"></i>`).join('')}</div>
+ ${tip?`<p style="margin:10px 0 0">${tip}</p>`:''}</section>`}
+{const _o=grReviewHist;grReviewHist=function(){return rvMoodCard()+_o()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;const k=today(),R=RV.st();R[k]=R[k]||{};
  const keep=()=>{const bi=$('rvb'),fi=$('rvf');if(bi)R[k].best=bi.value.trim();if(fi)R[k].first=fi.value.trim()};
  if(b.dataset.rv==='mood'){keep();R[k].mood=+b.dataset.v}
