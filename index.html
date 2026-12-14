@@ -1736,6 +1736,8 @@ function rMind(){const M=MB.st(),k=MB.KEY(),L=M.log[k]||{},done=MB.LIFE.filter(x
  <h4>1 · Pelvic floor (Kegel) training – the strongest natural method</h4>
  <p class="sub">Find the muscle: the one you squeeze to stop peeing midstream (don’t practise on the toilet regularly). Squeeze for 3 seconds, relax for 3 seconds, 10 times = 1 set. Do 3 sets a day, building up to 10-second holds. Studies found 12 weeks of pelvic floor training gave many men much better control. Learning to <b>relax</b> these muscles when aroused matters just as much.</p>
  <div class="row sp"><span class="sub">Sets today: <b>${M.kg[k]||0}</b>/3 · days with 3 sets this week: <b>${kgDays}</b>/7</span><button type="button" class="btn sm pri" data-mb="kg">+1 set</button></div>
+ <div class="kgt" style="margin:10px 0 4px;padding:12px;border-radius:14px;background:rgba(127,127,127,.12)"><div class="row sp" style="align-items:center;gap:8px;flex-wrap:wrap"><b>⏱ Guided set timer</b><span class="sub">Hold: ${[3,5,8,10].map(h=>`<button type="button" class="btn sm ${(M.kgHold||3)===h?'pri':''}" data-kgh="${h}">${h}s</button>`).join(' ')}</span></div>
+ <div id="kgTime" style="text-align:center;margin:10px 0"><button type="button" class="btn pri wide" data-kgt="go">▶ Start set (10 × ${M.kgHold||3}s)</button><p class="sub" style="margin:6px 0 0">Beeps and vibrates at each change – you can look away. The set is logged automatically.</p></div></div>
  <h4>2 · The stop–start method</h4>
  <p class="sub">Practise first on your own, then with your partner. Get close to the point of no return, then <b>stop completely</b> until the urge fades (30–60 seconds), then start again. Repeat 3 times before finishing. Over weeks you learn to recognise the moment before it is too late.</p>
  <h4>3 · The squeeze method</h4>
@@ -1760,6 +1762,24 @@ document.addEventListener('click',e=>{if(tab!=='house'||GL.view!=='mind')return;
   return}
  if(a==='next'){mbRound();return}
  if(a==='kg'){const k=MB.KEY();M.kg[k]=(M.kg[k]||0)+1;save();toast(M.kg[k]>=3?'3 sets done today 💪':'Set logged');const y=scrollY;const op=!!document.querySelector('.mbpriv details[open]');rGoalsTab();if(op){const dd=document.querySelector('.mbpriv details');if(dd)dd.open=true}scrollTo(0,y)}});
+/* Kegel guided timer */
+const KGT={};
+function kgBeep(f,ms){try{const A=KGT.ac||(KGT.ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+ms/1000)}catch(e){}}
+function kgDraw(){const el=$('kgTime');if(!el)return;if(!KGT.on){return}
+ const sq=KGT.ph==='sq',col=sq?'#e11d48':'#16a34a';
+ el.innerHTML=`<div style="font-size:15px" class="sub">Rep ${KGT.rep} / 10</div><div style="font-size:30px;font-weight:900;color:${col}">${sq?'SQUEEZE':'RELAX'}</div><div style="font-size:64px;font-weight:900;line-height:1.1">${KGT.left}</div>
+ <div style="height:8px;border-radius:6px;background:#8883;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${((KGT.rep-1)*2+(sq?0:1))/20*100}%;background:${col}"></i></div><button type="button" class="btn sm" data-kgt="stop">■ Stop</button>`}
+function kgPhase(ph){KGT.ph=ph;KGT.left=KGT.hold;kgBeep(ph==='sq'?880:520,ph==='sq'?250:150);try{navigator.vibrate&&navigator.vibrate(ph==='sq'?200:80)}catch(e){}kgDraw()}
+function kgStop(done){clearInterval(KGT.iv);KGT.on=false;try{KGT.wl&&KGT.wl.release()}catch(e){}
+ if(done){kgBeep(988,200);setTimeout(()=>kgBeep(1319,350),220);try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}const b=document.querySelector('[data-mb="kg"]');if(b)b.click();else toast('Set done 💪')}
+ else{const y=scrollY;const op=!!document.querySelector('.mbpriv details[open]');rGoalsTab();if(op){const dd=document.querySelector('.mbpriv details');if(dd)dd.open=true}scrollTo(0,y)}}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-kgh]');if(h){if(KGT.on)return;M_kgHold(+h.dataset.kgh);return}
+ const b=e.target.closest('[data-kgt]');if(!b)return;
+ if(b.dataset.kgt==='stop'){kgStop(false);return}
+ KGT.hold=MB.st().kgHold||3;KGT.rep=1;KGT.on=true;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>KGT.wl=w).catch(()=>{})}catch(e){}
+ kgPhase('sq');clearInterval(KGT.iv);KGT.iv=setInterval(()=>{if(!$('kgTime')){kgStop(false);return}KGT.left--;if(KGT.left>0){kgDraw();return}
+  if(KGT.ph==='sq')kgPhase('rx');else if(KGT.rep<10){KGT.rep++;kgPhase('sq')}else kgStop(true)},1000)});
+function M_kgHold(h){const M=MB.st();M.kgHold=h;save();const y=scrollY;rGoalsTab();const dd=document.querySelector('.mbpriv details');if(dd)dd.open=true;scrollTo(0,y)}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mbIn'){const b=document.querySelector('[data-mb="chk"]');if(b)b.click()}});
 document.addEventListener('change',e=>{if(tab!=='house'||!e.target.dataset.mbh)return;const M=MB.st(),k=MB.KEY();M.log[k]=M.log[k]||{};M.log[k][e.target.dataset.mbh]=e.target.checked;save();const y=scrollY;rGoalsTab();scrollTo(0,y)});
 
