@@ -1335,7 +1335,7 @@ MP.hv=n=>{const h=MP.st().have[n];return h===false?false:!!(h||(typeof FR!=='und
 MP.cost=()=>MP.list().reduce((t,x)=>t+x.cost,0);
 MP.fq=(x)=>{const v=x.qty;return x.u==='g'?(v>=1000?(Math.round(v/100)/10)+' kg':Math.round(v)+' g'):x.u==='ml'?(v>=1000?(Math.round(v/100)/10)+' L':Math.round(v)+' ml'):(Math.round(v*10)/10)+' '+x.u+(v>1.05&&!/s$/.test(x.u)?'s':'')};
 MP.auto=()=>{const M=MP.st(),k=MP.wk(),bud=MP.budget(),D=MP.R.filter(r=>r[1]==='d').map(r=>r[0]),B=MP.R.filter(r=>r[1]==='b').map(r=>r[0]),L=['l2','l3','l4','l5','lc1','lc2','lc3','lc4','lc5','lc6'];let best=null;
- for(let t=0;t<60;t++){const sh=D.slice().sort(()=>Math.random()-.5),P={};for(let i=0;i<7;i++){P[i+'b']=B[i%B.length];P[i+'d']=sh[i];P[i+'l']=i>0&&i<5?'left':L[Math.floor(Math.random()*L.length)]}
+ for(let t=0;t<60;t++){const sh=D.slice().sort(()=>Math.random()-.5),P={};for(let i=0;i<7;i++){P[i+'b']=B[i%B.length];P[i+'d']=sh[i];P[i+'l']=i>0&&i<5?'left':l[i%l.length]}
   M.plan[k]=P;const c=MP.cost();const sc=c<=bud?-Math.random()*5:c-bud;if(!best||sc<best.sc)best={P:JSON.parse(JSON.stringify(P)),sc}}
  M.plan[k]=best.P;M.got={};save()};
 // price helpers: spec & price for a given mode ('org' | 'std')
@@ -1489,15 +1489,18 @@ VT.fill=(P,i)=>{const sn=[];let miss=VT.miss(P,i,sn);
  while(miss.length&&sn.length<3){let best=null;VT.S.forEach(s=>{if(sn.includes(s[0]))return;const hit=s[4].split(' ').filter(k=>miss.includes(k)).length;if(!hit)return;const sc=hit*10+(s[5]?1:0)-VT.cost1(s);if(!best||sc>best.sc)best={id:s[0],sc}});if(!best)break;sn.push(best.id);miss=VT.miss(P,i,sn)}
  while(VT.day(P,i,sn).fv<5&&sn.length<3){const f=VT.S.filter(s=>s[5]&&!sn.includes(s[0])).sort((a,b)=>VT.cost1(a)-VT.cost1(b));if(!f[0])break;sn.push(f[0][0])}
  return sn};
+VT.TAG=[['jacket',/jacket/i],['wrap',/wrap/i],['curry',/curry/i],['salmon',/salmon/i],['tuna',/tuna/i],['pasta',/pasta|spaghetti/i],['lentil',/lentil|lentejas/i],['chickpea',/chickpea/i],['egg',/egg|tortilla/i],['rice',/rice/i],['potato',/potato|chips/i]];
+VT.same=P=>{const c={};let x=0;for(let i=0;i<7;i++)['b','l','d'].forEach(m=>{let id=P[i+m];if(id==='left')id=i>0?P[(i-1)+'d']:null;if(!id)return;const r=MP.r(id);if(!r)return;const k=m==='b'?'b:'+id:'';VT.TAG.forEach(([t,re])=>{if(m!=='b'&&re.test(r[3]))c[t]=(c[t]||0)+1});if(k)c[k]=(c[k]||0)+1});
+ Object.entries(c).forEach(([t,v])=>{const lim=t==='jacket'||t.startsWith('b:')?1:t==='egg'||t==='rice'||t==='potato'?3:2;if(v>lim)x+=v-lim});return x};
 VT.oily=P=>[0,1,2,3,4,5,6].some(i=>VT.meals(P,i).some(([m,id])=>MP.r(id)[7].some(([n])=>n==='Salmon fillets'||n==='Sardines (tin)'))||(P[i+'s']||[]).includes('s12'));
 // snacks go on the shopping list too (per person)
 VT._need=MP.need;MP.need=()=>{const q=VT._need(),M=MP.st(),P=MP.pw();for(let i=0;i<7;i++)(P[i+'s']||[]).forEach(id=>{const s=VT.s(id);if(s)s[3].forEach(([n,v])=>{q[n]=(q[n]||0)+v*M.ppl})});return q};
 // ✨ Plan my week: meals from the recipe list + vitamin snacks, every day covering all 8 vitamins, oily fish weekly, then the cheapest within budget
 MP.auto=()=>{const M=MP.st(),k=MP.wk(),bud=MP.budget(),sh=a=>a.slice().sort(()=>Math.random()-.5);
  const D=MP.R.filter(r=>r[1]==='d').map(r=>r[0]),B=MP.R.filter(r=>r[1]==='b').map(r=>r[0]),L=MP.R.filter(r=>r[1]==='l'&&r[0]!=='left').map(r=>r[0]);let best=null;
- for(let t=0;t<120;t++){const d=sh(D),b=sh(B),P={};for(let i=0;i<7;i++){P[i+'b']=b[i%b.length];P[i+'d']=d[i];P[i+'l']=i>0&&i<5?'left':L[Math.floor(Math.random()*L.length)]}
+ for(let t=0;t<160;t++){const d=sh(D),b=sh(B),l=sh(L),P={};for(let i=0;i<7;i++){P[i+'b']=b[i%b.length];P[i+'d']=d[i];P[i+'l']=i>0&&i<5?'left':l[i%l.length]}
   let miss=0,sn=0,fv=0;for(let i=0;i<7;i++){P[i+'s']=VT.fill(P,i);sn+=P[i+'s'].length;miss+=VT.miss(P,i).length;fv+=Math.max(0,5-VT.day(P,i).fv)}
-  M.plan[k]=P;const c=MP.cost();const sc=miss*1000+(VT.oily(P)?0:300)+fv*8+sn*3+(c>bud?(c-bud)*6:0)+Math.random()*4;if(!best||sc<best.sc)best={P:JSON.parse(JSON.stringify(P)),sc}}
+  M.plan[k]=P;const c=MP.cost();const sc=miss*1000+VT.same(P)*60+(VT.oily(P)?0:300)+fv*8+sn*3+(c>bud?(c-bud)*6:0)+Math.random()*4;if(!best||sc<best.sc)best={P:JSON.parse(JSON.stringify(P)),sc}}
  M.plan[k]=best.P;M.got={};save()};
 VT.grid=(P,small)=>{const wk=[0,1,2,3,4,5,6].map(i=>VT.day(P,i));
  return`<div class="vtgrid"><div></div>${VT.K.map(([k,l])=>`<div class="vth" title="${VT.N[k]}">${l}</div>`).join('')}<div class="vth">🥬</div>
