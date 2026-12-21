@@ -907,7 +907,7 @@ const FOOD=(cfg)=>{
   ${d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0)>1?`<p class="sub" style="margin-top:6px">Plus ${Math.round(d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0))} kcal added with the quick buttons.</p>`:''}</section>`;
   h+=`<section class="card"><h3>Add food</h3><input class="in" id="fdq" type="search" placeholder="Search ${DB.length}+ foods, e.g. chicken, rice, banana" value="${e_(q)}" aria-label="Search foods">
   <div id="fdlist">${list()}</div></section>`;
-  h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card"><h3>Add food</h3>'+explainHTML());h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card" id="fdaddc"><h3>Add food</h3>'+mealChips()+snapHTML());
+  h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card"><h3>Add food</h3>'+explainHTML());h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card" id="fdaddc"><h3>Add food</h3><p class="sub" style="margin:0 0 8px">Adding to: <b>'+mIc(curMeal())+' '+mName(curMeal())+'</b> <button type="button" class="btn sm" style="min-height:28px;padding:0 10px" data-act="fdmealtop">Change</button></p>');h=`<section class="card" id="fdsnapc" style="border:2px solid var(--acc,#d8343a)"><h3>📷 Snap or scan your food</h3>${mealChips()}${snapHTML()}</section>`+h;
   h+=`<section class="card"><h3>Add your own food</h3><p class="sub">Not in the list? Copy the numbers from the packet. It's saved to ⭐ My foods.</p>
   <div class="fdform"><div style="grid-column:1/-1"><label class="lab" for="fdn">Food</label><input class="in" id="fdn" placeholder="e.g. Mum's chicken stew"></div><div><label class="lab" for="fdpo">Portion</label><input class="in" id="fdpo" placeholder="1 bowl"></div><div><label class="lab" for="fdk">Calories</label><input class="in" id="fdk" inputmode="decimal"></div><div><label class="lab" for="fdp">Protein g</label><input class="in" id="fdp" inputmode="decimal"></div><div><label class="lab" for="fdc">Carbs g</label><input class="in" id="fdc" inputmode="decimal"></div><div><label class="lab" for="fdf">Fat g</label><input class="in" id="fdf" inputmode="decimal"></div></div>
   <button type="button" class="btn pri wide" style="margin-top:10px" data-act="fdown">Add & save to My foods</button></section>
@@ -923,7 +923,7 @@ const FOOD=(cfg)=>{
  const SNK='yil-ai-key',SNM=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];let SN={mode:null,items:[],err:'',busy:'',note:''};
  const snKey=()=>{try{return localStorage.getItem(SNK)||''}catch(e){return''}};
  const snRe=()=>{const y=scrollY;render();scrollTo(0,y)};
- function snapHTML(){const B='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px';let h=`<div style="${B}"><button type="button" class="btn" data-act="snphoto" style="min-height:52px;font-weight:700">📷 Photo of food</button><button type="button" class="btn" data-act="snbar" style="min-height:52px;font-weight:700">🔲 Scan barcode</button></div>`;
+ function snapHTML(){const B='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px';let h=`<div style="${B}"><button type="button" class="btn pri" data-act="snphoto" style="min-height:64px;font-weight:800;font-size:17px">📷 Take photo</button><button type="button" class="btn" data-act="snbar" style="min-height:64px;font-weight:800;font-size:17px">🔲 Barcode</button></div><p class="sub" style="margin:-2px 0 8px">Take a photo of your plate — the app works out calories, protein, carbs and fat and adds them to the meal above.</p>`;
   const box=(x)=>`<div style="border:2px solid var(--acc,#d8343a);border-radius:14px;padding:12px;margin:0 0 12px">${x}</div>`;
   if(SN.busy)h+=box(`<p style="margin:0;font-weight:700">⏳ ${e_(SN.busy)}</p>`);
   else if(SN.mode==='key')h+=box(`<b>🔑 One-time setup for food photos</b><p class="sub" style="margin:6px 0">The photo is read by Google's Gemini AI. You need your own free key:</p><ol class="sub" style="margin:0 0 8px;padding-left:20px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b> and copy it.</li><li>Paste it here and tap Save.</li></ol><input class="in" id="snkey" type="password" autocomplete="off" placeholder="Paste key (starts with AIza…)" value="${e_(snKey())}"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="snsavekey">Save key</button><button type="button" class="btn sm" data-act="sncancel">Cancel</button></div><p class="sub" style="margin:8px 0 0">The key stays only on this phone. Both apps use it.</p>`);
@@ -952,7 +952,7 @@ const FOOD=(cfg)=>{
    try{const o=await snAsk(await snImg(f)),n=x=>{const v=parseFloat(x);return isFinite(v)&&v>=0?Math.round(v*10)/10:0};
     SN.items=(o.items||[]).filter(x=>x&&x.name).map((x,k)=>({id:'ai'+Date.now().toString(36)+k,e:x.emoji||'🍽️',n:String(x.name).slice(0,60),po:String(x.portion||'1 portion').slice(0,40),k:Math.round(n(x.kcal)),p:n(x.protein),c:n(x.carbs),f:n(x.fat),q:1}));
     SN.note=o.note||'';if(!SN.items.length)SN.err=o.note||'No food found in that photo.'}catch(e){SN.err=e.message;if(SN.mode==='key')SN.err=''}
-   SN.busy='';snRe();const c=document.getElementById('fdaddc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70))};
+   SN.busy='';snRe();const c=document.getElementById('fdsnapc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70))};
   i.click()}
  async function snOFF(code){code=String(code).replace(/\D/g,'');if(code.length<6){cfg.toast('Barcode too short');return}
   SN={mode:'bar',items:[],err:'',busy:'Looking up barcode '+code+'…',note:''};snRe();
@@ -976,7 +976,7 @@ const FOOD=(cfg)=>{
   if(a==='snphoto'){if(!snKey()){SN={mode:'key',items:[],err:'',busy:'',note:''};snRe();return true}snPick();return true}
   if(a==='snbar'){snScan();return true}
   if(a==='snchkey'){SN={mode:'key',items:[],err:'',busy:'',note:''};snRe();return true}
-  if(a==='snsavekey'){const v=(document.getElementById('snkey').value||'').trim();if(v.length<20){cfg.toast('That key looks too short');return true}try{localStorage.setItem(SNK,v)}catch(e){}SN.mode=null;snRe();cfg.toast('🔑 Key saved — now tap 📷 Photo of food');return true}
+  if(a==='snsavekey'){const v=(document.getElementById('snkey').value||'').trim();if(v.length<20){cfg.toast('That key looks too short');return true}try{localStorage.setItem(SNK,v)}catch(e){}SN.mode=null;snRe();cfg.toast('🔑 Key saved — now tap 📷 Take photo');return true}
   if(a==='sncodego'){snOFF(document.getElementById('sncode').value);return true}
   if(a==='sncancel'){SN={mode:null,items:[],err:'',busy:'',note:''};snRe();return true}
   if(a==='snq'){const x=SN.items[+b.dataset.i];if(x){x.q=Math.max(0.25,Math.round((x.q+ +b.dataset.v)*100)/100)}snRe();return true}
@@ -991,7 +991,8 @@ const FOOD=(cfg)=>{
   if(a==='fdgrp'){grp=b.dataset.v||null;q='';more=40;render();const L=document.getElementById('fdlist');if(L&&grp)scrollTo(0,Math.max(0,L.getBoundingClientRect().top+scrollY-140));return true}
   if(a==='fdmore'){more+=40;document.getElementById('fdlist').innerHTML=list();return true}
   if(a==='fdadd'){const x=find(b.dataset.id)||recent().find(r=>r.n===b.dataset.n);if(!x)return true;addItem(x);const y=scrollY;render();scrollTo(0,y);cfg.toast(`${x.e||'🍽️'} ${x.n} added to ${mName(curMeal())} · +${x.k} kcal, +${x.p} g protein`);return true}
-  if(a==='fdmeal'){meal=b.dataset.v;render();const c=document.getElementById('fdaddc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70));return true}
+  if(a==='fdmealtop'){const c=document.getElementById('fdsnapc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70));return true}
+  if(a==='fdmeal'){meal=b.dataset.v;const top=!!b.closest('#fdsnapc');const y=scrollY;render();if(top){scrollTo(0,y);return true}const c=document.getElementById('fdsnapc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70));return true}
   if(a==='fdmv'){const d=D(),it=d.items[+b.dataset.i];if(!it)return true;const o=['b','l','d','s'];it.m=o[(o.indexOf(it.m)+1)%4];cfg.save();const y=scrollY;render();scrollTo(0,y);cfg.toast(`Moved to ${mName(it.m)}`);return true}
   if(a==='fdq'||a==='fdrm'){const d=D(),it=d.items[+b.dataset.i];if(!it)return true;const dq=a==='fdrm'?-it.q:Math.max(-it.q+0.5,+b.dataset.v);
    d.kcal+=it.k*dq;d.prot+=it.p*dq;d.carb+=it.c*dq;d.fat+=it.f*dq;it.q=r1(it.q+dq);if(a==='fdrm'||it.q<=0)d.items.splice(+b.dataset.i,1);tidy(d);cfg.save();const y=scrollY;render();scrollTo(0,y);return true}
