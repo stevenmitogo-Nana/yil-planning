@@ -907,7 +907,7 @@ const FOOD=(cfg)=>{
   ${d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0)>1?`<p class="sub" style="margin-top:6px">Plus ${Math.round(d.kcal-d.items.reduce((a,it)=>a+it.k*it.q,0))} kcal added with the quick buttons.</p>`:''}</section>`;
   h+=`<section class="card"><h3>Add food</h3><input class="in" id="fdq" type="search" placeholder="Search ${DB.length}+ foods, e.g. chicken, rice, banana" value="${e_(q)}" aria-label="Search foods">
   <div id="fdlist">${list()}</div></section>`;
-  h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card"><h3>Add food</h3>'+explainHTML());h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card" id="fdaddc"><h3>Add food</h3>'+mealChips());
+  h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card"><h3>Add food</h3>'+explainHTML());h=h.replace('<section class="card"><h3>Add food</h3>','<section class="card" id="fdaddc"><h3>Add food</h3>'+mealChips()+snapHTML());
   h+=`<section class="card"><h3>Add your own food</h3><p class="sub">Not in the list? Copy the numbers from the packet. It's saved to ⭐ My foods.</p>
   <div class="fdform"><div style="grid-column:1/-1"><label class="lab" for="fdn">Food</label><input class="in" id="fdn" placeholder="e.g. Mum's chicken stew"></div><div><label class="lab" for="fdpo">Portion</label><input class="in" id="fdpo" placeholder="1 bowl"></div><div><label class="lab" for="fdk">Calories</label><input class="in" id="fdk" inputmode="decimal"></div><div><label class="lab" for="fdp">Protein g</label><input class="in" id="fdp" inputmode="decimal"></div><div><label class="lab" for="fdc">Carbs g</label><input class="in" id="fdc" inputmode="decimal"></div><div><label class="lab" for="fdf">Fat g</label><input class="in" id="fdf" inputmode="decimal"></div></div>
   <button type="button" class="btn pri wide" style="margin-top:10px" data-act="fdown">Add & save to My foods</button></section>
@@ -919,9 +919,75 @@ const FOOD=(cfg)=>{
    h+=`<div style="display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid #8884"><b style="flex:1;font-size:16px">${mIc(g)} ${mName(g)}</b><span class="sub" style="margin:0">${L.length?Math.round(k)+' kcal · P '+r1(p)+'g':''}</span>${g!=='x'?`<button type="button" class="btn sm" style="min-height:30px;padding:0 10px" data-act="fdmeal" data-v="${g}">+ Add</button>`:''}</div>`+(L.length?L.map(([it,i])=>row(it,i)).join(''):'<p class="sub" style="margin:2px 0 0">Nothing yet.</p>')});
   return h+(d.items.length?'':'<p class="sub" style="margin-top:8px">Tap <b>+ Add</b> next to a meal, then search or pick a food below.</p>')}
  function mealChips(){const c=curMeal();return `<p class="sub" style="margin:0 0 6px">Adding to:</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">${MEALS.map(m=>`<button type="button" class="btn sm" data-act="fdmeal" data-v="${m[0]}" style="padding:6px 2px;line-height:1.15;${m[0]===c?'background:var(--acc,#d8343a);color:#fff;border-color:var(--acc,#d8343a)':''}"><span style="font-size:18px;display:block">${m[1]}</span>${m[2]}</button>`).join('')}</div>`}
+ /* ---- 📷 snap a photo / scan a barcode → auto-fill ---- */
+ const SNK='yil-ai-key',SNM=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];let SN={mode:null,items:[],err:'',busy:'',note:''};
+ const snKey=()=>{try{return localStorage.getItem(SNK)||''}catch(e){return''}};
+ const snRe=()=>{const y=scrollY;render();scrollTo(0,y)};
+ function snapHTML(){const B='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px';let h=`<div style="${B}"><button type="button" class="btn" data-act="snphoto" style="min-height:52px;font-weight:700">📷 Photo of food</button><button type="button" class="btn" data-act="snbar" style="min-height:52px;font-weight:700">🔲 Scan barcode</button></div>`;
+  const box=(x)=>`<div style="border:2px solid var(--acc,#d8343a);border-radius:14px;padding:12px;margin:0 0 12px">${x}</div>`;
+  if(SN.busy)h+=box(`<p style="margin:0;font-weight:700">⏳ ${e_(SN.busy)}</p>`);
+  else if(SN.mode==='key')h+=box(`<b>🔑 One-time setup for food photos</b><p class="sub" style="margin:6px 0">The photo is read by Google's Gemini AI. You need your own free key:</p><ol class="sub" style="margin:0 0 8px;padding-left:20px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Tap <b>Create API key</b> and copy it.</li><li>Paste it here and tap Save.</li></ol><input class="in" id="snkey" type="password" autocomplete="off" placeholder="Paste key (starts with AIza…)" value="${e_(snKey())}"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="snsavekey">Save key</button><button type="button" class="btn sm" data-act="sncancel">Cancel</button></div><p class="sub" style="margin:8px 0 0">The key stays only on this phone. Both apps use it.</p>`);
+  else if(SN.mode==='code')h+=box(`<b>🔲 Type the barcode number</b><p class="sub" style="margin:6px 0">This phone can't scan with the camera here — type the numbers under the barcode.</p><input class="in" id="sncode" inputmode="numeric" placeholder="e.g. 5000159484695"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="sncodego">Find</button><button type="button" class="btn sm" data-act="sncancel">Cancel</button></div>`);
+  else if(SN.err)h+=box(`<p style="margin:0 0 8px">⚠️ ${e_(SN.err)}</p><button type="button" class="btn sm" data-act="sncancel">OK</button>`);
+  else if(SN.items.length){const T=SN.items.reduce((a,x)=>(a.k+=x.k*x.q,a.p+=x.p*x.q,a),{k:0,p:0});
+   h+=box(`<b>${SN.mode==='bar'?'🔲 Found':'📷 I can see'}:</b>${SN.note?`<p class="sub" style="margin:4px 0">${e_(SN.note)}</p>`:''}${SN.items.map((x,i)=>`<div class="fdrow fdlog"><span class="fdem">${x.e||'🍽️'}</span><div><b>${e_(x.n)}</b><span class="sub">${x.q!==1?x.q+' × ':''}${e_(x.po)} · ${Math.round(x.k*x.q)} kcal · P ${r1(x.p*x.q)}g · C ${r1(x.c*x.q)}g · F ${r1(x.f*x.q)}g</span></div><div class="fdq"><button type="button" data-act="snq" data-i="${i}" data-v="-0.25" aria-label="Less">−</button><button type="button" data-act="snq" data-i="${i}" data-v="0.25" aria-label="More">+</button><button type="button" class="fdx" data-act="snrm" data-i="${i}" aria-label="Remove">✕</button></div></div>`).join('')}
+   <p style="margin:10px 0 6px;font-weight:700">Total: ${Math.round(T.k)} kcal · ${r1(T.p)} g protein</p><p class="sub" style="margin:0 0 8px">Portion wrong? Use − / + (¼ steps) before adding. These are estimates.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-act="snadd" style="font-weight:700">✅ Add all to ${mIc(curMeal())} ${mName(curMeal())}</button><button type="button" class="btn sm" data-act="sncancel">Cancel</button></div>`)}
+  else if(snKey())h+=`<p class="sub" style="margin:-4px 0 10px;text-align:right"><button type="button" class="btn sm" data-act="snchkey" style="min-height:28px;padding:0 10px">🔑 AI key</button></p>`;
+  return h}
+ function snImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82).split(',')[1])};im.onerror=()=>no(new Error('Could not open that photo'));im.src=u})}
+ const SNP=`You are a UK nutritionist. Look at this photo and identify every food and drink in it. Estimate each portion's weight from the plate, cutlery and hands for scale. If the photo shows a packet or nutrition label, read its real values instead. Reply ONLY with JSON: {"items":[{"name":"short food name","emoji":"one emoji","portion":"e.g. 150 g or 1 slice","kcal":0,"protein":0,"carbs":0,"fat":0}],"note":"one short sentence, e.g. what you assumed"}. kcal and grams are for the WHOLE portion shown, not per 100 g. Split mixed plates into parts (e.g. rice, chicken, sauce). If there is no food, return {"items":[],"note":"No food found"}.`;
+ async function snAsk(b64){const key=snKey();let last='';
+  for(const m of SNM){let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:SNP},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})})}catch(e){throw new Error('No internet — food photos need a connection.')}
+   if(r.status===404){last='model';continue}
+   const j=await r.json().catch(()=>({}));
+   if(r.status===400||r.status===401||r.status===403){const msg=(j.error&&j.error.message)||'';if(/key/i.test(msg)||r.status!==400){SN.mode='key';throw new Error('That AI key was not accepted. Check it and paste it again.')}throw new Error('The AI could not read that photo. Try again.')}
+   if(r.status===429)throw new Error('Too many photos in a short time (free limit). Wait a minute and try again.');
+   if(!r.ok)throw new Error('The AI service is busy ('+r.status+'). Try again in a moment.');
+   const t=(((j.candidates||[])[0]||{}).content||{}).parts;const txt=(t||[]).map(p=>p.text||'').join('');
+   let o;try{o=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(e){throw new Error('The AI answer was unclear. Try another photo.')}
+   return o}
+  throw new Error('The AI model was not found ('+last+'). Please tell Claude to update it.')}
+ function snPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
+  i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;SN={mode:'photo',items:[],err:'',busy:'Reading your food… (a few seconds)',note:''};snRe();
+   try{const o=await snAsk(await snImg(f)),n=x=>{const v=parseFloat(x);return isFinite(v)&&v>=0?Math.round(v*10)/10:0};
+    SN.items=(o.items||[]).filter(x=>x&&x.name).map((x,k)=>({id:'ai'+Date.now().toString(36)+k,e:x.emoji||'🍽️',n:String(x.name).slice(0,60),po:String(x.portion||'1 portion').slice(0,40),k:Math.round(n(x.kcal)),p:n(x.protein),c:n(x.carbs),f:n(x.fat),q:1}));
+    SN.note=o.note||'';if(!SN.items.length)SN.err=o.note||'No food found in that photo.'}catch(e){SN.err=e.message;if(SN.mode==='key')SN.err=''}
+   SN.busy='';snRe();const c=document.getElementById('fdaddc');if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-70))};
+  i.click()}
+ async function snOFF(code){code=String(code).replace(/\D/g,'');if(code.length<6){cfg.toast('Barcode too short');return}
+  SN={mode:'bar',items:[],err:'',busy:'Looking up barcode '+code+'…',note:''};snRe();
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_quantity,serving_size,quantity`);const j=await r.json();
+   if(!j||j.status!==1||!j.product)throw new Error('Product '+code+' is not in the free food database yet. Add it under "Add your own food" below.');
+   const P=j.product,N=P.nutriments||{},sq=parseFloat(P.serving_quantity),g=isFinite(sq)&&sq>0?sq:100,f=g/100,v=k=>{const x=parseFloat(N[k+'_100g']);return isFinite(x)?Math.round(x*f*10)/10:0};
+   let kc=v('energy-kcal');if(!kc){const kj=parseFloat(N['energy_100g']);if(isFinite(kj))kc=Math.round(kj/4.184*f)}
+   SN.items=[{id:'bc'+code,e:'🛒',n:((P.brands?String(P.brands).split(',')[0].trim()+' ':'')+(P.product_name||'Product')).slice(0,60),po:isFinite(sq)&&sq>0?(P.serving_size||g+' g'):'100 g',k:Math.round(kc),p:v('proteins'),c:v('carbohydrates'),f:v('fat'),q:1}];
+   SN.note=isFinite(sq)&&sq>0?'Values for 1 serving from the packet.':'Values per 100 g — use + / − to match what you ate.'}catch(e){SN.err=e.message||'No internet — barcode lookup needs a connection.'}
+  SN.busy='';snRe()}
+ function snScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices){SN={mode:'code',items:[],err:'',busy:'',note:''};snRe();return}
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:600 16px system-ui';
+  ov.innerHTML='<video playsinline muted style="width:100%;max-height:70vh;object-fit:cover"></video><div style="position:absolute;top:40%;left:10%;right:10%;height:20%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px #0006"></div><p style="margin:14px">Point at the barcode</p><div style="display:flex;gap:10px"><button type="button" style="padding:12px 18px;border-radius:10px;border:0;font:600 16px system-ui" data-x="type">Type number</button><button type="button" style="padding:12px 18px;border-radius:10px;border:0;font:600 16px system-ui" data-x="close">Close</button></div>';
+  document.body.appendChild(ov);const vd=ov.querySelector('video');let stream=null,live=true,det;
+  const stop=()=>{live=false;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}ov.remove()};
+  ov.addEventListener('click',e=>{const x=e.target.dataset&&e.target.dataset.x;if(x==='close')stop();if(x==='type'){stop();SN={mode:'code',items:[],err:'',busy:'',note:''};snRe()}});
+  (async()=>{try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});vd.srcObject=stream;await vd.play();
+   const loop=async()=>{if(!live)return;try{const r=await det.detect(vd);if(r&&r[0]&&r[0].rawValue){const c=r[0].rawValue;stop();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}snOFF(c);return}}catch(e){}setTimeout(loop,250)};loop()}
+   catch(e){stop();SN={mode:'code',items:[],err:'',busy:'',note:''};snRe()}})()}
+ function snClick(a,b){
+  if(a==='snphoto'){if(!snKey()){SN={mode:'key',items:[],err:'',busy:'',note:''};snRe();return true}snPick();return true}
+  if(a==='snbar'){snScan();return true}
+  if(a==='snchkey'){SN={mode:'key',items:[],err:'',busy:'',note:''};snRe();return true}
+  if(a==='snsavekey'){const v=(document.getElementById('snkey').value||'').trim();if(v.length<20){cfg.toast('That key looks too short');return true}try{localStorage.setItem(SNK,v)}catch(e){}SN.mode=null;snRe();cfg.toast('🔑 Key saved — now tap 📷 Photo of food');return true}
+  if(a==='sncodego'){snOFF(document.getElementById('sncode').value);return true}
+  if(a==='sncancel'){SN={mode:null,items:[],err:'',busy:'',note:''};snRe();return true}
+  if(a==='snq'){const x=SN.items[+b.dataset.i];if(x){x.q=Math.max(0.25,Math.round((x.q+ +b.dataset.v)*100)/100)}snRe();return true}
+  if(a==='snrm'){SN.items.splice(+b.dataset.i,1);snRe();return true}
+  if(a==='snadd'){const L=SN.items,m=mName(curMeal());let k=0;L.forEach(x=>{addItem(x,x.q);k+=x.k*x.q});
+   L.forEach(x=>{if(x.id.startsWith('bc')&&!cfg.mine().some(y=>y.id===x.id)){const y=Object.assign({},x,{g:'mine'});delete y.q;y.s=(x.n+' my food').toLowerCase();cfg.mine().push(y);cfg.save()}});
+   SN={mode:null,items:[],err:'',busy:'',note:''};snRe();cfg.toast(`✅ ${L.length} item${L.length>1?'s':''} added to ${m} · +${Math.round(k)} kcal`);return true}
+  return false}
  function addItem(x,qty=1){const d=D();d.items.push({id:x.id,e:x.e,n:x.n,po:x.po,k:x.k,p:x.p,c:x.c,f:x.f,q:qty,m:curMeal(),t:Date.now()});d.kcal+=x.k*qty;d.prot+=x.p*qty;d.carb+=x.c*qty;d.fat+=x.f*qty;tidy(d);cfg.save()}
  function tidy(d){['kcal','prot','carb','fat'].forEach(k=>d[k]=Math.max(0,Math.round(d[k]*10)/10))}
- function click(a,b){
+ function click(a,b){if(a&&/^sn/.test(a)&&snClick(a,b))return true;
   if(a==='fdgrp'){grp=b.dataset.v||null;q='';more=40;render();const L=document.getElementById('fdlist');if(L&&grp)scrollTo(0,Math.max(0,L.getBoundingClientRect().top+scrollY-140));return true}
   if(a==='fdmore'){more+=40;document.getElementById('fdlist').innerHTML=list();return true}
   if(a==='fdadd'){const x=find(b.dataset.id)||recent().find(r=>r.n===b.dataset.n);if(!x)return true;addItem(x);const y=scrollY;render();scrollTo(0,y);cfg.toast(`${x.e||'🍽️'} ${x.n} added to ${mName(curMeal())} · +${x.k} kcal, +${x.p} g protein`);return true}
@@ -1173,7 +1239,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data
  if(b.dataset.hub!=null){const[t,v]=b.dataset.hub.split('|');if(v){GL.view=v;GL.edit=GL.add=null;if(typeof KD!=='undefined')KD.edit=null}go(t);return}
  if(b.id==='backb'){go(prevTab&&prevTab!==tab?prevTab:'today');return}
  const a=b.dataset.act,id=b.dataset.id;
- if(a&&a.startsWith('fd')&&FD.click(a,b))return;
+ if(a&&(a.startsWith('fd')||/^sn[a-z]/.test(a))&&FD.click(a,b))return;
  if(a==='fdtgt'){const k=parseInt($('fdtk').value),p=parseInt($('fdtp').value);if(!(k>800)){toast('Type your daily calories');return}st.food.tgt={kcal:k,prot:p>0?p:Math.round(k*.3/4)};save();FD.render();toast('Targets saved');return}
  if(a==='fdtgtedit'){st.food.tgt={kcal:0,prot:0};save();FD.render();return}
  if(a==='tick'){const k=today();st.done[k]=st.done[k]||{};st.done[k][id]=!st.done[k][id];save();rToday();return}
